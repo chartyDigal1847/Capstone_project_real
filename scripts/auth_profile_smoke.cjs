@@ -24,6 +24,7 @@ async function main() {
     method: "POST",
     headers: {
       "content-type": "application/json",
+      "x-firebase-appcheck": "Bearer local-emulator-test",
       authorization: `Bearer ${signup.body.idToken}`,
     },
     body: JSON.stringify({}),

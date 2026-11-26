@@ -62,6 +62,7 @@ async function bootstrapProfile(user) {
     method: "POST",
     headers: {
       "content-type": "application/json",
+      "x-firebase-appcheck": "Bearer local-emulator-test",
       authorization: `Bearer ${user.idToken}`,
     },
     body: JSON.stringify({}),
