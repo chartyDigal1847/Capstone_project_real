@@ -7,6 +7,7 @@ const { getFirestore } = requireFunctions("firebase-admin/firestore");
 
 const projectId = process.env.GCLOUD_PROJECT || "demo-localspot";
 const authHost = "http://127.0.0.1:9099";
+const workerBase = process.env.WORKER_BASE_URL || "http://127.0.0.1:8788";
 const functionsBase = `http://127.0.0.1:5001/${projectId}/asia-southeast1`;
 const firestoreHost = process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8080";
 process.env.FIRESTORE_EMULATOR_HOST = firestoreHost;
@@ -56,13 +57,22 @@ function assertCallableError(result, status) {
   assert.equal(result.body?.error?.status, status, `Unexpected callable error: ${JSON.stringify(result.body)}`);
 }
 
-async function waitForProfile(uid) {
+async function bootstrapProfile(user) {
+  const result = await jsonRequest(`${workerBase}/api/v1/auth/profile/bootstrap`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${user.idToken}`,
+    },
+    body: JSON.stringify({}),
+  });
+  assert.equal(result.response.status, 200, `Profile bootstrap failed: ${JSON.stringify(result.body)}`);
   for (let attempt = 0; attempt < 30; attempt++) {
-    const profile = await db.collection("users").doc(uid).get();
+    const profile = await db.collection("users").doc(user.localId).get();
     if (profile.exists) return profile;
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  throw new Error(`Auth trigger did not create profile for ${uid}`);
+  throw new Error(`Worker profile bootstrap did not create profile for ${user.localId}`);
 }
 
 async function deleteWhere(collection, field, value) {
@@ -108,7 +118,7 @@ async function main() {
   let productId;
   try {
   owner = await createUser();
-  await waitForProfile(owner.localId);
+  await bootstrapProfile(owner);
   const feedback = await callable("submitUserFeedback", owner.idToken, {
     topic: "Search",
     body: "The result list loaded slowly.",
@@ -187,7 +197,7 @@ async function main() {
   productId = listing.body?.result?.productId;
 
   other = await createUser();
-  await waitForProfile(other.localId);
+  await bootstrapProfile(other);
   assertCallableError(
     await callable("manageStoreTour", other.idToken, {
       action: "connect",

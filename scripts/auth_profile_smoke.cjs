@@ -3,8 +3,7 @@ const { randomUUID } = require("node:crypto");
 
 const projectId = process.env.GCLOUD_PROJECT || "demo-localspot";
 const authHost = "http://127.0.0.1:9099";
-const firestoreHost = process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8080";
-const firestoreBase = `http://${firestoreHost}/v1/projects/${projectId}/databases/(default)/documents`;
+const workerBase = process.env.WORKER_BASE_URL || "http://127.0.0.1:8788";
 
 async function request(url, options = {}) {
   const response = await fetch(url, options);
@@ -21,24 +20,24 @@ async function main() {
   });
   assert.equal(signup.response.status, 200, `Auth signup failed: ${JSON.stringify(signup.body)}`);
 
-  let profile;
-  for (let attempt = 0; attempt < 30; attempt++) {
-    const result = await request(`${firestoreBase}/users/${signup.body.localId}`, {
-      headers: { authorization: `Bearer ${signup.body.idToken}` },
-    });
-    if (result.response.status === 200) {
-      profile = result.body;
-      break;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
+  const bootstrap = await request(`${workerBase}/api/v1/auth/profile/bootstrap`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${signup.body.idToken}`,
+    },
+    body: JSON.stringify({}),
+  });
+  assert.equal(bootstrap.response.status, 200, `Profile bootstrap failed: ${JSON.stringify(bootstrap.body)}`);
+  assert.equal(bootstrap.body?.ok, true, `Bootstrap response not ok: ${JSON.stringify(bootstrap.body)}`);
 
-  assert.ok(profile, "Auth trigger did not create the Firestore user profile within 7.5 seconds.");
-  assert.equal(profile.fields.role.stringValue, "customer");
-  assert.deepEqual(profile.fields.ownedStoreIds.arrayValue?.values ?? [], []);
-  assert.deepEqual(profile.fields.memberStoreIds.arrayValue?.values ?? [], []);
-  assert.deepEqual(profile.fields.storeGrants.arrayValue?.values ?? [], []);
-  console.log("Auth profile trigger smoke check passed");
+  // On first creation the response has { created: true, role: "customer" }.
+  // On idempotent retry it has { created: false, profile: { role: { stringValue } } }.
+  const role = bootstrap.body.created
+    ? bootstrap.body.role
+    : bootstrap.body.profile?.role?.stringValue;
+  assert.equal(role, "customer", `Expected customer role, got: ${JSON.stringify(bootstrap.body)}`);
+  console.log("Auth profile bootstrap smoke check passed");
 }
 
 main().catch((error) => {

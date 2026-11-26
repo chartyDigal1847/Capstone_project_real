@@ -8,6 +8,7 @@ const { getFirestore, Timestamp } = requireFunctions("firebase-admin/firestore")
 
 const projectId = process.env.GCLOUD_PROJECT || "demo-localspot";
 const authHost = "http://127.0.0.1:9099";
+const workerBase = process.env.WORKER_BASE_URL || "http://127.0.0.1:8788";
 const firestoreHost = process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8080";
 const firestoreBase = `http://${firestoreHost}/v1/projects/${projectId}/databases/(default)/documents`;
 process.env.FIRESTORE_EMULATOR_HOST = firestoreHost;
@@ -30,12 +31,21 @@ async function signup() {
     body: JSON.stringify({ email, password: "Locentra123!", returnSecureToken: true }),
   });
   assert.equal(result.response.status, 200, `Auth signup failed: ${JSON.stringify(result.body)}`);
+  const bootstrap = await jsonRequest(`${workerBase}/api/v1/auth/profile/bootstrap`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${result.body.idToken}`,
+    },
+    body: JSON.stringify({}),
+  });
+  assert.equal(bootstrap.response.status, 200, `Profile bootstrap failed: ${JSON.stringify(bootstrap.body)}`);
   for (let attempt = 0; attempt < 30; attempt++) {
     const profile = await db.collection("users").doc(result.body.localId).get();
     if (profile.exists) return { ...result.body, profile: profile.data() };
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  throw new Error("Auth profile trigger did not create a profile.");
+  throw new Error("Worker profile bootstrap did not create a profile.");
 }
 
 async function read(path, token) {
