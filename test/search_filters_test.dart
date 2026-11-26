@@ -47,9 +47,10 @@ StoreListing _listing({
 
 void main() {
   test('availability and price filters constrain search results', () {
-    final app = AppState()
-      ..searchLat = 14.6198
-      ..searchLng = 121.0562;
+    final app =
+        AppState()
+          ..searchLat = 14.6198
+          ..searchLng = 121.0562;
     app.stores.add(_store());
     app.products.addAll([_product(1), _product(2), _product(3)]);
     app.listings.addAll([
@@ -75,9 +76,10 @@ void main() {
   });
 
   test('invalid price ranges preserve the last applied filters', () {
-    final app = AppState()
-      ..searchLat = 14.6198
-      ..searchLng = 121.0562;
+    final app =
+        AppState()
+          ..searchLat = 14.6198
+          ..searchLng = 121.0562;
     app.stores.add(_store());
     app.products.add(_product(1));
     app.listings.add(_listing(id: 1, price: 75));
@@ -92,9 +94,10 @@ void main() {
   });
 
   test('clear search filters resets every filter and draft value', () {
-    final app = AppState()
-      ..searchLat = 14.6198
-      ..searchLng = 121.0562;
+    final app =
+        AppState()
+          ..searchLat = 14.6198
+          ..searchLng = 121.0562;
     app.setAvailabilityFilter(Availability.inStock);
     app.setRadius(10);
     app.setTypeFilter(StoreType.hardware);

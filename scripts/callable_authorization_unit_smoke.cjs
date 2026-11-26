@@ -9,7 +9,7 @@ if (!projectId.startsWith("demo-")) {
 process.env.FIRESTORE_EMULATOR_HOST ||= "127.0.0.1:8080";
 process.env.FIREBASE_AUTH_EMULATOR_HOST ||= "127.0.0.1:9099";
 process.env.GCLOUD_PROJECT = projectId;
-const requireFunctions = createRequire(path.resolve(__dirname, "../functions/package.json"));
+const requireFunctions = createRequire(path.resolve(__dirname, "./package.json"));
 const { initializeApp } = requireFunctions("firebase-admin/app");
 const { getAuth } = requireFunctions("firebase-admin/auth");
 const { getFirestore, Timestamp } = requireFunctions("firebase-admin/firestore");

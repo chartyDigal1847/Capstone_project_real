@@ -422,10 +422,7 @@ class LocentraFirebaseApi {
   Future<({List<Map<String, dynamic>> documents, bool truncated})>
   _approvedStoresForIds(Set<int> storeIds) async {
     if (storeIds.isEmpty) {
-      return (
-        documents: const <Map<String, dynamic>>[],
-        truncated: false,
-      );
+      return (documents: const <Map<String, dynamic>>[], truncated: false);
     }
     final ids = storeIds.toList(growable: false);
     final queries = <Future<QuerySnapshot<Map<String, dynamic>>>>[];
@@ -1105,9 +1102,7 @@ class LocentraFirebaseApi {
           items: results,
           pageSize: perPage,
           offset: offset,
-          metadata: {
-            'candidate_truncated': candidateTruncated,
-          },
+          metadata: {'candidate_truncated': candidateTruncated},
         ),
       );
     }

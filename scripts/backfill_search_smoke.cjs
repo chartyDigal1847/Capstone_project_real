@@ -10,7 +10,7 @@ if (!emulatorHost) {
 }
 
 const projectId = process.env.GCLOUD_PROJECT || "demo-localspot";
-const requireFunctions = createRequire(path.resolve(__dirname, "../functions/package.json"));
+const requireFunctions = createRequire(path.resolve(__dirname, "./package.json"));
 const { initializeApp } = requireFunctions("firebase-admin/app");
 const { getFirestore, Timestamp } = requireFunctions("firebase-admin/firestore");
 const app = initializeApp({ projectId }, "backfill-search-smoke");

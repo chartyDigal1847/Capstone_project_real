@@ -160,9 +160,10 @@ void main() {
   });
 
   test('family category filters include descendant products', () {
-    final app = AppState()
-      ..searchLat = 14.6198
-      ..searchLng = 121.0562;
+    final app =
+        AppState()
+          ..searchLat = 14.6198
+          ..searchLng = 121.0562;
     app.stores.add(_store());
     app.products.addAll([
       _product(id: 1, name: 'Rice', category: 'Staples'),
@@ -179,9 +180,10 @@ void main() {
   });
 
   test('search matches aliases and small typos', () {
-    final app = AppState()
-      ..searchLat = 14.6198
-      ..searchLng = 121.0562;
+    final app =
+        AppState()
+          ..searchLat = 14.6198
+          ..searchLng = 121.0562;
     app.stores.add(_store());
     app.products.add(
       CatalogProduct(
@@ -220,16 +222,16 @@ void main() {
   });
 
   test('inviteStaff rejects non-owner callers', () async {
-    final app = AppState()
-      ..currentUser = _user(id: 1, role: AppRole.staff);
+    final app = AppState()..currentUser = _user(id: 1, role: AppRole.staff);
     app.stores.add(_store(id: 1, ownerId: 99));
     final error = await app.inviteStaff(storeId: 1, email: 'other@test.com');
     expect(error, isNotNull);
   });
 
   test('inviteStaff rejects owner inviting to another store', () async {
-    final app = AppState()
-      ..currentUser = _user(id: 1, role: AppRole.owner, ownedStoreIds: [1]);
+    final app =
+        AppState()
+          ..currentUser = _user(id: 1, role: AppRole.owner, ownedStoreIds: [1]);
     app.stores.add(_store(id: 2, ownerId: 99));
     final error = await app.inviteStaff(storeId: 2, email: 'staff@test.com');
     expect(error, isNotNull);
@@ -246,16 +248,14 @@ void main() {
   });
 
   testWidgets('authenticated owner sees owner workspace', (tester) async {
-    final app = AppState()
-      ..apiOnline = true
-      ..currentUser = _user(id: 1, role: AppRole.owner, ownedStoreIds: [1])
-      ..authProfileStatus = AuthProfileStatus.loaded;
+    final app =
+        AppState()
+          ..apiOnline = true
+          ..currentUser = _user(id: 1, role: AppRole.owner, ownedStoreIds: [1])
+          ..authProfileStatus = AuthProfileStatus.loaded;
     // No store in list — ownedStore() returns null, header is always visible.
     await tester.pumpWidget(
-      AppScope(
-        notifier: app,
-        child: const MaterialApp(home: LocentraShell()),
-      ),
+      AppScope(notifier: app, child: const MaterialApp(home: LocentraShell())),
     );
     expect(find.text('Store owner workspace'), findsOneWidget);
   });
@@ -263,10 +263,11 @@ void main() {
   testWidgets('Admin can approve and reject pending promotion cards', (
     tester,
   ) async {
-    final app = AppState()
-      ..apiOnline = true
-      ..currentUser = _user(id: 1, role: AppRole.admin)
-      ..authProfileStatus = AuthProfileStatus.loaded;
+    final app =
+        AppState()
+          ..apiOnline = true
+          ..currentUser = _user(id: 1, role: AppRole.admin)
+          ..authProfileStatus = AuthProfileStatus.loaded;
     final now = DateTime.now();
     app.promotions.addAll([
       Promotion(
@@ -293,9 +294,7 @@ void main() {
     await tester.pumpWidget(
       AppScope(
         notifier: app,
-        child: const MaterialApp(
-          home: Scaffold(body: AdminPage()),
-        ),
+        child: const MaterialApp(home: Scaffold(body: AdminPage())),
       ),
     );
     await tester.pumpAndSettle();
@@ -303,36 +302,43 @@ void main() {
     expect(find.text('Widget rejection offer'), findsOneWidget);
   });
 
-  test('unpublished tour nodes need privacy review before going live', () async {
-    final app = AppState()
-      ..apiOnline = false
-      ..currentUser = _user(id: 1, role: AppRole.owner, ownedStoreIds: [1]);
-    app.stores.add(_store(id: 1, ownerId: 1));
-    final tour = StoreTour(
-      id: 1,
-      storeId: 1,
-      title: 'Test tour',
-      status: TourStatus.draft,
-      nodes: [
-        TourNode(
-          id: 1,
-          title: 'Entrance',
-          image: '',
-          connections: [],
-          privacyStatus: PrivacyStatus.processing,
-          ownerReviewed: false,
-          originalRetained: true,
-        ),
-      ],
-    );
-    app.tours.add(tour);
-    final error = app.publishTour(tour);
-    expect(error, isNotNull);
-  });
+  test(
+    'unpublished tour nodes need privacy review before going live',
+    () async {
+      final app =
+          AppState()
+            ..apiOnline = false
+            ..currentUser = _user(
+              id: 1,
+              role: AppRole.owner,
+              ownedStoreIds: [1],
+            );
+      app.stores.add(_store(id: 1, ownerId: 1));
+      final tour = StoreTour(
+        id: 1,
+        storeId: 1,
+        title: 'Test tour',
+        status: TourStatus.draft,
+        nodes: [
+          TourNode(
+            id: 1,
+            title: 'Entrance',
+            image: '',
+            connections: [],
+            privacyStatus: PrivacyStatus.processing,
+            ownerReviewed: false,
+            originalRetained: true,
+          ),
+        ],
+      );
+      app.tours.add(tour);
+      final error = app.publishTour(tour);
+      expect(error, isNotNull);
+    },
+  );
 
   test('staff grants gate inventory, promotions and live location', () async {
-    final app = AppState()
-      ..currentUser = _user(id: 2, role: AppRole.staff);
+    final app = AppState()..currentUser = _user(id: 2, role: AppRole.staff);
     app.stores.add(_store(id: 1, ownerId: 1));
     final staffUser = app.currentUser!;
     staffUser.memberStoreIds = [1];

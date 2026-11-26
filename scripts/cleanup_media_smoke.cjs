@@ -5,7 +5,7 @@ const { createRequire } = require("node:module");
 
 const projectId = process.env.GCLOUD_PROJECT || "demo-localspot";
 process.env.FIRESTORE_EMULATOR_HOST ||= "127.0.0.1:8080";
-const requireFunctions = createRequire(path.resolve(__dirname, "../functions/package.json"));
+const requireFunctions = createRequire(path.resolve(__dirname, "./package.json"));
 const { initializeApp } = requireFunctions("firebase-admin/app");
 const { getFirestore, Timestamp } = requireFunctions("firebase-admin/firestore");
 const app = initializeApp({ projectId });

@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
 const path = require("node:path");
 const { createRequire } = require("node:module");
-const requireFunctions = createRequire(path.resolve(__dirname, "../functions/package.json"));
+const requireFunctions = createRequire(path.resolve(__dirname, "./package.json"));
 const { initializeApp } = requireFunctions("firebase-admin/app");
 const { getFirestore, Timestamp } = requireFunctions("firebase-admin/firestore");
 

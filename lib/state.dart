@@ -174,7 +174,8 @@ class AppState extends ChangeNotifier {
       }
     } else {
       apiOnline = false;
-      connectionNote = 'Firebase is not connected · catalog data is unavailable';
+      connectionNote =
+          'Firebase is not connected · catalog data is unavailable';
     }
     notifyListeners();
   }

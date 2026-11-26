@@ -138,7 +138,11 @@ class _HomePageState extends State<HomePage> {
         ),
         if (sponsored.isNotEmpty || hot.isNotEmpty) ...[
           const SizedBox(height: 8),
-          SectionHeading('Hot & sponsored', onTap: widget.onMap, action: 'Open map'),
+          SectionHeading(
+            'Hot & sponsored',
+            onTap: widget.onMap,
+            action: 'Open map',
+          ),
           SizedBox(
             height: 168,
             child: ListView.separated(
@@ -204,7 +208,11 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
         const SizedBox(height: 10),
-        SectionHeading('Stores near you', onTap: widget.onMap, action: 'Open map'),
+        SectionHeading(
+          'Stores near you',
+          onTap: widget.onMap,
+          action: 'Open map',
+        ),
         if (stores.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),

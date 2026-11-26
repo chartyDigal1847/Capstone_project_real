@@ -1,6 +1,6 @@
 const path = require("node:path");
 const { createRequire } = require("node:module");
-const requireFunctions = createRequire(path.resolve(__dirname, "../functions/package.json"));
+const requireFunctions = createRequire(path.resolve(__dirname, "./package.json"));
 const { initializeApp } = requireFunctions("firebase-admin/app");
 const { FieldPath, FieldValue, getFirestore } = requireFunctions("firebase-admin/firestore");
 
