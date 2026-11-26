@@ -6,35 +6,29 @@ import 'package:geolocator/geolocator.dart';
 
 import 'api.dart';
 import 'firebase/bootstrap.dart';
-import 'firebase/build_mode.dart';
 import 'firebase/gateway.dart';
 import 'firebase/product_ai.dart';
 import 'models.dart';
 import 'repositories.dart';
 import 'services/directions_service.dart';
 
-const defaultCenterLat = 14.6195;
-const defaultCenterLng = 121.0568;
+const defaultCenterLat = 12.8797; // Philippines geographic center
+const defaultCenterLng = 121.7740;
 const radiiKm = [1.0, 3.0, 5.0, 10.0];
 
 enum AuthProfileStatus { signedOut, loading, loaded, unavailable, failed }
 
 class AppState extends ChangeNotifier {
-  AppState({bool seedDemoData = true, DirectionsService? directionsService})
-    : directions = directionsService ?? DirectionsService() {
-    usingSeededCatalog = seedDemoData;
-    if (seedDemoData) _seed();
-  }
+  AppState({DirectionsService? directionsService})
+    : directions = directionsService ?? DirectionsService();
 
-  final api = LocalSpotGateway();
+  final api = LocentraGateway();
   late final authRepo = AuthRepository(api);
   late final catalogRepo = CatalogRepository(api);
   final DirectionsService directions;
 
-  // [apiOnline] is true after Firebase initializes. Production builds never
-  // seed demo data; test/demo roots opt in explicitly.
+  // [apiOnline] is true after Firebase initializes.
   bool apiOnline = false;
-  bool usingSeededCatalog = true;
   AuthProfileStatus authProfileStatus = AuthProfileStatus.signedOut;
   String? authProfileError;
   int _authProfileGeneration = 0;
@@ -63,7 +57,7 @@ class AppState extends ChangeNotifier {
   double searchLng = defaultCenterLng;
   double? deviceLat;
   double? deviceLng;
-  String searchAreaLabel = 'Cubao, Quezon City';
+  String searchAreaLabel = 'Philippines';
   String locationNote =
       'Foreground location is off. Pick an area on the map or allow location when you open Map.';
   double radiusKm = 3;
@@ -117,14 +111,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  int _nextUser = 10;
-  int _nextStore = 10;
   int _nextProduct = 30;
   int _nextListing = 40;
   int _nextPromo = 10;
-  int _nextTour = 10;
-  int _nextReport = 10;
-  int _nextFeedback = 10;
 
   bool get signedIn => currentUser != null || (apiOnline && api.token != null);
   bool get profileVerified =>
@@ -157,17 +146,16 @@ class AppState extends ChangeNotifier {
 
   Future<void> bootstrap() async {
     // Initialise Firebase (reads firebase_options.dart).
-    final firebaseReady = await initLocalSpotFirebase();
+    final firebaseReady = await initLocentraFirebase();
 
     if (firebaseReady) {
       apiOnline = true;
-      _clearSeededData();
+      _clearLocalData();
       try {
         final data = await catalogRepo.catalog();
         _applyCatalog(data);
-        usingSeededCatalog = stores.isEmpty;
         catalogLoadError = null;
-        connectionNote = 'Connected to Firebase · Cubao pilot';
+        connectionNote = 'Connected to Firebase';
         // Restore session from Firebase Auth persisted state if available.
         if (api.token != null) {
           try {
@@ -181,23 +169,17 @@ class AppState extends ChangeNotifier {
         }
       } catch (e) {
         // Stay empty when Firebase is unavailable; never restore bundled data.
-        usingSeededCatalog = false;
         catalogLoadError = '$e';
         connectionNote = 'Firebase connected · catalog could not be loaded';
       }
     } else {
-      // Demo roots may show fixtures offline; the real app opts out.
       apiOnline = false;
-      usingSeededCatalog = stores.isNotEmpty;
-      connectionNote =
-          usingSeededCatalog
-              ? 'Firebase not configured · using on-device demo data · connect Firebase for live listings'
-              : 'Firebase is not connected · catalog data is unavailable';
+      connectionNote = 'Firebase is not connected · catalog data is unavailable';
     }
     notifyListeners();
   }
 
-  void _clearSeededData() {
+  void _clearLocalData() {
     users.clear();
     stores.clear();
     products.clear();
@@ -215,7 +197,6 @@ class AppState extends ChangeNotifier {
     authProfileStatus = AuthProfileStatus.signedOut;
     authProfileError = null;
     remoteSearchHits = null;
-    usingSeededCatalog = false;
   }
 
   Future<void> _hydrateSession() async {
@@ -450,9 +431,8 @@ class AppState extends ChangeNotifier {
     try {
       final data = await catalogRepo.catalog();
       _applyCatalog(data);
-      usingSeededCatalog = false;
       catalogLoadError = null;
-      connectionNote = 'Connected to Firebase · Cubao pilot';
+      connectionNote = 'Connected to Firebase';
       notifyListeners();
     } catch (error) {
       catalogLoadError = '$error';
@@ -554,104 +534,80 @@ class AppState extends ChangeNotifier {
     required AppRole role,
   }) async {
     lastApiError = null;
-    if (apiOnline) {
-      final generation = ++_authProfileGeneration;
-      currentUser = null;
-      authProfileStatus = AuthProfileStatus.loading;
-      authProfileError = null;
-      notifyListeners();
-      try {
-        final data = await authRepo.register(
-          name: name,
-          email: email,
-          password: password,
-          role: role,
-        );
-        // Firebase Auth manages the session — token is the UID.
-        final profile = userFromJson(
-          Map<String, dynamic>.from(data['user'] as Map),
-        );
-        if (generation != _authProfileGeneration || api.token == null) {
-          return ApiException('Sign-in changed while the profile was loading.');
-        }
-        currentUser = profile;
-        authProfileStatus = AuthProfileStatus.loaded;
-        authProfileError = null;
-        _hydrateSupplementalProfileData(generation);
-        notifyListeners();
-        return null;
-      } on ApiException catch (error) {
-        if (generation == _authProfileGeneration) _recordProfileFailure(error);
-        lastApiError = error;
-        notifyListeners();
-        return error;
-      } catch (error) {
-        final mapped = ApiException(
-          'Your account profile could not be verified. Check your connection and retry.',
-        );
-        if (generation == _authProfileGeneration) _recordProfileFailure(error);
-        lastApiError = mapped;
-        return mapped;
-      }
+    if (!apiOnline) {
+      return ApiException('Registration requires an internet connection.');
     }
-    // Offline / demo mode.
-    final user = UserAccount(
-      id: _nextUser++,
-      name: name,
-      email: email,
-      password: password,
-      role: role,
-    );
-    users.add(user);
-    currentUser = user;
-    authProfileStatus = AuthProfileStatus.loaded;
+    final generation = ++_authProfileGeneration;
+    currentUser = null;
+    authProfileStatus = AuthProfileStatus.loading;
     authProfileError = null;
     notifyListeners();
-    return null;
+    try {
+      final data = await authRepo.register(
+        name: name,
+        email: email,
+        password: password,
+        role: role,
+      );
+      // Firebase Auth manages the session — token is the UID.
+      final profile = userFromJson(
+        Map<String, dynamic>.from(data['user'] as Map),
+      );
+      if (generation != _authProfileGeneration || api.token == null) {
+        return ApiException('Sign-in changed while the profile was loading.');
+      }
+      currentUser = profile;
+      authProfileStatus = AuthProfileStatus.loaded;
+      authProfileError = null;
+      _hydrateSupplementalProfileData(generation);
+      notifyListeners();
+      return null;
+    } on ApiException catch (error) {
+      if (generation == _authProfileGeneration) _recordProfileFailure(error);
+      lastApiError = error;
+      notifyListeners();
+      return error;
+    } catch (error) {
+      final mapped = ApiException(
+        'Your account profile could not be verified. Check your connection and retry.',
+      );
+      if (generation == _authProfileGeneration) _recordProfileFailure(error);
+      lastApiError = mapped;
+      return mapped;
+    }
   }
 
   Future<String?> login(String email, String password) async {
-    if (apiOnline) {
-      final generation = ++_authProfileGeneration;
-      currentUser = null;
-      authProfileStatus = AuthProfileStatus.loading;
-      authProfileError = null;
-      favoriteStoreIds.clear();
-      favoriteProductIds.clear();
-      notifyListeners();
-      try {
-        final data = await authRepo.login(email: email, password: password);
-        final profile = userFromJson(
-          Map<String, dynamic>.from(data['user'] as Map),
-        );
-        if (generation != _authProfileGeneration || api.token == null) {
-          return 'Sign-in changed while the profile was loading. Please retry.';
-        }
-        currentUser = profile;
-        authProfileStatus = AuthProfileStatus.loaded;
-        authProfileError = null;
-        _hydrateSupplementalProfileData(generation);
-        notifyListeners();
-        return null;
-      } on ApiException catch (error) {
-        if (generation == _authProfileGeneration) _recordProfileFailure(error);
-        return error.message;
-      } catch (error) {
-        if (generation == _authProfileGeneration) _recordProfileFailure(error);
-        return authProfileError ??
-            'Your account profile could not be verified. Check your connection and retry.';
-      }
-    }
-    // Offline / demo mode.
-    final match = users.where(
-      (u) => u.email == email && u.password == password,
-    );
-    if (match.isEmpty) return 'Email or password is incorrect.';
-    currentUser = match.first;
-    authProfileStatus = AuthProfileStatus.loaded;
+    if (!apiOnline) return 'Sign in requires an internet connection.';
+    final generation = ++_authProfileGeneration;
+    currentUser = null;
+    authProfileStatus = AuthProfileStatus.loading;
     authProfileError = null;
+    favoriteStoreIds.clear();
+    favoriteProductIds.clear();
     notifyListeners();
-    return null;
+    try {
+      final data = await authRepo.login(email: email, password: password);
+      final profile = userFromJson(
+        Map<String, dynamic>.from(data['user'] as Map),
+      );
+      if (generation != _authProfileGeneration || api.token == null) {
+        return 'Sign-in changed while the profile was loading. Please retry.';
+      }
+      currentUser = profile;
+      authProfileStatus = AuthProfileStatus.loaded;
+      authProfileError = null;
+      _hydrateSupplementalProfileData(generation);
+      notifyListeners();
+      return null;
+    } on ApiException catch (error) {
+      if (generation == _authProfileGeneration) _recordProfileFailure(error);
+      return error.message;
+    } catch (error) {
+      if (generation == _authProfileGeneration) _recordProfileFailure(error);
+      return authProfileError ??
+          'Your account profile could not be verified. Check your connection and retry.';
+    }
   }
 
   void logout() {
@@ -666,13 +622,15 @@ class AppState extends ChangeNotifier {
     authProfileError = null;
     favoriteStoreIds.clear();
     favoriteProductIds.clear();
-    if (apiOnline) {
+    if (apiOnline || api.token != null) {
       unawaited(
         api.delete('/auth/logout').whenComplete(() {
           authProfileStatus = AuthProfileStatus.signedOut;
           notifyListeners();
         }),
       );
+    } else {
+      authProfileStatus = AuthProfileStatus.signedOut;
     }
     followMyLocation = false;
     unawaited(stopLocationUpdates());
@@ -706,9 +664,9 @@ class AppState extends ChangeNotifier {
     searchLng = defaultCenterLng;
     deviceLat = defaultCenterLat;
     deviceLng = defaultCenterLng;
-    searchAreaLabel = 'Approximate area · Cubao, Quezon City';
+    searchAreaLabel = 'Approximate location';
     locationNote =
-        'Using an approximate Cubao fix. Allow precise location on a device to follow your position.';
+        'Using an approximate location. Allow precise GPS access to follow your position.';
     notifyListeners();
   }
 
@@ -741,7 +699,10 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> requestForegroundLocation({bool startUpdates = false}) async {
+  Future<void> requestForegroundLocation({
+    bool startUpdates = false,
+    bool autoFollow = false,
+  }) async {
     try {
       final service = await Geolocator.isLocationServiceEnabled();
       if (!service) {
@@ -778,11 +739,12 @@ class AppState extends ChangeNotifier {
       locationAllowed = true;
       locationNote =
           'Foreground location is on. Locentra does not request background tracking.';
+      if (autoFollow) setFollowMyLocation(true);
       if (startUpdates) await startLocationUpdates();
       notifyListeners();
     } catch (_) {
       locationNote =
-          'Could not read GPS on this device. Pick an area or use the Cubao approximate fix.';
+          'Could not read GPS on this device. Pick an area or use the approximate fix.';
       notifyListeners();
     }
   }
@@ -948,18 +910,16 @@ class AppState extends ChangeNotifier {
     store.locationMode = LocationMode.live;
     store.locationUpdatedAt = session.lastUpdateAt;
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      try {
-        final data =
-            await api.post('/stores/${store.id}/location-sessions', {
-                  'lat': nextLat,
-                  'lng': nextLng,
-                })
-                as Map;
-        final remote = vendorSessionFromJson(Map<String, dynamic>.from(data));
-        if (remote != null) vendorSessions[store.id] = remote;
-      } catch (_) {}
-    }
+    try {
+      final data =
+          await api.post('/stores/${store.id}/location-sessions', {
+                'lat': nextLat,
+                'lng': nextLng,
+              })
+              as Map;
+      final remote = vendorSessionFromJson(Map<String, dynamic>.from(data));
+      if (remote != null) vendorSessions[store.id] = remote;
+    } catch (_) {}
     notifyListeners();
   }
 
@@ -973,14 +933,12 @@ class AppState extends ChangeNotifier {
     store.lng = lng;
     store.locationUpdatedAt = session.lastUpdateAt;
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      unawaited(
-        api.patch('/stores/${store.id}/location-sessions/current', {
-          'lat': lat,
-          'lng': lng,
-        }),
-      );
-    }
+    unawaited(
+      api.patch('/stores/${store.id}/location-sessions/current', {
+        'lat': lat,
+        'lng': lng,
+      }),
+    );
   }
 
   Future<void> stopVendorSession(Store store) async {
@@ -990,11 +948,9 @@ class AppState extends ChangeNotifier {
     store.locationMode =
         store.isMobile ? LocationMode.regular : LocationMode.fixed;
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      try {
-        await api.delete('/stores/${store.id}/location-sessions/current');
-      } catch (_) {}
-    }
+    try {
+      await api.delete('/stores/${store.id}/location-sessions/current');
+    } catch (_) {}
   }
 
   void setRadius(double km) {
@@ -1104,11 +1060,6 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> interpretSearchIntent(String query) async {
-    if (localSpotPreviewRelease) {
-      aiSearchNote = 'Cloud AI is disabled in the free preview.';
-      notifyListeners();
-      return;
-    }
     final phrase = query.trim();
     if (phrase.isEmpty) return;
     lastSearchQuery = phrase;
@@ -1166,7 +1117,7 @@ class AppState extends ChangeNotifier {
     if (!apiOnline) {
       remoteSearchHits = null;
       searchBusy = false;
-      searchNote = '';
+      searchNote = 'Search requires a connection.';
       searchPage = 1;
       searchLastPage = 1;
       searchTotal = 0;
@@ -1278,8 +1229,6 @@ class AppState extends ChangeNotifier {
           remoteSearchHits = pageHits;
         }
         final notes = <String>[
-          if (meta['index_fallback'] == true && query.trim().isNotEmpty)
-            'Searching the Firebase catalog directly',
           if (searchResultsTruncated)
             'Partial sample · Load more shows its remaining matches; narrow the area or filters to improve coverage',
           if (pageHits.isEmpty && rows.isNotEmpty)
@@ -1310,29 +1259,49 @@ class AppState extends ChangeNotifier {
   }
 
   void toggleFavoriteStore(int id) {
-    if (!favoriteStoreIds.add(id)) favoriteStoreIds.remove(id);
-    if (apiOnline && api.token != null) {
-      unawaited(
-        api.post('/favorites/toggle', {
+    if (!signedIn) return;
+    final wasAdded = favoriteStoreIds.add(id);
+    if (!wasAdded) favoriteStoreIds.remove(id);
+    notifyListeners();
+    unawaited(() async {
+      try {
+        await api.post('/favorites/toggle', {
           'favoritable_type': 'store',
           'favoritable_id': id,
-        }),
-      );
-    }
-    notifyListeners();
+        });
+      } catch (_) {
+        // Roll back the optimistic toggle.
+        if (wasAdded) {
+          favoriteStoreIds.remove(id);
+        } else {
+          favoriteStoreIds.add(id);
+        }
+        notifyListeners();
+      }
+    }());
   }
 
   void toggleFavoriteProduct(int id) {
-    if (!favoriteProductIds.add(id)) favoriteProductIds.remove(id);
-    if (apiOnline && api.token != null) {
-      unawaited(
-        api.post('/favorites/toggle', {
+    if (!signedIn) return;
+    final wasAdded = favoriteProductIds.add(id);
+    if (!wasAdded) favoriteProductIds.remove(id);
+    notifyListeners();
+    unawaited(() async {
+      try {
+        await api.post('/favorites/toggle', {
           'favoritable_type': 'product',
           'favoritable_id': id,
-        }),
-      );
-    }
-    notifyListeners();
+        });
+      } catch (_) {
+        // Roll back the optimistic toggle.
+        if (wasAdded) {
+          favoriteProductIds.remove(id);
+        } else {
+          favoriteProductIds.add(id);
+        }
+        notifyListeners();
+      }
+    }());
   }
 
   Store registerStore({
@@ -1351,7 +1320,7 @@ class AppState extends ChangeNotifier {
   }) {
     _beginWrite();
     final store = Store(
-      id: _nextStore++,
+      id: 0,
       ownerId: currentUser!.id,
       name: name,
       type: type,
@@ -1368,31 +1337,27 @@ class AppState extends ChangeNotifier {
     );
     stores.add(store);
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      unawaited(() async {
-        try {
-          await api.post('/stores', {
-            'name': name,
-            'type': type.name,
-            'lat': lat,
-            'lng': lng,
-            'barangay': barangay,
-            'city': city,
-            'address': address,
-            'landmark': landmark,
-            'schedule': schedule,
-            'is_mobile': isMobile,
-            'verification_note': verificationNote,
-            if (imageAssetId != null) 'image_asset_id': imageAssetId,
-          });
-          await refreshCatalog();
-        } finally {
-          _endWrite();
-        }
-      }());
-    } else {
-      _endWrite();
-    }
+    unawaited(() async {
+      try {
+        await api.post('/stores', {
+          'name': name,
+          'type': type.name,
+          'lat': lat,
+          'lng': lng,
+          'barangay': barangay,
+          'city': city,
+          'address': address,
+          'landmark': landmark,
+          'schedule': schedule,
+          'is_mobile': isMobile,
+          'verification_note': verificationNote,
+          if (imageAssetId != null) 'image_asset_id': imageAssetId,
+        });
+        await refreshCatalog();
+      } finally {
+        _endWrite();
+      }
+    }());
     return store;
   }
 
@@ -1415,43 +1380,21 @@ class AppState extends ChangeNotifier {
       return 'You can only invite staff to your own store.';
     }
     final normalized = email.trim().toLowerCase();
-    if (apiOnline && api.token != null) {
-      _beginWrite();
-      try {
-        await api.post('/stores/$storeId/staff', {
-          'email': normalized,
-          'can_inventory': inventory,
-          'can_promotions': promotions,
-          'can_location': location,
-        });
-        final loadError = await loadStoreStaff(storeId);
-        return loadError;
-      } catch (error) {
-        return _submissionError(error);
-      } finally {
-        _endWrite();
-      }
+    _beginWrite();
+    try {
+      await api.post('/stores/$storeId/staff', {
+        'email': normalized,
+        'can_inventory': inventory,
+        'can_promotions': promotions,
+        'can_location': location,
+      });
+      final loadError = await loadStoreStaff(storeId);
+      return loadError;
+    } catch (error) {
+      return _submissionError(error);
+    } finally {
+      _endWrite();
     }
-    final match = users.where((user) => user.email.toLowerCase() == normalized);
-    if (match.isEmpty) return 'No Locentra account uses that email.';
-    final member = match.first;
-    if (member.role == AppRole.admin) {
-      return 'Administrators cannot be added as store staff.';
-    }
-    if (member.id == store.ownerId) {
-      return 'The owner already manages this store.';
-    }
-    if (!member.memberStoreIds.contains(storeId)) {
-      member.memberStoreIds = [...member.memberStoreIds, storeId];
-    }
-    if (member.role == AppRole.customer) member.role = AppRole.staff;
-    member.storeGrants[storeId] = StoreGrant(
-      inventory: inventory,
-      promotions: promotions,
-      location: location,
-    );
-    notifyListeners();
-    return null;
   }
 
   Future<String?> loadStoreStaff(int storeId) async {
@@ -1505,34 +1448,30 @@ class AppState extends ChangeNotifier {
     if (promotions != null) grant.promotions = promotions;
     if (location != null) grant.location = location;
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      try {
-        await api.patch('/stores/$storeId/staff/${member.id}', {
-          if (inventory != null) 'can_inventory': inventory,
-          if (promotions != null) 'can_promotions': promotions,
-          if (location != null) 'can_location': location,
-        });
-      } catch (error) {
-        if (inventory != null) grant.inventory = previousInventory;
-        if (promotions != null) grant.promotions = previousPromotions;
-        if (location != null) grant.location = previousLocation;
-        notifyListeners();
-        return _submissionError(error);
-      }
+    try {
+      await api.patch('/stores/$storeId/staff/${member.id}', {
+        if (inventory != null) 'can_inventory': inventory,
+        if (promotions != null) 'can_promotions': promotions,
+        if (location != null) 'can_location': location,
+      });
+    } catch (error) {
+      if (inventory != null) grant.inventory = previousInventory;
+      if (promotions != null) grant.promotions = previousPromotions;
+      if (location != null) grant.location = previousLocation;
+      notifyListeners();
+      return _submissionError(error);
     }
     return null;
   }
 
   Future<String?> removeStaff(int storeId, UserAccount member) async {
-    if (apiOnline && api.token != null) {
-      try {
-        await api.delete('/stores/$storeId/staff/${member.id}');
-      } catch (error) {
-        final message = error.toString();
-        return message.startsWith('[') && message.contains('] ')
-            ? message.substring(message.indexOf('] ') + 2)
-            : message;
-      }
+    try {
+      await api.delete('/stores/$storeId/staff/${member.id}');
+    } catch (error) {
+      final message = error.toString();
+      return message.startsWith('[') && message.contains('] ')
+          ? message.substring(message.indexOf('] ') + 2)
+          : message;
     }
     member.memberStoreIds.remove(storeId);
     member.storeGrants.remove(storeId);
@@ -1548,17 +1487,15 @@ class AppState extends ChangeNotifier {
 
   void updateStore(Store store) {
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      unawaited(
-        api.patch('/stores/${store.id}', {
-          'lat': store.lat,
-          'lng': store.lng,
-          'landmark': store.landmark,
-          'schedule': store.schedule,
-          'is_mobile': store.isMobile,
-        }),
-      );
-    }
+    unawaited(
+      api.patch('/stores/${store.id}', {
+        'lat': store.lat,
+        'lng': store.lng,
+        'landmark': store.landmark,
+        'schedule': store.schedule,
+        'is_mobile': store.isMobile,
+      }),
+    );
   }
 
   void updateStorePin(Store store, double lat, double lng) {
@@ -1584,27 +1521,23 @@ class AppState extends ChangeNotifier {
     if (cleanArea != null && cleanArea.length > 120) {
       return 'Area must be 120 characters or fewer.';
     }
-    final entry = PilotFeedback(
-      id: _nextFeedback++,
-      userId: currentUser?.id ?? 0,
-      topic: cleanTopic,
-      body: cleanBody,
-      area: cleanArea,
-    );
-    feedback.add(entry);
-    notifyListeners();
-    if (apiOnline && api.token != null) {
-      try {
-        await api.post('/feedback', {
-          'topic': cleanTopic,
-          'body': cleanBody,
-          if (cleanArea != null) 'area': cleanArea,
-        });
-      } catch (error) {
-        feedback.remove(entry);
-        notifyListeners();
-        return _submissionError(error);
-      }
+    try {
+      await api.post('/feedback', {
+        'topic': cleanTopic,
+        'body': cleanBody,
+        if (cleanArea != null) 'area': cleanArea,
+      });
+      final entry = PilotFeedback(
+        id: feedback.length + 1,
+        userId: currentUser?.id ?? 0,
+        topic: cleanTopic,
+        body: cleanBody,
+        area: cleanArea,
+      );
+      feedback.add(entry);
+      notifyListeners();
+    } catch (error) {
+      return _submissionError(error);
     }
     return null;
   }
@@ -1619,15 +1552,13 @@ class AppState extends ChangeNotifier {
     final previousStatus = store.status;
     store.status = status;
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      try {
-        await api.patch('/admin/stores/${store.id}', {'status': status.name});
-        if (status == StoreStatus.approved) await refreshCatalog();
-      } catch (error) {
-        store.status = previousStatus;
-        notifyListeners();
-        return _submissionError(error);
-      }
+    try {
+      await api.patch('/admin/stores/${store.id}', {'status': status.name});
+      if (status == StoreStatus.approved) await refreshCatalog();
+    } catch (error) {
+      store.status = previousStatus;
+      notifyListeners();
+      return _submissionError(error);
     }
     return null;
   }
@@ -1684,11 +1615,7 @@ class AppState extends ChangeNotifier {
           packageSize: packageSize,
           aliases: [name.toLowerCase()],
           barcode: barcode,
-          image:
-              imageUrl ??
-              (apiOnline
-                  ? ''
-                  : 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80'),
+          image: imageUrl ?? '',
           attributes: attributes,
         ).id;
     final listing = StoreListing(
@@ -1709,31 +1636,27 @@ class AppState extends ChangeNotifier {
       note: 'Owner confirmed listing',
     );
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      unawaited(() async {
-        try {
-          await api.post('/stores/$storeId/products', {
-            if (productId != null) 'product_id': productId,
-            'name': name,
-            'category': category,
-            'brand': brand,
-            'package_size': packageSize,
-            'barcode': barcode,
-            'price': price,
-            'unit': unit,
-            'quantity': quantity,
-            'availability': availabilityApi(availability),
-            'attributes': attributes,
-            if (imageAssetId != null) 'image_asset_id': imageAssetId,
-          });
-          await refreshCatalog();
-        } finally {
-          _endWrite();
-        }
-      }());
-    } else {
-      _endWrite();
-    }
+    unawaited(() async {
+      try {
+        await api.post('/stores/$storeId/products', {
+          if (productId != null) 'product_id': productId,
+          'name': name,
+          'category': category,
+          'brand': brand,
+          'package_size': packageSize,
+          'barcode': barcode,
+          'price': price,
+          'unit': unit,
+          'quantity': quantity,
+          'availability': availabilityApi(availability),
+          'attributes': attributes,
+          if (imageAssetId != null) 'image_asset_id': imageAssetId,
+        });
+        await refreshCatalog();
+      } finally {
+        _endWrite();
+      }
+    }());
     return listing;
   }
 
@@ -1751,23 +1674,19 @@ class AppState extends ChangeNotifier {
       note: note,
     );
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      unawaited(() async {
-        try {
-          await api.patch('/store-products/${listing.id}', {
-            'price': listing.price,
-            'unit': listing.unit,
-            'quantity': listing.quantity,
-            'availability': availabilityApi(listing.availability),
-            'status': listing.status.name,
-          });
-        } finally {
-          _endWrite();
-        }
-      }());
-    } else {
-      _endWrite();
-    }
+    unawaited(() async {
+      try {
+        await api.patch('/store-products/${listing.id}', {
+          'price': listing.price,
+          'unit': listing.unit,
+          'quantity': listing.quantity,
+          'availability': availabilityApi(listing.availability),
+          'status': listing.status.name,
+        });
+      } finally {
+        _endWrite();
+      }
+    }());
   }
 
   void archiveListing(StoreListing listing) {
@@ -1798,40 +1717,34 @@ class AppState extends ChangeNotifier {
     );
     promotions.add(promo);
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      unawaited(() async {
-        try {
-          await api.post('/stores/$storeId/promotions', {
-            'title': title,
-            'offer': offer,
-            'sponsored': sponsored,
-            'starts_at': starts.toIso8601String(),
-            'ends_at': ends.toIso8601String(),
-          });
-          await refreshCatalog();
-        } finally {
-          _endWrite();
-        }
-      }());
-    } else {
-      _endWrite();
-    }
+    unawaited(() async {
+      try {
+        await api.post('/stores/$storeId/promotions', {
+          'title': title,
+          'offer': offer,
+          'sponsored': sponsored,
+          'starts_at': starts.toIso8601String(),
+          'ends_at': ends.toIso8601String(),
+        });
+        await refreshCatalog();
+      } finally {
+        _endWrite();
+      }
+    }());
     return promo;
   }
 
   void setPromotionStatus(Promotion promo, PromotionStatus status) {
     promo.status = status;
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      unawaited(
-        api.patch('/admin/promotions/${promo.id}', {'status': status.name}),
-      );
-    }
+    unawaited(
+      api.patch('/admin/promotions/${promo.id}', {'status': status.name}),
+    );
   }
 
   Future<String?> addTour(int storeId, String title) async {
     final tour = StoreTour(
-      id: _nextTour++,
+      id: 0,
       storeId: storeId,
       title: title,
       status: TourStatus.draft,
@@ -1839,16 +1752,14 @@ class AppState extends ChangeNotifier {
     );
     tours.add(tour);
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      try {
-        final data =
-            await api.post('/stores/$storeId/tours', {'title': title}) as Map;
-        _replaceTour(tour.id, tourFromJson(Map<String, dynamic>.from(data)));
-      } catch (error) {
-        tours.remove(tour);
-        notifyListeners();
-        return error.toString();
-      }
+    try {
+      final data =
+          await api.post('/stores/$storeId/tours', {'title': title}) as Map;
+      _replaceTour(tour.id, tourFromJson(Map<String, dynamic>.from(data)));
+    } catch (error) {
+      tours.remove(tour);
+      notifyListeners();
+      return error.toString();
     }
     return null;
   }
@@ -1869,21 +1780,19 @@ class AppState extends ChangeNotifier {
     if (!from.connections.contains(to.id)) from.connections.add(to.id);
     if (!to.connections.contains(from.id)) to.connections.add(from.id);
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      try {
-        final data =
-            await api.post('/tours/${tour.id}/connections', {
-                  'from_node_id': from.id,
-                  'to_node_id': to.id,
-                })
-                as Map;
-        _replaceTour(tour.id, tourFromJson(Map<String, dynamic>.from(data)));
-      } catch (error) {
-        from.connections = oldFrom;
-        to.connections = oldTo;
-        notifyListeners();
-        return error.toString();
-      }
+    try {
+      final data =
+          await api.post('/tours/${tour.id}/connections', {
+                'from_node_id': from.id,
+                'to_node_id': to.id,
+              })
+              as Map;
+      _replaceTour(tour.id, tourFromJson(Map<String, dynamic>.from(data)));
+    } catch (error) {
+      from.connections = oldFrom;
+      to.connections = oldTo;
+      notifyListeners();
+      return error.toString();
     }
     return null;
   }
@@ -1912,33 +1821,28 @@ class AppState extends ChangeNotifier {
     }
     tour.nodes.add(node);
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      try {
-        final data =
-            await api.post('/tours/${tour.id}/nodes', {
-                  'title': title,
-                  'image': '',
-                  'node_id': node.id,
-                  'original_path': originalStoragePath,
-                })
-                as Map;
-        _replaceTour(tour.id, tourFromJson(Map<String, dynamic>.from(data)));
-        return null;
-      } catch (error) {
-        tour.nodes.remove(node);
-        previousNode?.connections.remove(node.id);
-        notifyListeners();
-        final message = error.toString();
-        return message.startsWith('[') && message.contains('] ')
-            ? message.substring(message.indexOf('] ') + 2)
-            : message;
-      } finally {
-        _endWrite();
-      }
-    } else {
+    try {
+      final data =
+          await api.post('/tours/${tour.id}/nodes', {
+                'title': title,
+                'image': '',
+                'node_id': node.id,
+                'original_path': originalStoragePath,
+              })
+              as Map;
+      _replaceTour(tour.id, tourFromJson(Map<String, dynamic>.from(data)));
+      return null;
+    } catch (error) {
+      tour.nodes.remove(node);
+      previousNode?.connections.remove(node.id);
+      notifyListeners();
+      final message = error.toString();
+      return message.startsWith('[') && message.contains('] ')
+          ? message.substring(message.indexOf('] ') + 2)
+          : message;
+    } finally {
       _endWrite();
     }
-    return null;
   }
 
   Future<Map<String, dynamic>> replaceTourNodePanorama(
@@ -2087,25 +1991,21 @@ class AppState extends ChangeNotifier {
     if (cleanReason.isEmpty || cleanReason.length > 400) {
       return 'Report reason must be between 1 and 400 characters.';
     }
-    final report = ReportItem(
-      id: _nextReport++,
-      userId: currentUser?.id ?? 0,
-      target: cleanTarget,
-      reason: cleanReason,
-    );
-    reports.add(report);
-    notifyListeners();
-    if (apiOnline && api.token != null) {
-      try {
-        await api.post('/reports', {
-          'target': cleanTarget,
-          'reason': cleanReason,
-        });
-      } catch (error) {
-        reports.remove(report);
-        notifyListeners();
-        return _submissionError(error);
-      }
+    try {
+      await api.post('/reports', {
+        'target': cleanTarget,
+        'reason': cleanReason,
+      });
+      final report = ReportItem(
+        id: reports.length + 1,
+        userId: currentUser?.id ?? 0,
+        target: cleanTarget,
+        reason: cleanReason,
+      );
+      reports.add(report);
+      notifyListeners();
+    } catch (error) {
+      return _submissionError(error);
     }
     return null;
   }
@@ -2113,9 +2013,7 @@ class AppState extends ChangeNotifier {
   void resolveReport(ReportItem report) {
     report.resolved = true;
     notifyListeners();
-    if (apiOnline && api.token != null) {
-      unawaited(api.patch('/admin/reports/${report.id}'));
-    }
+    unawaited(api.patch('/admin/reports/${report.id}'));
   }
 
   List<CatalogProduct> searchCatalog(String query) {
@@ -2687,546 +2585,6 @@ class AppState extends ChangeNotifier {
   }
 
   double _rad(double d) => d * pi / 180;
-
-  void _seed() {
-    users.addAll([
-      UserAccount(
-        id: 1,
-        name: 'Maria Santos',
-        email: 'maria@localspot.ph',
-        password: 'demo1234',
-        role: AppRole.customer,
-      ),
-      UserAccount(
-        id: 2,
-        name: 'Aling Nena',
-        email: 'nena@localspot.ph',
-        password: 'demo1234',
-        role: AppRole.owner,
-        ownedStoreIds: [1],
-      ),
-      UserAccount(
-        id: 3,
-        name: 'Mang Tonyo',
-        email: 'tonyo@localspot.ph',
-        password: 'demo1234',
-        role: AppRole.owner,
-        ownedStoreIds: [2],
-      ),
-      UserAccount(
-        id: 4,
-        name: 'Ana Cruz',
-        email: 'ana@localspot.ph',
-        password: 'demo1234',
-        role: AppRole.staff,
-        memberStoreIds: [1],
-        storeGrants: {1: StoreGrant(inventory: true)},
-      ),
-      UserAccount(
-        id: 5,
-        name: 'Admin Reyes',
-        email: 'admin@localspot.ph',
-        password: 'demo1234',
-        role: AppRole.admin,
-      ),
-      UserAccount(
-        id: 6,
-        name: 'Lito Mercado',
-        email: 'lito@localspot.ph',
-        password: 'demo1234',
-        role: AppRole.owner,
-        ownedStoreIds: [6],
-      ),
-      UserAccount(
-        id: 7,
-        name: 'Bea Tan',
-        email: 'bea@localspot.ph',
-        password: 'demo1234',
-        role: AppRole.owner,
-        ownedStoreIds: [7],
-      ),
-    ]);
-
-    stores.addAll([
-      Store(
-        id: 1,
-        ownerId: 2,
-        name: "Aling Nena's Sari-Sari",
-        type: StoreType.sariSari,
-        status: StoreStatus.approved,
-        lat: 14.6198,
-        lng: 121.0562,
-        barangay: 'Socorro',
-        city: 'Quezon City',
-        address: '12 P. Tuazon Blvd',
-        landmark: 'Beside the waiting shed near Aurora Blvd',
-        schedule: 'Daily 6:00 AM – 10:00 PM',
-        isMobile: false,
-        image:
-            'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=900&q=80',
-      ),
-      Store(
-        id: 2,
-        ownerId: 3,
-        name: "Mang Tonyo's Fruit Stall",
-        type: StoreType.fruitVegetable,
-        status: StoreStatus.approved,
-        lat: 14.6184,
-        lng: 121.0539,
-        barangay: 'South Triangle',
-        city: 'Quezon City',
-        address: 'Farmer’s Market inner aisle 4',
-        landmark: 'Near the mango row, green tarpaulin',
-        schedule: 'Tue–Sun 5:00 AM – 6:00 PM',
-        isMobile: false,
-        image:
-            'https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=900&q=80',
-      ),
-      Store(
-        id: 3,
-        ownerId: 2,
-        name: 'QuickGo Mini Mart',
-        type: StoreType.convenience,
-        status: StoreStatus.approved,
-        lat: 14.6216,
-        lng: 121.0589,
-        barangay: 'E. Rodriguez',
-        city: 'Quezon City',
-        address: 'G/F Gateway-adjacent strip',
-        landmark: 'Across the jeepney stop',
-        schedule: 'Open 24 hours',
-        isMobile: false,
-        image:
-            'https://images.unsplash.com/photo-1604719311684-14b4bd8fda7c?auto=format&fit=crop&w=900&q=80',
-      ),
-      Store(
-        id: 4,
-        ownerId: 3,
-        name: 'Kuya Ben Mobile Taho',
-        type: StoreType.streetVendor,
-        status: StoreStatus.approved,
-        lat: 14.6171,
-        lng: 121.0551,
-        barangay: 'Kamuning',
-        city: 'Quezon City',
-        address: 'Selling along Scout area',
-        landmark: 'Usually near the barangay hall mornings',
-        schedule: 'Mon–Sat 6:00 AM – 11:00 AM',
-        isMobile: true,
-        locationMode: LocationMode.regular,
-        image:
-            'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=900&q=80',
-      ),
-      Store(
-        id: 6,
-        ownerId: 6,
-        name: 'Cubao Hardware & Tools',
-        type: StoreType.hardware,
-        status: StoreStatus.approved,
-        lat: 14.6209,
-        lng: 121.0548,
-        barangay: 'Socorro',
-        city: 'Quezon City',
-        address: '18 Gen. Romulo Ave',
-        landmark: 'Orange facade beside the pawnshop',
-        schedule: 'Mon–Sat 7:30 AM – 7:00 PM',
-        isMobile: false,
-        image:
-            'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=900&q=80',
-      ),
-      Store(
-        id: 7,
-        ownerId: 7,
-        name: 'QC Gadget Hub',
-        type: StoreType.electronics,
-        status: StoreStatus.approved,
-        lat: 14.6189,
-        lng: 121.0574,
-        barangay: 'Cubao',
-        city: 'Quezon City',
-        address: '2/F Farmermarket annex',
-        landmark: 'Next to the phone repair alley',
-        schedule: 'Daily 10:00 AM – 8:00 PM',
-        isMobile: false,
-        image:
-            'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=80',
-      ),
-      Store(
-        id: 5,
-        ownerId: 2,
-        name: 'Bagong Palengke Dry Goods',
-        type: StoreType.marketStall,
-        status: StoreStatus.pending,
-        lat: 14.6228,
-        lng: 121.0524,
-        barangay: 'Pinyahan',
-        city: 'Quezon City',
-        address: 'Stall 18, wet & dry section',
-        landmark: 'Blue umbrella, next to rice sacks',
-        schedule: 'Daily 5:30 AM – 5:00 PM',
-        isMobile: false,
-      ),
-    ]);
-
-    products.addAll([
-      CatalogProduct(
-        id: 1,
-        name: 'Carabao mango',
-        category: 'Produce',
-        brand: '',
-        packageSize: 'per kilo',
-        aliases: ['mangga', 'indian mango', 'mango'],
-        image:
-            'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=80',
-        attributes: const {'variety': 'Carabao'},
-      ),
-      CatalogProduct(
-        id: 2,
-        name: 'Cooking oil',
-        category: 'Groceries',
-        brand: 'Minola',
-        packageSize: '1 L bottle',
-        aliases: ['mantika', 'vegetable oil'],
-        barcode: '4807770123456',
-        image:
-            'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=800&q=80',
-      ),
-      CatalogProduct(
-        id: 3,
-        name: 'Well-milled rice',
-        category: 'Staples',
-        brand: '',
-        packageSize: 'per kilo',
-        aliases: ['bigas', 'sinandomeng', 'rice'],
-        image:
-            'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80',
-      ),
-      CatalogProduct(
-        id: 4,
-        name: 'Pan de sal',
-        category: 'Bakery',
-        brand: '',
-        packageSize: 'per piece',
-        aliases: ['pandesal', 'bread'],
-        image:
-            'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80',
-      ),
-      CatalogProduct(
-        id: 5,
-        name: 'Lakatan banana',
-        category: 'Produce',
-        brand: '',
-        packageSize: 'per kilo',
-        aliases: ['saging', 'banana', 'lakatan'],
-        image:
-            'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=800&q=80',
-      ),
-      CatalogProduct(
-        id: 6,
-        name: 'Canned sardines',
-        category: 'Groceries',
-        brand: "Young's Town",
-        packageSize: '155 g can',
-        aliases: ['sardinas', 'sardines'],
-        barcode: '4800015123456',
-        image:
-            'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=800&q=80',
-      ),
-      CatalogProduct(
-        id: 7,
-        name: 'Taho',
-        category: 'Street food',
-        brand: '',
-        packageSize: 'per cup',
-        aliases: ['taho', 'soy pudding'],
-        image:
-            'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80',
-      ),
-      CatalogProduct(
-        id: 8,
-        name: 'Instant noodles',
-        category: 'Groceries',
-        brand: 'Lucky Me',
-        packageSize: '55 g pack',
-        aliases: ['pancit canton', 'noodles', 'lucky me'],
-        image:
-            'https://images.unsplash.com/photo-1612929635977-2bddc1c0c0b0?auto=format&fit=crop&w=800&q=80',
-      ),
-      CatalogProduct(
-        id: 9,
-        name: 'Claw hammer',
-        category: 'Hardware',
-        brand: 'Stanley',
-        packageSize: '16 oz',
-        aliases: ['martilyo', 'hammer'],
-        barcode: '4808880123456',
-        image:
-            'https://images.unsplash.com/photo-1586864387963-0a911f4c0c1d?auto=format&fit=crop&w=800&q=80',
-        attributes: const {'material': 'steel'},
-      ),
-      CatalogProduct(
-        id: 10,
-        name: 'USB-C cable',
-        category: 'Electronics',
-        brand: 'Anker',
-        packageSize: '1 m',
-        aliases: ['type c cable', 'charger cable', 'usb c'],
-        barcode: '4809990123456',
-        image:
-            'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80',
-        attributes: const {
-          'model': 'USB-C',
-          'capacity': '1 m',
-          'compatibility': 'USB-C Samsung Type-C phones',
-        },
-      ),
-      CatalogProduct(
-        id: 11,
-        name: 'Rubber slippers',
-        category: 'Clothing',
-        brand: 'Havaianas',
-        packageSize: 'pair',
-        aliases: ['tsinelas', 'slippers', 'flip flops'],
-        image:
-            'https://images.unsplash.com/photo-1603487742131-4160ec999275?auto=format&fit=crop&w=800&q=80',
-      ),
-      CatalogProduct(
-        id: 12,
-        name: 'Motorcycle engine oil',
-        category: 'Automotive',
-        brand: 'Motul',
-        packageSize: '1 L bottle',
-        aliases: ['motor oil', 'engine oil'],
-        barcode: '4811110123456',
-        image:
-            'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80',
-      ),
-    ]);
-
-    final now = DateTime.now();
-    listings.addAll([
-      StoreListing(
-        id: 1,
-        storeId: 1,
-        productId: 2,
-        price: 98,
-        unit: 'bottle',
-        quantity: 8,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 3)),
-      ),
-      StoreListing(
-        id: 2,
-        storeId: 1,
-        productId: 3,
-        price: 56,
-        unit: 'kilo',
-        quantity: 20,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 5)),
-      ),
-      StoreListing(
-        id: 3,
-        storeId: 1,
-        productId: 4,
-        price: 4,
-        unit: 'piece',
-        quantity: 40,
-        availability: Availability.low,
-        lastConfirmed: now.subtract(const Duration(hours: 1)),
-      ),
-      StoreListing(
-        id: 4,
-        storeId: 1,
-        productId: 6,
-        price: 28,
-        unit: 'can',
-        quantity: 15,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 8)),
-      ),
-      StoreListing(
-        id: 5,
-        storeId: 1,
-        productId: 8,
-        price: 16,
-        unit: 'pack',
-        quantity: 24,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(minutes: 40)),
-      ),
-      StoreListing(
-        id: 6,
-        storeId: 2,
-        productId: 1,
-        price: 180,
-        unit: 'kilo',
-        quantity: 12,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 2)),
-      ),
-      StoreListing(
-        id: 7,
-        storeId: 2,
-        productId: 5,
-        price: 70,
-        unit: 'kilo',
-        quantity: 18,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 2)),
-      ),
-      StoreListing(
-        id: 8,
-        storeId: 3,
-        productId: 2,
-        price: 112,
-        unit: 'bottle',
-        quantity: 30,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 12)),
-      ),
-      StoreListing(
-        id: 9,
-        storeId: 3,
-        productId: 6,
-        price: 32,
-        unit: 'can',
-        quantity: 40,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 12)),
-      ),
-      StoreListing(
-        id: 10,
-        storeId: 3,
-        productId: 8,
-        price: 18,
-        unit: 'pack',
-        quantity: 50,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 6)),
-      ),
-      StoreListing(
-        id: 11,
-        storeId: 4,
-        productId: 7,
-        price: 25,
-        unit: 'cup',
-        quantity: 20,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 1)),
-      ),
-      StoreListing(
-        id: 12,
-        storeId: 6,
-        productId: 9,
-        price: 285,
-        unit: 'piece',
-        quantity: 14,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 4)),
-      ),
-      StoreListing(
-        id: 13,
-        storeId: 7,
-        productId: 10,
-        price: 249,
-        unit: 'piece',
-        quantity: 22,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 6)),
-      ),
-      StoreListing(
-        id: 14,
-        storeId: 6,
-        productId: 11,
-        price: 120,
-        unit: 'pair',
-        quantity: 18,
-        availability: Availability.inStock,
-        lastConfirmed: now.subtract(const Duration(hours: 9)),
-      ),
-      StoreListing(
-        id: 15,
-        storeId: 6,
-        productId: 12,
-        price: 390,
-        unit: 'bottle',
-        quantity: 7,
-        availability: Availability.low,
-        lastConfirmed: now.subtract(const Duration(hours: 2)),
-      ),
-    ]);
-
-    promotions.addAll([
-      Promotion(
-        id: 1,
-        storeId: 2,
-        title: 'Mangga of the week',
-        offer: 'Ripe carabao mango ₱165/kilo until Sunday',
-        startsAt: now.subtract(const Duration(days: 1)),
-        endsAt: now.add(const Duration(days: 5)),
-        sponsored: true,
-        status: PromotionStatus.approved,
-      ),
-      Promotion(
-        id: 2,
-        storeId: 1,
-        title: 'Pandesal morning bundle',
-        offer: '10 pieces for ₱35 before 8 AM',
-        startsAt: now,
-        endsAt: now.add(const Duration(days: 10)),
-        sponsored: true,
-        status: PromotionStatus.approved,
-      ),
-    ]);
-
-    tours.add(
-      StoreTour(
-        id: 1,
-        storeId: 1,
-        title: 'Walk through Aling Nena’s',
-        status: TourStatus.published,
-        nodes: [
-          TourNode(
-            id: 1,
-            title: 'Storefront',
-            image:
-                'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=1200&q=80',
-            connections: [2],
-            ownerReviewed: true,
-          ),
-          TourNode(
-            id: 2,
-            title: 'Grocery shelf',
-            image:
-                'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=1200&q=80',
-            connections: [1, 3],
-            ownerReviewed: true,
-          ),
-          TourNode(
-            id: 3,
-            title: 'Counter',
-            image:
-                'https://images.unsplash.com/photo-1534723452862-4c874018d66d?auto=format&fit=crop&w=1200&q=80',
-            connections: [2],
-            ownerReviewed: true,
-          ),
-        ],
-      ),
-    );
-
-    reports.add(
-      ReportItem(
-        id: 1,
-        userId: 1,
-        target: 'QuickGo Mini Mart · cooking oil price',
-        reason: 'Listed ₱112 but the shelf tag yesterday was ₱108.',
-      ),
-    );
-
-    favoriteStoreIds.add(1);
-    favoriteProductIds.add(1);
-  }
 }
 
 class RecognitionSuggestion {

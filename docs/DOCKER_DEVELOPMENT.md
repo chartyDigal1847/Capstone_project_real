@@ -34,12 +34,12 @@ then build using the project’s existing release settings:
 
 ```bash
 flutter build apk --flavor trial --release --target-platform android-arm64 \
-  --dart-define=LOCALSPOT_TRIAL_RELEASE=true \
-  --dart-define=LOCALSPOT_BACKEND_URL="$LOCALSPOT_BACKEND_URL" \
+  --dart-define=LOCENTRA_TRIAL_RELEASE=true \
+  --dart-define=LOCENTRA_BACKEND_URL="$LOCENTRA_BACKEND_URL" \
   --dart-define-from-file=config/local.json \
-  --android-project-arg=localspotReleaseEnvironment=trial \
-  --android-project-arg=localspotReleaseProjectId=locentra-spark-trial-20261117 \
-  --android-project-arg=localspotReleaseApplicationId=app.locentra.mobile
+  --android-project-arg=locentraReleaseEnvironment=trial \
+  --android-project-arg=locentraReleaseProjectId=locentra-spark-trial-20261117 \
+  --android-project-arg=locentraReleaseApplicationId=app.locentra.mobile
 ```
 
 The project is bind-mounted, so build outputs appear in the host project’s

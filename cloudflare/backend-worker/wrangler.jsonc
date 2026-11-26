@@ -1,11 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "localspot-backend-local",
+  "name": "locentra-backend-local",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-16",
   "workers_dev": true,
   "triggers": {
-    "crons": ["*/15 * * * *"]
+    "crons": ["*/15 * * * *", "0 */6 * * *"]
   },
   "vars": {
     "FIREBASE_PROJECT_ID": "demo-localspot",
@@ -17,7 +17,7 @@
   "r2_buckets": [
     {
       "binding": "MEDIA_BUCKET",
-      "bucket_name": "localspot-backend-local"
+      "bucket_name": "locentra-backend-local"
     }
   ]
 }

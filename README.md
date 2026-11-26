@@ -2,18 +2,15 @@
 
 Philippine local store and product locator. Vendors publish listings; customers search nearby stores and navigate there. There is no cart, checkout, or delivery.
 
-**Pilot area:** Cubao, Quezon City.
-
 ## Project layout
 
 - Flutter Android application: `lib/`
 - Firebase Authentication, Cloud Firestore rules, and indexes: repository root
-- Retained Firebase Functions source for migration comparison and rollback: `functions/`
 - Local Cloudflare API Worker: `cloudflare/backend-worker/`
 - Separate upload and media gateway Worker: `cloudflare/worker/`
 - Migration, security, and free-tier planning: `docs/`
 
-The target backend keeps Firebase Authentication and Firestore on Spark and moves trusted operations to Cloudflare Workers and R2. The Firebase Functions source remains in the repository; do not deploy it as part of local migration validation. No production Worker, R2 bucket, or Spark service-account credentials are configured by these local instructions.
+The backend uses Firebase Authentication and Firestore with Cloudflare Workers and R2 for trusted operations.
 
 ## Local development
 
@@ -55,12 +52,12 @@ the same guarded trial build used by this repository:
 
 ```bash
 flutter build apk --flavor trial --release --target-platform android-arm64 \
-  --dart-define=LOCALSPOT_TRIAL_RELEASE=true \
-  --dart-define=LOCALSPOT_BACKEND_URL="$LOCALSPOT_BACKEND_URL" \
+  --dart-define=LOCENTRA_TRIAL_RELEASE=true \
+  --dart-define=LOCENTRA_BACKEND_URL="$LOCENTRA_BACKEND_URL" \
   --dart-define-from-file=config/local.json \
-  --android-project-arg=localspotReleaseEnvironment=trial \
-  --android-project-arg=localspotReleaseProjectId=locentra-spark-trial-20261117 \
-  --android-project-arg=localspotReleaseApplicationId=app.locentra.mobile
+  --android-project-arg=locentraReleaseEnvironment=trial \
+  --android-project-arg=locentraReleaseProjectId=locentra-spark-trial-20261117 \
+  --android-project-arg=locentraReleaseApplicationId=app.locentra.mobile
 ```
 
 The repository is mounted into the container, so APKs appear under the host
@@ -80,4 +77,4 @@ Customer GPS is requested only while using the app. Store/provider coordinates c
 
 ## Migration and release
 
-Read [docs/CLOUDFLARE_BACKEND_MIGRATION.md](docs/CLOUDFLARE_BACKEND_MIGRATION.md) for current migration state, [docs/CLOUDFLARE_FUNCTIONS_MIGRATION.md](docs/CLOUDFLARE_FUNCTIONS_MIGRATION.md) for the Function-to-Worker inventory, and [docs/LOCALSPOT_FREE_TRIAL_DEPLOYMENT.md](docs/LOCALSPOT_FREE_TRIAL_DEPLOYMENT.md) for the gated trial plan. Production setup and deployment require separate review and approval. Do not activate Firebase Blaze, link billing, deploy Functions, or point local Workers at existing production resources as part of local development.
+Read [docs/CLOUDFLARE_BACKEND_MIGRATION.md](docs/CLOUDFLARE_BACKEND_MIGRATION.md) for current migration state, [docs/CLOUDFLARE_FUNCTIONS_MIGRATION.md](docs/CLOUDFLARE_FUNCTIONS_MIGRATION.md) for the Function-to-Worker inventory, and [docs/LOCENTRA_FREE_TRIAL_DEPLOYMENT.md](docs/LOCENTRA_FREE_TRIAL_DEPLOYMENT.md) for the gated trial plan. Production setup and deployment require separate review and approval. Do not activate Firebase Blaze, link billing, deploy Functions, or point local Workers at existing production resources as part of local development.

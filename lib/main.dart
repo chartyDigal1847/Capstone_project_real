@@ -19,28 +19,27 @@ void main() {
     MapboxOptions.setAccessToken(mapboxAccessToken);
     debugPrint('Mapbox public token loaded from --dart-define');
   }
-  runApp(const LocalSpotRoot(enableDemoData: false));
+  runApp(const LocentraRoot());
 }
 
-class LocalSpotRoot extends StatefulWidget {
-  const LocalSpotRoot({super.key, this.enableDemoData = true});
-  final bool enableDemoData;
+class LocentraRoot extends StatefulWidget {
+  const LocentraRoot({super.key});
 
   @override
-  State<LocalSpotRoot> createState() => _LocalSpotRootState();
+  State<LocentraRoot> createState() => _LocentraRootState();
 }
 
-class _LocalSpotRootState extends State<LocalSpotRoot> {
+class _LocentraRootState extends State<LocentraRoot> {
   late final AppState state;
 
   @override
   void initState() {
     super.initState();
-    state = AppState(seedDemoData: widget.enableDemoData);
+    state = AppState();
     // Demo/widget-test roots are intentionally offline and must never initialize
     // a Firebase project. The production app entry point passes false and
     // requires explicit emulator configuration in debug builds.
-    if (!widget.enableDemoData) state.bootstrap();
+    state.bootstrap();
   }
 
   @override
@@ -50,14 +49,12 @@ class _LocalSpotRootState extends State<LocalSpotRoot> {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Locentra',
-        theme: localSpotTheme(),
-        // Temporary bridge for the legacy Material subtree in the panorama
-        // prototype while that package is being migrated to material_ui.
+        theme: locentraTheme(),
         builder: (context, child) {
           // ignore: deprecated_member_use
           return MaterialUiCompatibilityBridge(child: child!);
         },
-        home: const LocalSpotShell(),
+        home: const LocentraShell(),
       ),
     );
   }
@@ -85,13 +82,13 @@ enum OverlayView {
   route,
 }
 
-class LocalSpotShell extends StatefulWidget {
-  const LocalSpotShell({super.key});
+class LocentraShell extends StatefulWidget {
+  const LocentraShell({super.key});
   @override
-  State<LocalSpotShell> createState() => _LocalSpotShellState();
+  State<LocentraShell> createState() => _LocentraShellState();
 }
 
-class _LocalSpotShellState extends State<LocalSpotShell> {
+class _LocentraShellState extends State<LocentraShell> {
   AuthView authView = AuthView.welcome;
   int tab = 0;
   OverlayView overlay = OverlayView.none;
@@ -102,6 +99,31 @@ class _LocalSpotShellState extends State<LocalSpotShell> {
 
   // For "press back again to exit" behaviour on the root tab.
   DateTime? _lastBackPress;
+
+  // One-shot: request location as soon as the user is fully signed in,
+  // before they tap the Map tab.
+  bool _locationRequestedAtStartup = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final app = AppScope.of(context);
+    // Fire once the profile is verified so we ask for permission when the
+    // home screen first appears, not only when the user opens the map tab.
+    if (_locationRequestedAtStartup && !app.signedIn) {
+      // Reset after sign-out so the next sign-in requests location again.
+      _locationRequestedAtStartup = false;
+      return;
+    }
+    if (!_locationRequestedAtStartup && app.profileVerified) {
+      _locationRequestedAtStartup = true;
+      // Run after the current frame so the OS permission dialog appears
+      // above a fully rendered home screen, not during a build cycle.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        app.requestForegroundLocation(startUpdates: true, autoFollow: true);
+      });
+    }
+  }
 
   /// Returns true if the back event was consumed (stay in app),
   /// false if the app should exit.

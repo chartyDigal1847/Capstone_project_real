@@ -1,4 +1,4 @@
-# LocalSpot trial test report
+# Locentra trial test report
 
 **Date:** 2026-11-16  
 **Environment:** Windows 11 development workspace, Firebase emulators, Wrangler local test tooling, and physical Infinix X6873 (Android 16/API 36/arm64). **No Cloudflare deployment or real R2 object operations occurred.**
@@ -10,8 +10,8 @@
 | Flutter test suite | **39 passed** | Current full suite, run with `flutter test --reporter compact`. |
 | Flutter analyzer | **Passed for `lib test`** | `flutter analyze lib test`: no issues. Full repository analyzer remains nonzero on 19 info-level prototype lints. |
 | Flutter Android debug build | **Passed** | Emulator-configured debug APK built. This is not a trial release artifact. |
-| Flutter release build | **Blocked as intended** | Guard rejected missing `localspotReleaseApplicationId`; project/app registration and release signing key are absent. No release artifact was produced. |
-| Physical Android smoke | **Partial pass** | APK installed/launched on Infinix X6873. Debug logs verified Firebase project `demo-localspot`, auth UID/profile path match and owner role; owner tour editor opened. Not a full feature workflow. |
+| Flutter release build | **Blocked as intended** | Guard rejected missing `locentraReleaseApplicationId`; project/app registration and release signing key are absent. No release artifact was produced. |
+| Physical Android smoke | **Partial pass** | APK installed/launched on Infinix X6873. Debug logs verified Firebase project `demo-Locentra`, auth UID/profile path match and owner role; owner tour editor opened. Not a full feature workflow. |
 | Physical panorama | **Partial, prior recorded run** | Wikimania fixture processed at 6528×3264, 12.142 seconds, output 2,190,799 bytes. Seam-adjacent edit and derivative regeneration/review invalidation observed. Full manual edit, 48/48 review, upload and publication did not complete. |
 | Android native tests | **Partial / dependency failure** | App-owned panorama projection tests passed (3). Full Gradle unit task failed in three `geolocator_android` dependency tests during Mockito setup. |
 | Functions typecheck/build | **Passed** | `npm run typecheck`, `npm run build`. |
@@ -46,4 +46,4 @@ The prior integration report documents the physical role fix, fixture identity, 
 
 ## Readiness decision
 
-**Not distributable.** Keep release uploads and panorama publication disabled. Proceed only after resource approval, creation of isolated trial infrastructure, successful first reconciliation, real trial R2 end-to-end/security tests, physical workflow completion, and signed release build verification. See [LOCALSPOT_RELEASE_READINESS.md](LOCALSPOT_RELEASE_READINESS.md) and [LOCALSPOT_TRIAL_DEPLOYMENT.md](LOCALSPOT_TRIAL_DEPLOYMENT.md).
+**Not distributable.** Keep release uploads and panorama publication disabled. Proceed only after resource approval, creation of isolated trial infrastructure, successful first reconciliation, real trial R2 end-to-end/security tests, physical workflow completion, and signed release build verification. See [LOCENTRA_RELEASE_READINESS.md](LOCENTRA_RELEASE_READINESS.md) and [LOCENTRA_TRIAL_DEPLOYMENT.md](LOCENTRA_TRIAL_DEPLOYMENT.md).

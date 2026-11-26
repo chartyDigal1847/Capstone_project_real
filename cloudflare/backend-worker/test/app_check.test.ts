@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+﻿import { afterEach, describe, expect, it, vi } from "vitest";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { verifyAppCheck, type Env } from "../src/index.js";
 
@@ -6,7 +6,7 @@ const env: Env = {
   MEDIA_BUCKET: {} as R2Bucket,
   FIREBASE_PROJECT_ID: "demo-localspot",
   FIREBASE_PROJECT_NUMBER: "1",
-  FIREBASE_ANDROID_APP_ID: "1:123456:android:localspot",
+  FIREBASE_ANDROID_APP_ID: "1:123456:android:locentra",
 };
 
 afterEach(() => vi.unstubAllGlobals());

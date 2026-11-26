@@ -1,21 +1,19 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../api.dart';
-import 'build_mode.dart';
 import 'geo.dart';
 import 'product_ai.dart';
 import 'search_cursor.dart';
 import 'worker_backend.dart';
 
-class LocalSpotFirebaseApi {
-  LocalSpotFirebaseApi();
+class LocentraFirebaseApi {
+  LocentraFirebaseApi();
 
   final SearchCursorCache<Map<String, dynamic>> _searchCursorCache =
       SearchCursorCache<Map<String, dynamic>>();
@@ -24,10 +22,6 @@ class LocalSpotFirebaseApi {
 
   FirebaseAuth get _auth => FirebaseAuth.instance;
   FirebaseFirestore get _db => FirebaseFirestore.instance;
-  FirebaseFunctions get _functions =>
-      FirebaseFunctions.instanceFor(region: 'asia-southeast1');
-
-  bool get _workerBackendConfigured => LocalSpotWorker.configured;
 
   Future<Map<String, dynamic>> getStorageQuota() async {
     final result = await _call('getStorageQuota', const {});
@@ -69,80 +63,68 @@ class LocalSpotFirebaseApi {
   }
 
   Future<dynamic> _call(String name, Map<String, dynamic> data) async {
-    if (localSpotPreviewRelease) {
+    const routes = <String, (String, String)>{
+      'listActiveVendorLocations': ('/api/v1/vendor-locations/active', 'GET'),
+      'startVendorLocationSession': (
+        '/api/v1/vendor-locations/sessions/start',
+        'POST',
+      ),
+      'updateVendorLocationSession': (
+        '/api/v1/vendor-locations/sessions/update',
+        'POST',
+      ),
+      'stopVendorLocationSession': (
+        '/api/v1/vendor-locations/sessions/stop',
+        'POST',
+      ),
+      'submitUserFeedback': ('/api/v1/feedback', 'POST'),
+      'submitUserReport': ('/api/v1/reports', 'POST'),
+      'resolveReport': ('/api/v1/admin/reports/resolve', 'POST'),
+      'submitStoreApplication': ('/api/v1/stores/applications', 'POST'),
+      'updateStore': ('/api/v1/stores/update', 'POST'),
+      'reviewStoreApplication': ('/api/v1/admin/stores/review', 'POST'),
+      'approveStoreApplication': ('/api/v1/admin/stores/approve', 'POST'),
+      'manageStoreMembership': ('/api/v1/stores/members/manage', 'POST'),
+      'listStoreMemberships': ('/api/v1/stores/members', 'POST'),
+      'createStoreListing': ('/api/v1/listings', 'POST'),
+      'updateStoreListing': ('/api/v1/listings/update', 'POST'),
+      'archiveStoreListing': ('/api/v1/listings/archive', 'POST'),
+      'listStoreListingMovements': ('/api/v1/listings/movements', 'POST'),
+      'createStorePromotion': ('/api/v1/promotions', 'POST'),
+      'reviewStorePromotion': ('/api/v1/admin/promotions/review', 'POST'),
+      'manageStoreTour': ('/api/v1/tours/manage', 'POST'),
+      'recordTourPanoramaReview': ('/api/v1/tours/panorama/review', 'POST'),
+      'publishStoreTour': ('/api/v1/tours/panorama/publish', 'POST'),
+      'getPublishedTourPanoramaAccess': (
+        '/api/v1/tours/panorama/published-access',
+        'POST',
+      ),
+      'getPanoramaPrivateMediaAccess': (
+        '/api/v1/tours/panorama/private-access',
+        'POST',
+      ),
+      'getPrivateMediaAccess': ('/api/v1/media/private-access', 'POST'),
+      'deleteMediaAsset': ('/api/v1/media/delete', 'POST'),
+      'cleanupAbandonedMediaReservations': (
+        '/api/v1/admin/media/cleanup-reservations',
+        'POST',
+      ),
+      'getStorageQuota': ('/api/v1/admin/storage/quota', 'POST'),
+      'getStorageAvailability': ('/api/v1/storage/availability', 'POST'),
+      'requestStorageReconciliation': (
+        '/api/v1/admin/storage/reconcile',
+        'POST',
+      ),
+      'deleteStorageOrphan': ('/api/v1/admin/storage/orphans/delete', 'POST'),
+    };
+    final route = routes[name];
+    if (route == null) {
       throw ApiException(
-        'This operation needs the Cloud Functions backend, which is disabled in the free preview.',
-        status: 409,
+        'The Worker route for $name has not been migrated.',
+        status: 501,
       );
     }
-    if (_workerBackendConfigured) {
-      const routes = <String, (String, String)>{
-        'listActiveVendorLocations': ('/api/v1/vendor-locations/active', 'GET'),
-        'startVendorLocationSession': (
-          '/api/v1/vendor-locations/sessions/start',
-          'POST',
-        ),
-        'updateVendorLocationSession': (
-          '/api/v1/vendor-locations/sessions/update',
-          'POST',
-        ),
-        'stopVendorLocationSession': (
-          '/api/v1/vendor-locations/sessions/stop',
-          'POST',
-        ),
-        'submitUserFeedback': ('/api/v1/feedback', 'POST'),
-        'submitUserReport': ('/api/v1/reports', 'POST'),
-        'resolveReport': ('/api/v1/admin/reports/resolve', 'POST'),
-        'submitStoreApplication': ('/api/v1/stores/applications', 'POST'),
-        'updateStore': ('/api/v1/stores/update', 'POST'),
-        'reviewStoreApplication': ('/api/v1/admin/stores/review', 'POST'),
-        'approveStoreApplication': ('/api/v1/admin/stores/approve', 'POST'),
-        'manageStoreMembership': ('/api/v1/stores/members/manage', 'POST'),
-        'listStoreMemberships': ('/api/v1/stores/members', 'POST'),
-        'createStoreListing': ('/api/v1/listings', 'POST'),
-        'updateStoreListing': ('/api/v1/listings/update', 'POST'),
-        'archiveStoreListing': ('/api/v1/listings/archive', 'POST'),
-        'listStoreListingMovements': ('/api/v1/listings/movements', 'POST'),
-        'createStorePromotion': ('/api/v1/promotions', 'POST'),
-        'reviewStorePromotion': ('/api/v1/admin/promotions/review', 'POST'),
-        'manageStoreTour': ('/api/v1/tours/manage', 'POST'),
-        'recordTourPanoramaReview': ('/api/v1/tours/panorama/review', 'POST'),
-        'publishStoreTour': ('/api/v1/tours/panorama/publish', 'POST'),
-        'getPublishedTourPanoramaAccess': (
-          '/api/v1/tours/panorama/published-access',
-          'POST',
-        ),
-        'getPanoramaPrivateMediaAccess': (
-          '/api/v1/tours/panorama/private-access',
-          'POST',
-        ),
-        'getPrivateMediaAccess': ('/api/v1/media/private-access', 'POST'),
-        'deleteMediaAsset': ('/api/v1/media/delete', 'POST'),
-        'cleanupAbandonedMediaReservations': (
-          '/api/v1/admin/media/cleanup-reservations',
-          'POST',
-        ),
-        'getStorageQuota': ('/api/v1/admin/storage/quota', 'POST'),
-        'getStorageAvailability': ('/api/v1/storage/availability', 'POST'),
-        'requestStorageReconciliation': (
-          '/api/v1/admin/storage/reconcile',
-          'POST',
-        ),
-        'deleteStorageOrphan': ('/api/v1/admin/storage/orphans/delete', 'POST'),
-      };
-      final route = routes[name];
-      if (route == null) {
-        throw ApiException(
-          'The Worker route for $name has not been migrated.',
-          status: 501,
-        );
-      }
-      return LocalSpotWorker.request(route.$1, data, route.$2);
-    }
-    final result = await _functions
-        .httpsCallable(name)
-        .call<Map<String, dynamic>>(data);
-    return result.data;
+    return LocentraWorker.request(route.$1, data, route.$2);
   }
 
   Future<List<Map<String, dynamic>>> _activeVendorLocations() async {
@@ -189,12 +171,10 @@ class LocalSpotFirebaseApi {
     // interrupted. Repair the idempotent Worker-managed Firestore profile
     // before attempting the direct, rules-protected client read. This also
     // makes the profile Retry action repair accounts left half-registered.
-    if (_workerBackendConfigured) {
-      await LocalSpotWorker.request('/api/v1/auth/profile/bootstrap', {
-        'name': user.displayName ?? '',
-        if (newAccountRole != null) 'role': newAccountRole,
-      });
-    }
+    await LocentraWorker.request('/api/v1/auth/profile/bootstrap', {
+      'name': user.displayName ?? '',
+      if (newAccountRole != null) 'role': newAccountRole,
+    });
     final projectId = _db.app.options.projectId;
     final authUidMatches = _auth.currentUser?.uid == user.uid;
     final profileRef = _db.collection('users').doc(user.uid);
@@ -273,9 +253,7 @@ class LocalSpotFirebaseApi {
     ];
   }
 
-  Future<
-    ({List<Map<String, dynamic>> documents, bool usedFallback, bool truncated})
-  >
+  Future<({List<Map<String, dynamic>> documents, bool truncated})>
   _searchProductCandidates({
     required String normalizedQuery,
     required List<String> expandedCategories,
@@ -307,7 +285,6 @@ class LocalSpotFirebaseApi {
           for (final doc in snapshot.docs.take(candidateLimit))
             {...doc.data(), 'id': doc.data()['numericId'] ?? doc.id},
         ],
-        usedFallback: true,
         truncated: snapshot.docs.length > candidateLimit,
       );
     }
@@ -341,7 +318,6 @@ class LocalSpotFirebaseApi {
           for (final doc in snapshot.docs.take(candidateLimit))
             {...doc.data(), 'id': doc.data()['numericId'] ?? doc.id},
         ],
-        usedFallback: true,
         truncated: snapshot.docs.length > candidateLimit,
       );
     }
@@ -361,7 +337,6 @@ class LocalSpotFirebaseApi {
           for (final doc in snapshot.docs.take(candidateLimit))
             {...doc.data(), 'id': doc.data()['numericId'] ?? doc.id},
         ],
-        usedFallback: false,
         truncated: snapshot.docs.length > candidateLimit,
       );
     } on FirebaseException catch (error) {
@@ -383,91 +358,42 @@ class LocalSpotFirebaseApi {
           for (final doc in snapshot.docs.take(candidateLimit))
             {...doc.data(), 'id': doc.data()['numericId'] ?? doc.id},
         ],
-        usedFallback: true,
         truncated: snapshot.docs.length > candidateLimit,
       );
     }
   }
 
-  Future<
-    ({List<Map<String, dynamic>> documents, bool usedFallback, bool truncated})
-  >
+  Future<({List<Map<String, dynamic>> documents, bool truncated})>
   _geohashCandidates(
     String collection,
     double latitude,
     double longitude, {
     String? status,
   }) async {
-    try {
-      final prefixes = nearbyGeohashPrefixes(latitude, longitude);
-      final snapshots = await Future.wait(
-        prefixes.map((prefix) {
-          var query = _db
-              .collection(collection)
-              .where('geohash', isGreaterThanOrEqualTo: prefix)
-              .where('geohash', isLessThan: '$prefix~');
-          if (status != null) query = query.where('status', isEqualTo: status);
-          // Fetch one extra document to tell the UI when this bounded page is incomplete.
-          return query.limit(251).get();
-        }),
-      );
-      final docs = <String, Map<String, dynamic>>{};
-      var truncated = false;
-      for (final snapshot in snapshots) {
-        if (snapshot.docs.length > 250) truncated = true;
-        for (final doc in snapshot.docs.take(250)) {
-          docs[doc.id] = {'id': doc.id, ...doc.data()};
-        }
+    final prefixes = nearbyGeohashPrefixes(latitude, longitude);
+    final snapshots = await Future.wait(
+      prefixes.map((prefix) {
+        var query = _db
+            .collection(collection)
+            .where('geohash', isGreaterThanOrEqualTo: prefix)
+            .where('geohash', isLessThan: '$prefix~');
+        if (status != null) query = query.where('status', isEqualTo: status);
+        // Fetch one extra document to tell the UI when this bounded page is incomplete.
+        return query.limit(251).get();
+      }),
+    );
+    final docs = <String, Map<String, dynamic>>{};
+    var truncated = false;
+    for (final snapshot in snapshots) {
+      if (snapshot.docs.length > 250) truncated = true;
+      for (final doc in snapshot.docs.take(250)) {
+        docs[doc.id] = {'id': doc.id, ...doc.data()};
       }
-      // Legacy listings may not have geohashes yet. A successful Firestore
-      // range query with zero matches is not an index error, so explicitly
-      // retry against the bounded public catalog and apply distance locally.
-      if (docs.isEmpty) {
-        Query<Map<String, dynamic>> fallbackQuery = _db.collection(collection);
-        if (status != null) {
-          fallbackQuery = fallbackQuery.where('status', isEqualTo: status);
-        }
-        const fallbackLimit = 2500;
-        final fallbackSnapshot =
-            await fallbackQuery.limit(fallbackLimit + 1).get();
-        return (
-          documents: [
-            for (final doc in fallbackSnapshot.docs.take(fallbackLimit))
-              {'id': doc.id, ...doc.data()},
-          ],
-          usedFallback: true,
-          truncated: fallbackSnapshot.docs.length > fallbackLimit,
-        );
-      }
-      return (
-        documents: docs.values.toList(growable: false),
-        usedFallback: false,
-        truncated: truncated,
-      );
-    } on FirebaseException catch (error) {
-      final missingIndex =
-          error.code == 'failed-precondition' &&
-          (error.message ?? '').toLowerCase().contains('index');
-      if (!missingIndex && error.code != 'permission-denied') {
-        rethrow;
-      }
-      Query<Map<String, dynamic>> fallbackQuery = _db.collection(collection);
-      if (status != null) {
-        fallbackQuery = fallbackQuery.where('status', isEqualTo: status);
-      }
-      const fallbackLimit = 2500;
-      final fallbackSnapshot =
-          await fallbackQuery.limit(fallbackLimit + 1).get();
-      final documents = [
-        for (final doc in fallbackSnapshot.docs.take(fallbackLimit))
-          {'id': doc.id, ...doc.data()},
-      ];
-      return (
-        documents: documents,
-        usedFallback: true,
-        truncated: fallbackSnapshot.docs.length > fallbackLimit,
-      );
     }
+    return (
+      documents: docs.values.toList(growable: false),
+      truncated: truncated,
+    );
   }
 
   Map<String, dynamic> _storeJson(Map<String, dynamic> data) {
@@ -493,14 +419,11 @@ class LocalSpotFirebaseApi {
     };
   }
 
-  Future<
-    ({List<Map<String, dynamic>> documents, bool usedFallback, bool truncated})
-  >
+  Future<({List<Map<String, dynamic>> documents, bool truncated})>
   _approvedStoresForIds(Set<int> storeIds) async {
     if (storeIds.isEmpty) {
       return (
         documents: const <Map<String, dynamic>>[],
-        usedFallback: false,
         truncated: false,
       );
     }
@@ -516,40 +439,14 @@ class LocalSpotFirebaseApi {
             .get(),
       );
     }
-    try {
-      final snapshots = await Future.wait(queries);
-      return (
-        documents: [
-          for (final snapshot in snapshots)
-            for (final doc in snapshot.docs) _storeJson(doc.data()),
-        ],
-        usedFallback: false,
-        truncated: false,
-      );
-    } on FirebaseException catch (error) {
-      final missingIndex =
-          error.code == 'failed-precondition' &&
-          (error.message ?? '').toLowerCase().contains('index');
-      if (!missingIndex && error.code != 'permission-denied') {
-        rethrow;
-      }
-      const storeFallbackLimit = 2500;
-      final approved =
-          await _db
-              .collection('stores')
-              .where('status', isEqualTo: 'approved')
-              .limit(storeFallbackLimit + 1)
-              .get();
-      return (
-        documents: [
-          for (final doc in approved.docs.take(storeFallbackLimit))
-            if (storeIds.contains(_toInt(doc.data()['numericId'])))
-              _storeJson(doc.data()),
-        ],
-        usedFallback: true,
-        truncated: approved.docs.length > storeFallbackLimit,
-      );
-    }
+    final snapshots = await Future.wait(queries);
+    return (
+      documents: [
+        for (final snapshot in snapshots)
+          for (final doc in snapshot.docs) _storeJson(doc.data()),
+      ],
+      truncated: false,
+    );
   }
 
   Future<Map<String, dynamic>> catalog({
@@ -1209,10 +1106,6 @@ class LocalSpotFirebaseApi {
           pageSize: perPage,
           offset: offset,
           metadata: {
-            'index_fallback':
-                geohashResult?.usedFallback == true ||
-                storeResult.usedFallback ||
-                productCandidates.usedFallback,
             'candidate_truncated': candidateTruncated,
           },
         ),
@@ -1323,21 +1216,7 @@ class LocalSpotFirebaseApi {
     final data = body ?? const <String, dynamic>{};
     if (path == '/auth/login') return _login(data);
     if (path == '/auth/register') {
-      if (localSpotPreviewRelease) {
-        throw ApiException(
-          'New account registration is disabled in the read-only free preview.',
-          status: 409,
-        );
-      }
       return _register(data);
-    }
-    if (localSpotPreviewRelease &&
-        path != '/product-recognition/suggest' &&
-        path != '/search/by-image') {
-      throw ApiException(
-        'Writes and backend operations are disabled in the read-only free preview.',
-        status: 409,
-      );
     }
     await _requireUser();
     final uid = _auth.currentUser!.uid;
@@ -1526,9 +1405,6 @@ class LocalSpotFirebaseApi {
 
     // ── Product recognition (catalog keyword/alias ranking) ───────────────
     if (path == '/product-recognition/suggest') {
-      if (localSpotPreviewRelease) {
-        return _recognitionSuggest(data, allowAi: false);
-      }
       if (data['image'] is String &&
           (data['image'] as String).isNotEmpty &&
           !await _canUseOwnerProductAi()) {
@@ -1763,12 +1639,6 @@ class LocalSpotFirebaseApi {
   }
 
   Future<dynamic> patch(String path, [Map<String, dynamic>? body]) async {
-    if (localSpotPreviewRelease) {
-      throw ApiException(
-        'Account, store, catalog, and moderation changes are disabled in the free preview.',
-        status: 409,
-      );
-    }
     await _requireUser();
     final data = body ?? const <String, dynamic>{};
 
@@ -1855,18 +1725,9 @@ class LocalSpotFirebaseApi {
       await _auth.signOut();
       return {'ok': true};
     }
-    if (localSpotPreviewRelease) {
-      throw ApiException(
-        'Deletion and backend operations are disabled in the read-only free preview.',
-        status: 409,
-      );
-    }
     await _requireUser();
     if (path == '/auth/account') {
-      if (_workerBackendConfigured) {
-        return LocalSpotWorker.request('/api/v1/account/delete');
-      }
-      return _call('deleteUserAccount', const {});
+      return LocentraWorker.request('/api/v1/account/delete');
     }
     final session = RegExp(
       r'^/stores/(\d+)/location-sessions/current$',
@@ -1895,22 +1756,6 @@ class LocalSpotFirebaseApi {
       );
       final user = credential.user!;
       await user.updateDisplayName('${data['name']}');
-      // In Worker mode, _userPayload performs the idempotent server bootstrap
-      // before reading the profile. The legacy path still waits for its Auth
-      // trigger to create the document.
-      if (!_workerBackendConfigured) {
-        try {
-          final profile = _db.collection('users').doc(user.uid);
-          for (var attempt = 0; attempt < 20; attempt++) {
-            final snapshot = await profile.get();
-            if (snapshot.exists) {
-              await profile.update({'name': data['name']});
-              break;
-            }
-            await Future<void>.delayed(const Duration(milliseconds: 300));
-          }
-        } catch (_) {}
-      }
       return {
         'token': user.uid,
         'user': await _userPayload(user, newAccountRole: '${data['role']}'),

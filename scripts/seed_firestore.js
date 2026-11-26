@@ -1,9 +1,9 @@
-/**
- * LocalSpot — Firestore Demo Data Seeder
+﻿/**
+ * Locentra — Firestore Demo Data Seeder
  *
  * Usage (Firebase Emulator only):
  *   1. Start the Auth and Firestore emulators with a demo-* project ID.
- *   2. Set GCLOUD_PROJECT=demo-localspot and LOCALSPOT_ALLOW_DEMO_SEED=true.
+ *   2. Set GCLOUD_PROJECT=demo-localspot and LOCENTRA_ALLOW_DEMO_SEED=true.
  *   3. Set FIRESTORE_EMULATOR_HOST and FIREBASE_AUTH_EMULATOR_HOST.
  *   4. Run: node scripts/seed_firestore.js
  *
@@ -16,7 +16,7 @@
 
 const projectId = process.env.GCLOUD_PROJECT || '';
 if (
-  process.env.LOCALSPOT_ALLOW_DEMO_SEED !== 'true' ||
+  process.env.LOCENTRA_ALLOW_DEMO_SEED !== 'true' ||
   !process.env.FIRESTORE_EMULATOR_HOST ||
   !process.env.FIREBASE_AUTH_EMULATOR_HOST ||
   !projectId.startsWith('demo-')
@@ -52,13 +52,13 @@ async function upsert(collection, numericId, data) {
 
 // ── Demo Auth Users ───────────────────────────────────────────────────────────
 const demoUsers = [
-  { uid: 'demo-customer-1', email: 'maria@localspot.ph',  displayName: 'Maria Santos',  role: 'customer', numericId: 1 },
-  { uid: 'demo-owner-2',    email: 'nena@localspot.ph',   displayName: 'Aling Nena',    role: 'owner',    numericId: 2, ownedStoreIds: [1] },
-  { uid: 'demo-owner-3',    email: 'tonyo@localspot.ph',  displayName: 'Mang Tonyo',    role: 'owner',    numericId: 3, ownedStoreIds: [2] },
-  { uid: 'demo-staff-4',    email: 'ana@localspot.ph',    displayName: 'Ana Cruz',      role: 'staff',    numericId: 4, memberStoreIds: [1] },
-  { uid: 'demo-admin-5',    email: 'admin@localspot.ph',  displayName: 'Admin Reyes',   role: 'admin',    numericId: 5 },
-  { uid: 'demo-owner-6',    email: 'lito@localspot.ph',   displayName: 'Lito Mercado',  role: 'owner',    numericId: 6, ownedStoreIds: [6] },
-  { uid: 'demo-owner-7',    email: 'bea@localspot.ph',    displayName: 'Bea Tan',       role: 'owner',    numericId: 7, ownedStoreIds: [7] },
+  { uid: 'demo-customer-1', email: 'maria@locentra.ph',  displayName: 'Maria Santos',  role: 'customer', numericId: 1 },
+  { uid: 'demo-owner-2',    email: 'nena@locentra.ph',   displayName: 'Aling Nena',    role: 'owner',    numericId: 2, ownedStoreIds: [1] },
+  { uid: 'demo-owner-3',    email: 'tonyo@locentra.ph',  displayName: 'Mang Tonyo',    role: 'owner',    numericId: 3, ownedStoreIds: [2] },
+  { uid: 'demo-staff-4',    email: 'ana@locentra.ph',    displayName: 'Ana Cruz',      role: 'staff',    numericId: 4, memberStoreIds: [1] },
+  { uid: 'demo-admin-5',    email: 'admin@locentra.ph',  displayName: 'Admin Reyes',   role: 'admin',    numericId: 5 },
+  { uid: 'demo-owner-6',    email: 'lito@locentra.ph',   displayName: 'Lito Mercado',  role: 'owner',    numericId: 6, ownedStoreIds: [6] },
+  { uid: 'demo-owner-7',    email: 'bea@locentra.ph',    displayName: 'Bea Tan',       role: 'owner',    numericId: 7, ownedStoreIds: [7] },
 ];
 
 async function seedUsers() {
@@ -158,7 +158,7 @@ const stores = [
   },
   {
     numericId: 6, ownerId: 6, ownerUid: 'demo-owner-6',
-    name: 'Cubao Hardware & Tools', type: 'hardware', status: 'approved',
+    name: 'QC Hardware & Tools', type: 'hardware', status: 'approved',
     lat: 14.6209, lng: 121.0548,
     barangay: 'Socorro', city: 'Quezon City',
     address: '18 Gen. Romulo Ave',
@@ -172,7 +172,7 @@ const stores = [
     numericId: 7, ownerId: 7, ownerUid: 'demo-owner-7',
     name: 'QC Gadget Hub', type: 'electronics', status: 'approved',
     lat: 14.6189, lng: 121.0574,
-    barangay: 'Cubao', city: 'Quezon City',
+    barangay: 'New Manila', city: 'Quezon City',
     address: '2/F Farmermarket annex',
     landmark: 'Next to the phone repair alley',
     schedule: 'Daily 10:00 AM – 8:00 PM',

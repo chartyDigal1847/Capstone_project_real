@@ -1,12 +1,12 @@
-# Legacy LocalSpot trial deployment runbook
+# Legacy Locentra trial deployment runbook
 
-> **Superseded for the no-Blaze migration. Do not follow these Functions deployment steps for the Cloudflare backend trial.** This document describes the earlier Firebase Functions-to-R2-gateway architecture and requires a Blaze billing association. Use [LOCALSPOT_FREE_TRIAL_DEPLOYMENT.md](LOCALSPOT_FREE_TRIAL_DEPLOYMENT.md) for the current planning-only Worker migration. This legacy runbook is retained as historical reference; no deployment is authorized.
+> **Superseded for the no-Blaze migration. Do not follow these Functions deployment steps for the Cloudflare backend trial.** This document describes the earlier Firebase Functions-to-R2-gateway architecture and requires a Blaze billing association. Use [LOCENTRA_FREE_TRIAL_DEPLOYMENT.md](LOCENTRA_FREE_TRIAL_DEPLOYMENT.md) for the current planning-only Worker migration. This legacy runbook is retained as historical reference; no deployment is authorized.
 
 **Status: planning only. No isolated trial environment exists and no deployment has been made.** This document intentionally contains no secrets and no deployed trial endpoint.
 
 ## Existing account inventory (read-only)
 
-- Firebase CLI had no active selected project. The account's project listing showed `capstone-project-561a2` and `activity-de9b4`; neither is designated LocalSpot trial. App configuration points to `capstone-project-561a2`. A Functions deployment listing could not be verified during inventory.
+- Firebase CLI had no active selected project. The account's project listing showed `capstone-project-561a2` and `activity-de9b4`; neither is designated Locentra trial. App configuration points to `capstone-project-561a2`. A Functions deployment listing could not be verified during inventory.
 - Cloudflare account inventory contained `locentrastorage`, APAC/Standard, empty at inspection (0 objects, 0 bytes), with public `r2.dev` disabled and no custom domain. Do not assume an empty bucket is safe for trial use.
 - Worker `locentra-upload-gateway` has deployment history and its repository config binds `locentrastorage` with `FIREBASE_PROJECT_ID=capstone-project-561a2`. It is not a trial deployment and must not be overwritten or used for trial.
 - Therefore the trial requires a dedicated Firebase project, registered trial Android app, separate private R2 bucket, and differently named Worker. No current resource is approved or confirmed as trial.

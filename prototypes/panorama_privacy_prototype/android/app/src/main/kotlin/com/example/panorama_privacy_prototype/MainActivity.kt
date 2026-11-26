@@ -29,7 +29,7 @@ import kotlin.math.*
 
 class MainActivity : FlutterActivity() {
     private val executor = Executors.newSingleThreadExecutor()
-    private val channelName = "localspot/panorama_privacy_prototype"
+    private val channelName = "locentra/panorama_privacy_prototype"
     private val cancelled = AtomicBoolean(false)
     @Volatile private var progressSink: EventChannel.EventSink? = null
 

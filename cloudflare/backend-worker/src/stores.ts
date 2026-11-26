@@ -149,7 +149,7 @@ async function manageMembership(request: Request, env: Env, principal: Principal
     ? (await db.query("users", [{ field: "email", op: "EQUAL", value: email }], 1))[0]
     : (await db.query("users", [{ field: "numericId", op: "EQUAL", value: numeric }], 1))[0];
   const target = documentData(targetDoc ?? null);
-  if (!targetDoc || !target) throw new ApiError(404, "No LocalSpot account matches that user.");
+  if (!targetDoc || !target) throw new ApiError(404, "No Locentra account matches that user.");
   const targetUid = targetDoc.name.split("/").at(-1)!;
   if (targetUid === store.ownerUid) throw new ApiError(412, "The store owner cannot be added as staff.");
   const memberDocs = await db.query("storeMembers", [

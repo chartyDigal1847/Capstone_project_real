@@ -4,6 +4,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-17",
   "workers_dev": true,
+  "triggers": {
+    "crons": ["*/15 * * * *", "0 */6 * * *"]
+  },
   "vars": {
     "FIREBASE_PROJECT_ID": "locentra-spark-trial-20261117",
     "FIREBASE_PROJECT_NUMBER": "295175740638",

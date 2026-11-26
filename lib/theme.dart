@@ -11,7 +11,7 @@ const leafDark = Color(0xFF1E4A36);
 const champagne = Color(0xFFC4A56B);
 const clay = Color(0xFF9E514B);
 
-ThemeData localSpotTheme() {
+ThemeData locentraTheme() {
   const radius = BorderRadius.all(Radius.circular(16));
   return ThemeData(
     useMaterial3: true,

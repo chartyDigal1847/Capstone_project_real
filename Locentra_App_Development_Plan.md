@@ -1,4 +1,4 @@
-# LocalSpot — App Development Plan
+﻿# Locentra — App Development Plan
 
 **Philippine Local Store & Product Locator**
 
@@ -7,7 +7,7 @@
 **Platform:** Flutter Android app · Firebase Authentication · Cloud Firestore · Cloud Storage · Firebase Cloud Functions<br>
 **Development environment:** Flutter SDK + Firebase CLI + FlutterFire CLI + Firebase Local Emulator Suite<br>
 **Trusted server-side runtime:** Firebase Cloud Functions 2nd gen (Node.js + TypeScript)<br>
-**Working product name:** LocalSpot (renameable)  
+**Product name:** Locentra  
 **Revision focus:** Remove Laravel and PostgreSQL from the target architecture. Flutter uses Firebase client SDKs for rules-protected reads and limited safe writes. Firebase Cloud Functions is the trusted server-side layer for privileged operations, moderation, inventory invariants, automation and media processing. Firestore is the only primary application database; Cloud Storage holds media. The Firebase Emulator Suite is used for local development and tests. No self-managed Linux/VMware server or Docker backend is required.
 
 ---
@@ -27,7 +27,7 @@
 11. [Security, Privacy and Data Quality](#11-security-privacy-and-data-quality)
 12. [Development Roadmap and Milestones](#12-development-roadmap-and-milestones)
 13. [Enhanced Acceptance Checklist](#13-enhanced-acceptance-checklist)
-14. [Pilot Launch Strategy](#14-pilot-launch-strategy)
+14. [Launch Strategy](#14-launch-strategy)
 15. [Firebase Development Environment](#15-firebase-development-environment)
 16. [Production Readiness and Deployment](#16-production-readiness-and-deployment)
 17. [Reference Documentation](#17-reference-documentation)
@@ -38,16 +38,16 @@
 
 ## 1. Executive Summary
 
-LocalSpot is a location-based product discovery platform for the Philippines. It connects searches for products with participating physical stores and vendors near the customer. The app is for browsing, store discovery, advertising and navigation—not online ordering or delivery.
+Locentra is a location-based product discovery platform for the Philippines. It connects searches for products with participating physical stores and vendors near the customer. The app is for browsing, store discovery, advertising and navigation—not online ordering or delivery.
 
 The target architecture is **Flutter + Firebase Authentication + Cloud Firestore + Cloud Storage + Firebase Cloud Functions**. Laravel, PostgreSQL, a self-managed backend server and a VMware Linux server are not part of the target system. Firebase provides managed identity, database, file storage and server-side functions. Cloud Functions is the trusted backend for sensitive operations; it is not a replacement name for a Laravel REST API and does not require the project owner to maintain an always-running server.
 
-The core audience includes sari-sari stores, market stalls, mobile street vendors, hardware stores, electronics and technology shops, appliance retailers, clothing and footwear stores, bookstores, auto-parts sellers, general-merchandise shops, supermarkets and other physical retailers. LocalSpot supports any lawful product category with a monetary value that is offered by a participating physical seller—not just food. Sellers can publish products with photos, AI-assisted suggestions and manual confirmation. Customers can search by text or picture and find participating sellers around their current location.
+The core audience includes sari-sari stores, market stalls, mobile street vendors, hardware stores, electronics and technology shops, appliance retailers, clothing and footwear stores, bookstores, auto-parts sellers, general-merchandise shops, supermarkets and other physical retailers. Locentra supports any lawful product category with a monetary value that is offered by a participating physical seller—not just food. Sellers can publish products with photos, AI-assisted suggestions and manual confirmation. Customers can search by text or picture and find participating sellers around their current location.
 
 ### Product goals
 - Help customers find participating stores listing a product near their current or manually selected search location.
 - Automatically determine the customer’s current location after permission is granted, and update the on-screen location while the map or navigation experience is active.
-- Keep the map, store markers, route preview and store-tour viewer inside LocalSpot.
+- Keep the map, store markers, route preview and store-tour viewer inside Locentra.
 - Let local vendors list items without a barcode, formal inventory system or large catalog.
 - Use AI-assisted visual analysis, OCR and optional barcode/catalog lookup as suggestion tools; require owner confirmation or manual encoding.
 - Support fixed business locations and optional, seller-controlled live public locations for mobile vendors.
@@ -63,7 +63,7 @@ The core audience includes sari-sari stores, market stalls, mobile street vendor
 - No third-party Street View or street-imagery integration in this release. The owner-created 360° store tour is the only immersive-view feature in scope.
 
 ### Current project status (as reported in the previous plan)
-The Flutter app already has a Firebase Authentication integration, a Firestore data layer called `LocalSpotFirebaseApi`, demo seed data and initial store/product/search/map/tour flows. The uploaded prior plan reports 39 Firebase data paths and 20 passing smoke tests. Those are project-reported implementation results and have not been independently re-run as part of this document update.
+The Flutter app already has a Firebase Authentication integration, a Firestore data layer called `LocentraFirebaseApi`, demo seed data and initial store/product/search/map/tour flows. The uploaded prior plan reports 39 Firebase data paths and 20 passing smoke tests. Those are project-reported implementation results and have not been independently re-run as part of this document update.
 
 The current architecture change is **not complete merely because Flutter already talks to Firestore**. The existing rules and direct-write patterns must be reviewed. Sensitive operations currently performed directly from Flutter must be moved behind callable or event-driven Cloud Functions. Required remaining work includes production-grade Firestore and Storage Rules, Cloud Functions, App Check enforcement, Cloud Storage media workflows, geohash queries, testing, backups, billing controls and release hardening.
 
@@ -89,14 +89,14 @@ This table describes the current product direction for the enhancement release. 
 | In-app 2D map | **Required** | Map rendered inside Flutter; show current location, store pins and selected-store details. Do not launch an external map by default. |
 | Automatic current location | **Required** | Request foreground permission, get an initial fix, and subscribe to movement updates while map/navigation is active. |
 | Nearby results refresh | **Required** | Refresh or re-rank when the user moves a meaningful distance; debounce requests to reduce battery and API usage. |
-| In-app route preview | **Required** | Draw the route on the LocalSpot map, with distance and ETA if the selected route provider supports it. |
+| In-app route preview | **Required** | Draw the route on the Locentra map, with distance and ETA if the selected route provider supports it. |
 | In-app turn-by-turn navigation | Later enhancement | Add voice/instruction guidance only after route provider, rerouting, background behavior and licensing are validated. |
 | Owner photo-assisted product entry | Retain | Photo suggestions, OCR, optional barcode lookup and manual owner confirmation. |
 | Customer visual search | Retain / improve | A photo finds matching participating listings; it does not infer unreported stock. |
 | Advertising | Retain | Approved sponsored store cards and offers; clearly label sponsored placements. |
 | Fixed local business locations | **Required** | Store coordinates stay fixed unless an authorized owner edits them. |
 | Mobile-vendor live location | Optional, seller-controlled | Share only during an explicit active session, display update time and expire stale sessions. |
-| Owner 360° store tour | Retain and embed | Panorama viewer and connected viewpoints open inside LocalSpot; independent of third-party street imagery. |
+| Owner 360° store tour | Retain and embed | Panorama viewer and connected viewpoints open inside Locentra; independent of third-party street imagery. |
 | Third-party Street View | **Out of scope for this release** | Do not integrate Google Street View, Mapillary, KartaView or Panoramax in this version. |
 | Functional UI and API integration | **Required** | Every interactive element performs a defined action and reflects real state/API results; no inert controls or production screens backed by hardcoded demo data. |
 | Category and intent-assisted search | **Required** | Queries such as “food near me”, “tech” and “hardware” expand into known category families and supported filters. AI may interpret wording, but Firestore retrieval remains based on indexed fields. |
@@ -214,7 +214,7 @@ Use a feature-based Flutter architecture with one consistent state-management ap
 5. Filter listings by selected radius and store status; rank by exact match, category/attribute match, distance and listing freshness, with optional price sorting where values are comparable.
 6. Broad category queries expand the category tree: “food” includes grocery, produce, drinks and other food subcategories; “tech” includes electronics, computers, phones, peripherals and accessories; “hardware” includes tools, fasteners, plumbing/electrical supplies and building materials.
 7. Show real product/store cards and map pins with category, store type, distance, supplied price/unit and last availability confirmation. Empty results provide practical alternatives such as increasing radius, clearing filters or viewing the parent category.
-8. Tapping a card opens real details. Tapping Navigate opens a route preview inside LocalSpot; it does not launch another map app by default.
+8. Tapping a card opens real details. Tapping Navigate opens a route preview inside Locentra; it does not launch another map app by default.
 9. Opening a published store tour launches the interactive viewer using privacy-processed images. Third-party Street View remains out of scope.
 
 ### E. Store-tour publishing
@@ -258,7 +258,7 @@ Use a feature-based Flutter architecture with one consistent state-management ap
 
 ## 6. AI Product Identification and Intelligent Search Design
 
-LocalSpot supports **any lawful product category sold by participating physical stores**, not just food or packaged groceries. The Firebase-only MVP must provide useful exact, alias, category, attribute and nearby search without pretending that Firestore is a full-text or vector search engine.
+Locentra supports **any lawful product category sold by participating physical stores**, not just food or packaged groceries. The Firebase-only MVP must provide useful exact, alias, category, attribute and nearby search without pretending that Firestore is a full-text or vector search engine.
 
 ### A. Owner-side photo identification pipeline
 
@@ -336,7 +336,7 @@ Categories can define optional typed attributes with units, validation and searc
 
 Use `geolocator` or an equivalent maintained Flutter plugin for the initial position and foreground movement updates. Request permission when needed; allow manual area selection if denied. Keep customer coordinates transient for nearby queries by default and do not store a location-history trail.
 
-Filter by distance, refresh only after a configured distance/time threshold or user action, and avoid running a Firestore query for every GPS update. LocalSpot's participating store listings are the source of product availability: recognition/search can suggest what an item is, but cannot independently know current physical stock.
+Filter by distance, refresh only after a configured distance/time threshold or user action, and avoid running a Firestore query for every GPS update. Locentra's participating store listings are the source of product availability: recognition/search can suggest what an item is, but cannot independently know current physical stock.
 
 ### H. Evaluation and improvement loop
 
@@ -344,12 +344,12 @@ Build a manually reviewed test set across product categories, price-unit formats
 
 ## 7. 2D Mapping and 360° Store Tours
 ### Product requirement: embedded map and store tour
-LocalSpot's standard 2D map, current-location marker, store pins, route preview and owner-created 360° store tour must remain inside the Flutter app. Do not launch Google Maps or another external mapping app as the default action. An external navigation app may be offered as an optional fallback only. **Third-party Street View and street-level imagery are out of scope for this release.**
+Locentra's standard 2D map, current-location marker, store pins, route preview and owner-created 360° store tour must remain inside the Flutter app. Do not launch Google Maps or another external mapping app as the default action. An external navigation app may be offered as an optional fallback only. **Third-party Street View and street-level imagery are out of scope for this release.**
 
 | **Experience** | **Recommended implementation** | **Key constraint** |
 |---|---|---|
-| In-app 2D map | MapLibre Flutter with a production-grade tile/style provider whose terms permit LocalSpot's product directory and advertising use | MapLibre is the renderer, not the map-data host. Select a suitable provider or self-host tiles; meet attribution and usage rules. |
-| Store and product pins | Render LocalSpot's verified store records as app-owned markers/layers | Store/product records come from LocalSpot's own database, not a third-party POI directory. |
+| In-app 2D map | MapLibre Flutter with a production-grade tile/style provider whose terms permit Locentra's product directory and advertising use | MapLibre is the renderer, not the map-data host. Select a suitable provider or self-host tiles; meet attribution and usage rules. |
+| Store and product pins | Render Locentra's verified store records as app-owned markers/layers | Store/product records come from Locentra's own database, not a third-party POI directory. |
 | Current location | Flutter `geolocator` (or an equivalent maintained plugin) for initial position and foreground updates | Request permission transparently; handle approximate, denied and disabled location cases. |
 | In-app route preview | A routing service compatible with the selected base map; draw route geometry on the embedded map | Check commercial use, quotas, ETA support, coverage, licensing and price. Keep provider credentials server-side when applicable. |
 | Turn-by-turn navigation | Later enhancement using a provider/SDK that permits an in-app navigation experience | Route preview and a live marker are not a full navigation engine. Test rerouting, voice instructions, battery use and background behavior separately. |
@@ -357,7 +357,7 @@ LocalSpot's standard 2D map, current-location marker, store pins, route preview 
 | Tour capture guidance | Manual viewpoint placement initially; optional guided spacing later | GPS alone is not reliable enough for precise indoor distance measurement. |
 
 ### Product catalogue scope
-LocalSpot is a **general physical-product locator**, not a food-only app. Any lawful product sold by a participating physical store may be listed, provided the listing has enough information to identify the item and the owner supplies or confirms the store-specific price and availability.
+Locentra is a **general physical-product locator**, not a food-only app. Any lawful product sold by a participating physical store may be listed, provided the listing has enough information to identify the item and the owner supplies or confirms the store-specific price and availability.
 
 Product categories can include:
 - Food, groceries, drinks, fresh produce and market goods;
@@ -391,13 +391,13 @@ Automatic detection can miss people behind shelves/glass, small or distant peopl
 - Standard 2D map is the default and remains usable without any immersive imagery.
 - Current location is detected automatically after permission; the user may enable or disable Follow My Location.
 - Nearby product results can refresh as the user moves, without making repeated requests for every small GPS change.
-- A selected store's route is previewed on the LocalSpot map. External navigation remains an optional fallback.
-- The store's own 360° tour opens inside LocalSpot and remains available independently of third-party map imagery.
+- A selected store's route is previewed on the Locentra map. External navigation remains an optional fallback.
+- The store's own 360° tour opens inside Locentra and remains available independently of third-party map imagery.
 - If a store has no tour, show its available photos and store information instead of an unavailable Street View screen.
 - Comply with the selected map-tile/routing provider's usage limits, privacy rules and content licence. Do not promise Street View functionality in this release.
 
 ### Implementation order
-1. Finish the embedded 2D map with LocalSpot store pins using the selected tile provider.
+1. Finish the embedded 2D map with Locentra store pins using the selected tile provider.
 2. Add automatic current-position detection, permission/error states and Follow My Location.
 3. Add backend-driven product/store pins, all-category search filters and movement-throttled search refresh.
 4. Add the in-app route preview and draw its route geometry on the 2D map.
@@ -471,7 +471,7 @@ Automatic detection can miss people behind shelves/glass, small or distant peopl
 
 ### Deployment approach
 
-Firebase Authentication, Firestore and Cloud Storage are managed services. Deploy Cloud Functions through the Firebase CLI. The Firebase Local Emulator Suite is for development and CI, not production hosting. The application does not need a continuously running Laravel/PHP server, PostgreSQL instance, Docker Compose backend or VMware Linux VM. Docker may be used for unrelated tooling, but it is not part of the LocalSpot target architecture.
+Firebase Authentication, Firestore and Cloud Storage are managed services. Deploy Cloud Functions through the Firebase CLI. The Firebase Local Emulator Suite is for development and CI, not production hosting. The application does not need a continuously running Laravel/PHP server, PostgreSQL instance, Docker Compose backend or VMware Linux VM. Docker may be used for unrelated tooling, but it is not part of the Locentra target architecture.
 
 ## 9. Firestore Data Model
 
@@ -594,7 +594,7 @@ Every callable function must:
 ### Authentication and account security
 
 - Use Firebase Authentication as the only account identity provider. Firebase SDKs manage ID-token refresh; there is no Laravel token exchange.
-- Enable only sign-in providers actually supported by LocalSpot. Start with email/password and/or Google sign-in as decided by the product; do not add phone/SMS login without understanding its abuse and per-message costs.
+- Enable only sign-in providers actually supported by Locentra. Start with email/password and/or Google sign-in as decided by the product; do not add phone/SMS login without understanding its abuse and per-message costs.
 - Require email verification where appropriate, configure password policy and recovery, and use recent authentication for sensitive account changes/deletion.
 - Use Firebase Auth UID as the stable account identifier and `users/{uid}` document key.
 - Create new user profiles with least-privileged default access. Account creation never creates an owner/admin role.
@@ -677,7 +677,7 @@ Every callable function must:
 
 ### Status reported by the previous project plan
 
-The previous plan reports that the Flutter app already uses Firebase Authentication and a Firestore wrapper (`LocalSpotFirebaseApi`) for its current data flows. It also reports base catalog/search, map, owner inventory, tour/admin screens and 20 passing smoke tests. These are historical project-reported results; re-run the tests against the current repository before treating them as verified.
+The previous plan reports that the Flutter app already uses Firebase Authentication and a Firestore wrapper (`LocentraFirebaseApi`) for its current data flows. It also reports base catalog/search, map, owner inventory, tour/admin screens and 20 passing smoke tests. These are historical project-reported results; re-run the tests against the current repository before treating them as verified.
 
 | **Area** | **Reported status** | **Required action for this Firebase-only plan** |
 |---|---|---|
@@ -747,7 +747,7 @@ The previous plan reports that the Flutter app already uses Firebase Authenticat
 - ☐ App Check is monitored before enforcement and then enforced for supported Firebase products and callable functions.
 - ☐ Development, staging and production use separate Firebase projects and configuration.
 - ☐ Firebase Emulator Suite tests cover Auth, Firestore Rules, Storage Rules and Cloud Functions.
-- 🟡 CI checks Dart formatting and runs Flutter analysis/widget tests, TypeScript compilation, and Auth/Firestore/Storage/Functions emulator smoke checks. On 13 November 2026, Flutter analysis reported no issues, formatting passed, all 23 widget tests passed, Functions build/typecheck passed, the Android debug APK built successfully, and the full `smoke:ci` Emulator Suite passed with transport authorization, staff grants, vendor-session start/update/stop restrictions and throttling, admin promotion/report review, and account deletion cleanup coverage. The local Firestore emulator used a temporary config on `127.0.0.2:19101` because standard/earlier ports were occupied; smoke scripts accept `FIRESTORE_EMULATOR_HOST`. The local emulator host uses Node 24 rather than Functions Node 22, and its rules runtime emitted a shutdown warning after the successful suite exit. Callable App Check enforcement stays enabled outside the `demo-localspot` Functions Emulator; production App Check token rejection is not covered by this smoke. A GitHub Actions run remains unverified.
+- 🟡 CI checks Dart formatting and runs Flutter analysis/widget tests, TypeScript compilation, and Auth/Firestore/Storage/Functions emulator smoke checks. On 13 November 2026, Flutter analysis reported no issues, formatting passed, all 23 widget tests passed, Functions build/typecheck passed, the Android debug APK built successfully, and the full `smoke:ci` Emulator Suite passed with transport authorization, staff grants, vendor-session start/update/stop restrictions and throttling, admin promotion/report review, and account deletion cleanup coverage. The local Firestore emulator used a temporary config on `127.0.0.2:19101` because standard/earlier ports were occupied; smoke scripts accept `FIRESTORE_EMULATOR_HOST`. The local emulator host uses Node 24 rather than Functions Node 22, and its rules runtime emitted a shutdown warning after the successful suite exit. Callable App Check enforcement stays enabled outside the `demo-Locentra` Functions Emulator; production App Check token rejection is not covered by this smoke. A GitHub Actions run remains unverified.
 - ☐ Production APK/AAB is signed and contains the correct production Firebase options, package ID and no emulator configuration.
 - 🟡 Android release builds require a private upload keystore and now fail unless an explicit production environment/project/app ID is supplied and the Gradle application ID, `google-services.json`, and Android `firebase_options.dart` registration match. The current `com.example.test_1` package is still a template; register the final package in the production Firebase project and build/sign the actual artifact. See `docs/ANDROID_RELEASE_SIGNING.md`.
 - ☐ Firestore/Storage/Functions/AI usage and billing are monitored with budgets and alerts; alerts are understood not to be hard spending caps.
@@ -770,15 +770,15 @@ The previous plan reports that the Flutter app already uses Firebase Authenticat
 | Duplicate/retried function execution | Idempotency keys, transaction guards, unique job IDs, retry limits and observable failure states. |
 | Cloud Functions resource/time limits | Set upload/image-size limits, split work into bounded tasks, test worst cases and document when a specialized processing service would be required. |
 
-## 14. Pilot Launch Strategy
-1. Choose one pilot municipality or compact service area before attempting a nationwide launch.
+## 14. Launch Strategy
+1. Start with one municipality or compact service area before attempting a nationwide launch.
 2. Recruit a balanced set of sellers across product categories, including sari-sari stores, market stalls, hardware shops, electronics/technology retailers, household-goods stores and larger retailers.
 3. Help sellers list their most commonly requested products first rather than demanding complete inventories.
 4. Test real local product searches, alternate names, misspellings and units.
 5. Test GPS permission granted/denied, approximate location, weak GPS, indoor/urban positioning, movement refresh, route preview and manual-location fallback on real target phones.
 6. Validate 2D map and route coverage and confirm the selected providers' attribution, commercial-use terms, quotas and pricing. Test owner-created 360° tours on target devices.
 7. Measure failed searches, stale listings, wrong-location reports, location-fix success, routing errors, app responsiveness and vendor live-session correctness.
-8. Use pilot feedback to refine seller onboarding and then expand to nearby areas.
+8. Use feedback to refine seller onboarding and then expand to nearby areas.
 
 ## 15. Firebase Development Environment
 
@@ -791,12 +791,12 @@ Use Flutter on Windows and the Firebase Local Emulator Suite for local developme
 - Node.js and Java run the Firebase CLI and Emulator Suite.
 - Real Firebase cloud projects are used only for controlled integration/staging/production tests.
 - An Android emulator can reach the host machine's emulator endpoints using `10.0.2.2`. A physical Android device can use the laptop's LAN IP when both devices are on the same Wi-Fi and Windows Firewall allows the emulator ports. Do not expose emulator ports to the public internet.
-- VMware is optional for unrelated Linux learning; it is not required for LocalSpot.
+- VMware is optional for unrelated Linux learning; it is not required for Locentra.
 
 ### Suggested repository layout
 
 ```text
-LocalSpot/
+Locentra/
 ├── mobile/                              # Flutter Android app
 │   ├── lib/
 │   └── firebase_options.dart            # Generated project identifiers; no server secrets
@@ -890,7 +890,7 @@ dart pub global activate flutterfire_cli
 flutterfire configure
 ```
 
-Select the LocalSpot development Firebase project and register the Android app using the exact `applicationId` from the Android Gradle configuration. Select iOS only if it is actually in release scope. `flutterfire configure` generates `firebase_options.dart`. Initialize Firebase before `runApp`. Use build flavors/compile-time configuration to select dev, staging or production Firebase options; never select production only by a user-editable setting.
+Select the Locentra development Firebase project and register the Android app using the exact `applicationId` from the Android Gradle configuration. Select iOS only if it is actually in release scope. `flutterfire configure` generates `firebase_options.dart`. Initialize Firebase before `runApp`. Use build flavors/compile-time configuration to select dev, staging or production Firebase options; never select production only by a user-editable setting.
 
 ### Configure Firebase Functions
 
@@ -936,7 +936,7 @@ Use emulator import/export for repeatable test data. Emulator state is separate 
 firebase emulators:start --only auth,firestore,storage,functions
 
 # Terminal 2: run Flutter against emulators
-flutter run --dart-define=LOCALSPOT_ENV=development
+flutter run --dart-define=Locentra_ENV=development
 
 # Run Flutter checks
 flutter analyze
@@ -975,7 +975,7 @@ Use separate Firebase projects for development, staging and production. Do not u
 
 ### Firebase Authentication production requirements
 
-- Enable only the sign-in providers actually supported by LocalSpot.
+- Enable only the sign-in providers actually supported by Locentra.
 - Configure email verification, password policy, account recovery, abuse protections and sign-in rate limits as appropriate.
 - Firebase Auth UID is the canonical identity. An Auth trigger creates a minimal customer profile; owner/admin status is granted only through protected workflows.
 - Keep role assignment, store ownership and staff membership server-controlled. A Firebase Auth account alone does not grant a store-owner role.
@@ -1012,7 +1012,7 @@ Use separate Firebase projects for development, staging and production. Do not u
 - Register the Android production app with Play Integrity.
 - Use the App Check debug provider only in debug/emulator builds; ensure release build configuration cannot enable it.
 - Monitor App Check metrics before enforcement to avoid rejecting legitimate users.
-- Enforce App Check for supported products used by LocalSpot: Firestore, Storage, callable Functions and Firebase AI Logic. For Firebase AI Logic, App Check enforcement is required under the current policy; verify the project shows enforcement before production use.
+- Enforce App Check for supported products used by Locentra: Firestore, Storage, callable Functions and Firebase AI Logic. For Firebase AI Logic, App Check enforcement is required under the current policy; verify the project shows enforcement before production use.
 - For callable Functions, enforce token validation in the function runtime options as well as configuring the Firebase service.
 - App Check does not replace Firebase Authentication, Firestore Rules, rate limits or business authorization.
 
@@ -1056,7 +1056,7 @@ Use separate Firebase projects for development, staging and production. Do not u
 
 ### Production launch gate
 
-Do not call LocalSpot production-ready until Firebase Authentication, Firestore Rules/indexes, Cloud Functions authorization, App Check enforcement, Cloud Storage access controls, panorama privacy publication gate, backups/restores, billing alerts, monitoring, negative security tests and a documented rollback/recovery procedure have all passed.
+Do not call Locentra production-ready until Firebase Authentication, Firestore Rules/indexes, Cloud Functions authorization, App Check enforcement, Cloud Storage access controls, panorama privacy publication gate, backups/restores, billing alerts, monitoring, negative security tests and a documented rollback/recovery procedure have all passed.
 
 ## 17. Reference Documentation
 
@@ -1108,7 +1108,7 @@ Use this section as the working queue. Items marked ✅ are reported as present 
 | Area | Reported status | Notes |
 |---|---|---|
 | Firebase Authentication | ✅ | Email/Password sign-in, registration, logout and session persistence. |
-| Firestore catalog reads | ✅ | Existing `LocalSpotFirebaseApi` reportedly reads stores, products, listings, promotions, tours, users, store members, favorites, reports, feedback, vendor sessions, stock movements and audit logs. |
+| Firestore catalog reads | ✅ | Existing `LocentraFirebaseApi` reportedly reads stores, products, listings, promotions, tours, users, store members, favorites, reports, feedback, vendor sessions, stock movements and audit logs. |
 | Firestore writes | ✅ | Existing flows reportedly write store registration, listings, promotions, tours, staff, vendor sessions, reports, feedback, favorites and audit logs. **Sensitive writes must be moved to Cloud Functions or secured by verified Rules before production.** |
 | Firebase search | ✅ Partial | Keyword/category expansion, seller-type/radius filters and distance sorting are reported; search is not full-text/vector search. |
 | Product recognition | ✅ Basic | Keyword/alias/barcode catalog scoring; owner confirmation required; no production multimodal AI pipeline verified. |
@@ -1213,14 +1213,14 @@ This is the practical setup order for the Firebase-only architecture. Complete d
    dart pub global activate flutterfire_cli
    ```
 6. Keep Git repository secrets out of source control. Use a password manager/secret manager for administrative credentials.
-7. Docker Desktop, WSL 2, XAMPP, PHP, Composer, PostgreSQL, MySQL and a VMware Linux server are not required by the target LocalSpot architecture.
+7. Docker Desktop, WSL 2, XAMPP, PHP, Composer, PostgreSQL, MySQL and a VMware Linux server are not required by the target Locentra architecture.
 
 ### B. Create the Firebase development project
 
-1. In Firebase Console, create `LocalSpot-Development` using a unique project ID.
+1. In Firebase Console, create `Locentra-Development` using a unique project ID.
 2. Add the Android app with the exact package/application ID used by the Flutter project.
 3. Enable Firebase Authentication and only the providers planned for the first release. Test account creation, email verification, sign-in, password reset, sign-out and account disable/delete behavior.
-4. Create Cloud Firestore in Native mode and choose the region deliberately. `asia-southeast1` (Singapore) is a candidate for a Philippine pilot; verify current feature availability, latency and pricing before creation. Firestore database location cannot be changed later.
+4. Create Cloud Firestore in Native mode and choose the region deliberately. `asia-southeast1` (Singapore) is recommended for the Philippines; verify current feature availability, latency and pricing before creation. Firestore database location cannot be changed later.
 5. Create the Cloud Storage bucket. Current Firebase policy requires the Blaze pay-as-you-go plan to provision/use new/default Cloud Storage buckets; link a billing account and configure budget alerts before enabling uploads.
 6. Select Storage location deliberately and check its relationship to Firestore and Cloud Functions regions.
 7. Initialize Firestore Rules/indexes and Storage Rules with restrictive defaults. Do not use test-mode rules in staging/production.
@@ -1282,7 +1282,7 @@ Use emulator export/import for repeatable test data. Confirm `firebase use` and 
 
 ### F. Refactor existing Flutter data operations
 
-1. Audit every method in the current `LocalSpotFirebaseApi` and map it to one of: public Firestore read, protected user-owned write, callable Function, Storage upload/read or external map/routing request.
+1. Audit every method in the current `LocentraFirebaseApi` and map it to one of: public Firestore read, protected user-owned write, callable Function, Storage upload/read or external map/routing request.
 2. Keep direct reads for approved public catalog/store/listing documents where Security Rules allow them.
 3. Keep direct writes only for low-risk user-owned data whose complete validation can be enforced by Security Rules (for example, a user's own favorite records or an allowlisted profile field).
 4. Move store approval, role/membership changes, owner/staff inventory mutations, promotion moderation, vendor live-location sessions, tour publication, audit writes and account deletion into callable Cloud Functions.

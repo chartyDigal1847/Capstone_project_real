@@ -138,11 +138,11 @@ class _MapboxCanvas extends StatefulWidget {
 
 class _MapboxCanvasState extends State<_MapboxCanvas> {
   static const _emptyCollection = '{"type":"FeatureCollection","features":[]}';
-  static const _routeSourceId = 'localspot-route-source';
-  static const _storesSourceId = 'localspot-stores-source';
-  static const _selectedSourceId = 'localspot-selected-source';
-  static const _customerSourceId = 'localspot-customer-source';
-  static const _pickedPinSourceId = 'localspot-picked-pin-source';
+  static const _routeSourceId = 'locentra-route-source';
+  static const _storesSourceId = 'locentra-stores-source';
+  static const _selectedSourceId = 'locentra-selected-source';
+  static const _customerSourceId = 'locentra-customer-source';
+  static const _pickedPinSourceId = 'locentra-picked-pin-source';
 
   MapboxMap? _map;
   GeoJsonSource? _routeSource;
@@ -312,7 +312,7 @@ class _MapboxCanvasState extends State<_MapboxCanvas> {
       await map.addSource(_pickedPinSource!);
       await map.addLayer(
         LineLayer(
-          id: 'localspot-route-layer',
+          id: 'locentra-route-layer',
           sourceId: _routeSourceId,
           lineColor: clay.toARGB32(),
           lineWidth: 5,
@@ -322,7 +322,7 @@ class _MapboxCanvasState extends State<_MapboxCanvas> {
       );
       await map.addLayer(
         CircleLayer(
-          id: 'localspot-stores-layer',
+          id: 'locentra-stores-layer',
           sourceId: _storesSourceId,
           circleRadius: 8,
           circleColor: leafDark.toARGB32(),
@@ -332,7 +332,7 @@ class _MapboxCanvasState extends State<_MapboxCanvas> {
       );
       await map.addLayer(
         CircleLayer(
-          id: 'localspot-selected-layer',
+          id: 'locentra-selected-layer',
           sourceId: _selectedSourceId,
           circleRadius: 11,
           circleColor: clay.toARGB32(),
@@ -342,7 +342,7 @@ class _MapboxCanvasState extends State<_MapboxCanvas> {
       );
       await map.addLayer(
         CircleLayer(
-          id: 'localspot-customer-layer',
+          id: 'locentra-customer-layer',
           sourceId: _customerSourceId,
           circleRadius: 8,
           circleColor: champagne.toARGB32(),
@@ -352,7 +352,7 @@ class _MapboxCanvasState extends State<_MapboxCanvas> {
       );
       await map.addLayer(
         CircleLayer(
-          id: 'localspot-picked-pin-layer',
+          id: 'locentra-picked-pin-layer',
           sourceId: _pickedPinSourceId,
           circleRadius: 12,
           circleColor: clay.toARGB32(),

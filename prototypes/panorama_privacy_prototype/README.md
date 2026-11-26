@@ -1,6 +1,6 @@
-# On-device panorama privacy prototype
+﻿# On-device panorama privacy prototype
 
-This is an isolated Android/Flutter prototype. It does not change the LocalSpot production Flutter app, Firebase Functions, Firestore, R2, or deployment configuration. The prototype targets Android API 24+ because its current image picker dependency declares that minimum; production integration can use the platform document picker if LocalSpot must retain a lower minimum SDK.
+This is an isolated Android/Flutter prototype. It does not change the Locentra production Flutter app, Firebase Functions, Firestore, R2, or deployment configuration. The prototype targets Android API 24+ because its current image picker dependency declares that minimum; production integration can use the platform document picker if Locentra must retain a lower minimum SDK.
 
 ## What it exercises
 
@@ -41,7 +41,7 @@ The fixture selector verified Wikimania SHA-256 `c2ea88d1d01543ce4123235bb1fd39b
 
 On the physical device, the Wikimania fixture was loaded through the debug-only fixture picker and verified as 6528×3264 with SHA-256 `c2ea88d1d01543ce4123235bb1fd39bd28498dc5458cb7d519e50e112b2f0315`. Processing completed in 12.285 seconds and generated a 6528×3264, 2,203,821-byte derivative. The review route displayed that processed derivative. The initial checkpoint did not count until its view was presented and explicitly marked.
 
-The device completed the sequential 48/48 checkpoint route, including both polar-cap rows and the left/right seam-adjacent viewpoints. The final screen showed 48 green inspected indicators. The first acknowledgement alone kept final approval disabled; after both acknowledgements, local approval saved and displayed a timestamp, derivative digest, and `localspot-panorama-local-v2`. No authenticated UID was configured, so the record was labeled local prototype review.
+The device completed the sequential 48/48 checkpoint route, including both polar-cap rows and the left/right seam-adjacent viewpoints. The final screen showed 48 green inspected indicators. The first acknowledgement alone kept final approval disabled; after both acknowledgements, local approval saved and displayed a timestamp, derivative digest, and `Locentra-panorama-local-v2`. No authenticated UID was configured, so the record was labeled local prototype review.
 
 From review, the owner opened the manual editor, added a spherical correction, regenerated from the original, and returned automatically to the 360° viewer. Coverage reset to 0/48 for the regenerated derivative. This confirms the workflow on one device and fixture; it does not establish privacy guarantees or broad usability. The captured 48/48 screen is [review-48.png](review-48.png).
 

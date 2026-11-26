@@ -1,4 +1,4 @@
-name: LocalSpot CI
+name: Locentra CI
 
 on:
   push:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: localspot-ci-${{ github.workflow }}-${{ github.ref }}
+  group: locentra-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -39,15 +39,24 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: |
-            functions/package-lock.json
+            cloudflare/backend-worker/package-lock.json
             scripts/package-lock.json
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - run: npm ci --prefix functions
+      - run: npm ci --prefix cloudflare/backend-worker
       - run: npm ci --prefix scripts
-      - run: npm --prefix functions run build
       - run: npm install --global firebase-tools@15.36.0
-      - name: Run Auth, Firestore, Storage, and Functions emulator smoke checks
-        run: firebase emulators:exec --project demo-localspot --only auth,firestore,storage,functions "npm --prefix scripts run smoke:ci"
+      - name: Run Auth, Firestore, Storage emulator and Worker smoke checks
+        run: |
+          npm --prefix cloudflare/backend-worker run dev -- --port 8788 --test-scheduled &
+          WORKER_PID=$!
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8788/healthz && break
+            sleep 1
+          done
+          WORKER_BASE_URL=http://127.0.0.1:8788 \
+          firebase emulators:exec --project demo-localspot --only auth,firestore,storage \
+            "npm --prefix scripts run smoke:ci"
+          kill $WORKER_PID 2>/dev/null || true

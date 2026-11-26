@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' hide GeoPoint;
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +15,6 @@ import 'package:panorama_viewer/panorama_viewer.dart';
 
 import '../firebase/media_upload.dart';
 import '../firebase/bootstrap.dart';
-import '../firebase/build_mode.dart';
 import '../api.dart';
 import '../map_view.dart';
 import '../models.dart';
@@ -800,7 +798,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     ),
                   const SizedBox(height: 12),
                   const InfoBanner(
-                    'Your application is reviewed before the store appears to customers. Provide only details requested by the pilot team.',
+                    'Your application is reviewed before the store appears to customers. Provide accurate details to speed up approval.',
                     icon: Icons.verified_user_outlined,
                   ),
                 ],
@@ -1037,9 +1035,9 @@ class _FeedbackPageState extends State<FeedbackPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       children: [
-        PageHeader('Pilot feedback', onBack: widget.onBack),
+        PageHeader('Feedback', onBack: widget.onBack),
         const InfoBanner(
-          'Cubao, Quezon City pilot. Tell us about failed searches, wrong pins, or listing freshness.',
+          'Tell us about failed searches, wrong pins, or listing freshness.',
           icon: Icons.forum_outlined,
         ),
         const SizedBox(height: 12),
@@ -3519,7 +3517,6 @@ class _AdminPageState extends State<AdminPage> {
 
   String _storageErrorMessage(Object error, String fallback) {
     if (error is ApiException) return error.message;
-    if (error is FirebaseFunctionsException) return error.message ?? fallback;
     return fallback;
   }
 
@@ -3533,7 +3530,7 @@ class _AdminPageState extends State<AdminPage> {
   }
 
   void _refreshStorageQuota() {
-    if (!mounted || localSpotPreviewRelease) return;
+    if (!mounted) return;
     setState(() {
       _storageQuota = AppScope.of(context).api.getStorageQuota();
     });
@@ -3545,7 +3542,6 @@ class _AdminPageState extends State<AdminPage> {
   }
 
   Future<void> _runStorageReconciliation() async {
-    if (localSpotPreviewRelease) return;
     try {
       await AppScope.of(context).api.requestStorageReconciliation();
       _refreshStorageQuota();
@@ -3565,7 +3561,6 @@ class _AdminPageState extends State<AdminPage> {
   }
 
   Future<void> _deleteStorageOrphan(String key) async {
-    if (localSpotPreviewRelease) return;
     try {
       await AppScope.of(context).api.deleteStorageOrphan(key);
       await _runStorageReconciliation();
@@ -3589,12 +3584,12 @@ class _AdminPageState extends State<AdminPage> {
         PageHeader(
           'Admin review',
           onBack: widget.onBack,
-          subtitle: 'Cubao pilot moderation',
+          subtitle: 'Moderation',
         ),
         const Padding(
           padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
           child: InfoBanner(
-            'Approve stores and sponsored offers before they appear to customers in the Cubao pilot.',
+            'Approve stores and sponsored offers before they appear to customers.',
             icon: Icons.admin_panel_settings_outlined,
           ),
         ),
@@ -3604,13 +3599,6 @@ class _AdminPageState extends State<AdminPage> {
           child: FutureBuilder<Map<String, dynamic>>(
             future: _storageQuota,
             builder: (context, snapshot) {
-              if (localSpotPreviewRelease) {
-                return const SoftCard(
-                  child: Text(
-                    'R2 quota tools need the configured backend and are disabled in the read-only preview.',
-                  ),
-                );
-              }
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const SoftCard(child: LinearProgressIndicator());
               }
@@ -3888,11 +3876,11 @@ class _AdminPageState extends State<AdminPage> {
             ),
           ),
         ),
-        const SectionHeading('Pilot feedback'),
+        const SectionHeading('Feedback'),
         if (app.feedback.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
-            child: EmptyNote('No pilot notes yet.', icon: Icons.forum_outlined),
+            child: EmptyNote('No feedback yet.', icon: Icons.forum_outlined),
           )
         else
           ...app.feedback.map(

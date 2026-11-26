@@ -11,7 +11,7 @@ services:
       ANDROID_HOME: /opt/android-sdk
       ANDROID_SDK_ROOT: /opt/android-sdk
       JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
-      LOCALSPOT_BACKEND_URL: ${LOCALSPOT_BACKEND_URL:-https://locentra-api-trial-20261117.digalcharty0.workers.dev}
+      LOCENTRA_BACKEND_URL: ${LOCENTRA_BACKEND_URL:-https://locentra-api-trial-20261117.digalcharty0.workers.dev}
     volumes:
       - .:/workspace
       - flutter_pub_cache:/root/.pub-cache

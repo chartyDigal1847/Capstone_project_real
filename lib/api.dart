@@ -1,4 +1,4 @@
-// api.dart — shared data-transfer utilities for LocalSpot.
+// api.dart — shared data-transfer utilities for Locentra.
 //
 // Shared exception type and JSON helpers used by the Firebase data layer.
 

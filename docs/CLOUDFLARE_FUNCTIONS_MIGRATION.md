@@ -1,6 +1,6 @@
 # Firebase Functions to Cloudflare Worker mapping
 
-This is the implementation inventory for `functions/src`. Callable routes are available to Flutter when the build sets `LOCALSPOT_BACKEND_URL`; without it, Flutter keeps its Firebase Functions fallback. The existing Auth trigger is still present and should only be removed after the Worker path has been deployed and verified. No production Worker URL or credentials are configured by this migration.
+This is the implementation inventory for `functions/src`. Callable routes are available to Flutter when the build sets `LOCENTRA_BACKEND_URL`; without it, Flutter keeps its Firebase Functions fallback. The existing Auth trigger is still present and should only be removed after the Worker path has been deployed and verified. No production Worker URL or credentials are configured by this migration.
 
 Inventory audit: **35 callable HTTPS functions**, **1 Auth user-created trigger**, and **2 scheduled functions** are exported. No `onRequest` HTTP triggers or Firestore document triggers were found in `functions/src`; every callable and event export is represented below.
 

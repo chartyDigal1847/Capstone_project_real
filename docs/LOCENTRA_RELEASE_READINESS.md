@@ -1,6 +1,6 @@
-# LocalSpot release readiness (historical audit)
+# Locentra release readiness (historical audit)
 
-> **Superseded for the no-Blaze Cloudflare migration.** This 2026-11-16 audit predates the current Worker architecture and contains old Functions-based trial requirements. Use [CLOUDFLARE_BACKEND_MIGRATION.md](CLOUDFLARE_BACKEND_MIGRATION.md), [LOCALSPOT_FREE_TRIAL_DEPLOYMENT.md](LOCALSPOT_FREE_TRIAL_DEPLOYMENT.md), and [ANDROID_RELEASE_SIGNING.md](ANDROID_RELEASE_SIGNING.md) for current gates.
+> **Superseded for the no-Blaze Cloudflare migration.** This 2026-11-16 audit predates the current Worker architecture and contains old Functions-based trial requirements. Use [CLOUDFLARE_BACKEND_MIGRATION.md](CLOUDFLARE_BACKEND_MIGRATION.md), [LOCENTRA_FREE_TRIAL_DEPLOYMENT.md](LOCENTRA_FREE_TRIAL_DEPLOYMENT.md), and [ANDROID_RELEASE_SIGNING.md](ANDROID_RELEASE_SIGNING.md) for current gates.
 
 **Audit date:** 2026-11-16  
 **Historical decision:** Not ready for trial distribution at the time of the audit.
@@ -9,7 +9,7 @@
 
 The checked-in Firebase app configuration targets `capstone-project-561a2`; it is not a trial configuration. Cloudflare account inspection found one bucket, `locentrastorage` (APAC, Standard, 0 objects / 0 bytes at inspection, public `r2.dev` disabled), and an existing deployed Worker named `locentra-upload-gateway`. Its checked-in Wrangler configuration binds that bucket and sets `FIREBASE_PROJECT_ID` to the configured Firebase project. Neither resource is designated an isolated trial target, so neither is safe to reuse. No deployment or live object operation was performed in this audit.
 
-The actual Flutter debug build is isolated: it requires explicit emulator opt-in, requires project `demo-localspot` and an explicit host, and the debug-only manifest removes FirebaseInitProvider. Release rejects emulator configuration. The trial APK must be rebuilt against a newly registered trial Firebase project and public Worker URL; the current debug APK is not suitable for distribution.
+The actual Flutter debug build is isolated: it requires explicit emulator opt-in, requires project `demo-Locentra` and an explicit host, and the debug-only manifest removes FirebaseInitProvider. Release rejects emulator configuration. The trial APK must be rebuilt against a newly registered trial Firebase project and public Worker URL; the current debug APK is not suitable for distribution.
 
 ## Feature status
 
@@ -57,4 +57,4 @@ The actual Flutter debug build is isolated: it requires explicit emulator opt-in
 
 ## Approval boundary
 
-No resources, billing settings, production data, deployment, real R2 objects, or production secrets were modified by this audit. Live trial resource creation is blocked pending the user's explicit approval of the isolated Firebase/billing and Cloudflare resource setup described in [LOCALSPOT_TRIAL_DEPLOYMENT.md](LOCALSPOT_TRIAL_DEPLOYMENT.md).
+No resources, billing settings, production data, deployment, real R2 objects, or production secrets were modified by this audit. Live trial resource creation is blocked pending the user's explicit approval of the isolated Firebase/billing and Cloudflare resource setup described in [LOCENTRA_TRIAL_DEPLOYMENT.md](LOCENTRA_TRIAL_DEPLOYMENT.md).

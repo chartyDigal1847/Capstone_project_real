@@ -341,7 +341,7 @@ class SeededDataBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    if (app.apiOnline && !app.usingSeededCatalog && app.stores.isNotEmpty) {
+    if (app.apiOnline && app.stores.isNotEmpty) {
       return const SizedBox.shrink();
     }
     if (app.apiOnline) {
@@ -368,20 +368,11 @@ class SeededDataBanner extends StatelessWidget {
         ),
       );
     }
-    if (!app.usingSeededCatalog) {
-      return const Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
-        child: InfoBanner(
-          'Firebase is not connected. Catalog data is unavailable until the connection is restored.',
-          icon: Icons.cloud_off_outlined,
-        ),
-      );
-    }
     return const Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
       child: InfoBanner(
-        'Showing bundled Cubao sample data. Connect Firebase to use real store listings.',
-        icon: Icons.science_outlined,
+        'Firebase is not connected. Catalog data is unavailable until the connection is restored.',
+        icon: Icons.cloud_off_outlined,
       ),
     );
   }

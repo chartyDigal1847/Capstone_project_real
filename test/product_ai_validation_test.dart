@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:localspot/firebase/product_ai.dart';
+import 'package:locentra/firebase/product_ai.dart';
 
 void main() {
   test('image data URL validates format and decoded length', () {

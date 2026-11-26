@@ -17,13 +17,13 @@ val requestedReleaseFlavor = when {
     releaseBuildRequested -> null
     else -> null
 }
-val localspotReleaseEnvironment = providers.gradleProperty("localspotReleaseEnvironment").orNull
-val localspotReleaseProjectId = providers.gradleProperty("localspotReleaseProjectId").orNull
-val localspotPreviewProjectId = providers.gradleProperty("localspotPreviewProjectId").orNull
-val localspotReleaseApplicationId = providers.gradleProperty("localspotReleaseApplicationId").orNull
-val localspotApplicationId = if (releaseBuildRequested && localspotReleaseEnvironment == "trial") {
-    val configuredApplicationId = requireNotNull(localspotReleaseApplicationId) {
-        "Trial releases require -PlocalspotReleaseApplicationId for the registered trial Android app."
+val locentraReleaseEnvironment = providers.gradleProperty("locentraReleaseEnvironment").orNull
+val locentraReleaseProjectId = providers.gradleProperty("locentraReleaseProjectId").orNull
+val locentraPreviewProjectId = providers.gradleProperty("locentraPreviewProjectId").orNull
+val locentraReleaseApplicationId = providers.gradleProperty("locentraReleaseApplicationId").orNull
+val locentraApplicationId = if (releaseBuildRequested && locentraReleaseEnvironment == "trial") {
+    val configuredApplicationId = requireNotNull(locentraReleaseApplicationId) {
+        "Trial releases require -PlocentraReleaseApplicationId for the registered trial Android app."
     }
     require(configuredApplicationId == "app.locentra.mobile") {
         "The registered Locentra trial Android app uses application ID app.locentra.mobile."
@@ -36,68 +36,71 @@ val localspotApplicationId = if (releaseBuildRequested && localspotReleaseEnviro
 }
 
 if (releaseBuildRequested) {
-    require(localspotReleaseEnvironment == "trial" || localspotReleaseEnvironment == "preview") {
-        "Release tasks require an explicit trial or preview mode. No implicit release configuration is allowed."
-    }
-    require(requestedReleaseFlavor == localspotReleaseEnvironment) {
-        "Release flavor must match -PlocalspotReleaseEnvironment (trial or preview). Use --flavor ${localspotReleaseEnvironment}."
-    }
-    val trialRelease = localspotReleaseEnvironment == "trial"
-    val googleServicesFile = if (trialRelease) {
-        file("src/trial/google-services.json")
-    } else {
-        file("google-services.json")
-    }
-    require(googleServicesFile.isFile) { "Missing Firebase Android config at ${googleServicesFile.path}." }
-    val googleServices = JsonSlurper().parse(googleServicesFile) as Map<*, *>
-    val firebaseProjectId = (googleServices["project_info"] as? Map<*, *>)?.get("project_id")
-    val expectedFirebaseProjectId = if (trialRelease) {
-        require(!localspotReleaseProjectId.isNullOrBlank() && localspotReleaseProjectId != "capstone-project-561a2") {
-            "Trial release requires an isolated Firebase project; the configured application project is not allowed."
+    // trial and preview are legacy environment modes. Standard production release
+    // uses the local flavor without an explicit environment. All release builds
+    // require a configured keystore.
+    if (locentraReleaseEnvironment == "trial" || locentraReleaseEnvironment == "preview") {
+        require(requestedReleaseFlavor == locentraReleaseEnvironment) {
+            "Release flavor must match -PlocentraReleaseEnvironment (trial or preview). Use --flavor ${locentraReleaseEnvironment}."
         }
-        localspotReleaseProjectId
-    } else {
-        require(localspotPreviewProjectId == "capstone-project-561a2") {
-            "Preview release must explicitly confirm the configured Firebase project ID."
+        val trialRelease = locentraReleaseEnvironment == "trial"
+        val googleServicesFile = if (trialRelease) {
+            file("src/trial/google-services.json")
+        } else {
+            file("google-services.json")
         }
-        localspotPreviewProjectId
-    }
-    require(firebaseProjectId == expectedFirebaseProjectId) {
-        "Firebase Android project mismatch: expected $expectedFirebaseProjectId, got $firebaseProjectId."
-    }
-    if (trialRelease) {
-        require(localspotApplicationId.matches(Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")) &&
-            !localspotApplicationId.startsWith("com.example.")) {
-            "Set a registered non-placeholder trial application ID."
+        require(googleServicesFile.isFile) { "Missing Firebase Android config at ${googleServicesFile.path}." }
+        val googleServices = JsonSlurper().parse(googleServicesFile) as Map<*, *>
+        val firebaseProjectId = (googleServices["project_info"] as? Map<*, *>)?.get("project_id")
+        val expectedFirebaseProjectId = if (trialRelease) {
+            require(!locentraReleaseProjectId.isNullOrBlank() && locentraReleaseProjectId != "capstone-project-561a2") {
+                "Trial release requires an isolated Firebase project; the configured application project is not allowed."
+            }
+            locentraReleaseProjectId
+        } else {
+            require(locentraPreviewProjectId == "capstone-project-561a2") {
+                "Preview release must explicitly confirm the configured Firebase project ID."
+            }
+            locentraPreviewProjectId
         }
-    }
-    val matchingClient = (googleServices["client"] as? List<*>)
-        ?.filterIsInstance<Map<*, *>>()
-        ?.firstOrNull { client ->
-            val info = client["client_info"] as? Map<*, *>
-            val android = info?.get("android_client_info") as? Map<*, *>
-            android?.get("package_name") == localspotApplicationId
+        require(firebaseProjectId == expectedFirebaseProjectId) {
+            "Firebase Android project mismatch: expected $expectedFirebaseProjectId, got $firebaseProjectId."
         }
-    require(matchingClient != null) {
-        "google-services.json has no client registered for $localspotApplicationId."
-    }
-    val googleAppId = ((matchingClient["client_info"] as? Map<*, *>)?.get("mobilesdk_app_id") as? String)
-    val optionsFile = if (trialRelease) {
-        file("../../lib/firebase_options_trial.dart")
-    } else {
-        file("../../lib/firebase_options.dart")
-    }
-    require(optionsFile.isFile) { "Missing Firebase Dart options at ${optionsFile.path}." }
-    val optionsText = optionsFile.readText()
-    val androidOptions = Regex(
-        "static const FirebaseOptions android = FirebaseOptions\\((.*?)\\);",
-        RegexOption.DOT_MATCHES_ALL,
-    ).find(optionsText)?.groupValues?.get(1)
-    require(androidOptions != null) { "Could not read the Android Firebase options." }
-    val dartProjectId = Regex("projectId:\\s*'([^']+)'").find(androidOptions)?.groupValues?.get(1)
-    val dartAppId = Regex("appId:\\s*'([^']+)'").find(androidOptions)?.groupValues?.get(1)
-    require(dartProjectId == expectedFirebaseProjectId && googleAppId == dartAppId) {
-        "Firebase Android options do not match the selected release project and app in google-services.json."
+        if (trialRelease) {
+            require(locentraApplicationId.matches(Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")) &&
+                !locentraApplicationId.startsWith("com.example.")) {
+                "Set a registered non-placeholder trial application ID."
+            }
+        }
+        val matchingClient = (googleServices["client"] as? List<*>)
+            ?.filterIsInstance<Map<*, *>>()
+            ?.firstOrNull { client ->
+                val info = client["client_info"] as? Map<*, *>
+                val android = info?.get("android_client_info") as? Map<*, *>
+                android?.get("package_name") == locentraApplicationId
+            }
+        require(matchingClient != null) {
+            "google-services.json has no client registered for $locentraApplicationId."
+        }
+        val googleAppId = ((matchingClient["client_info"] as? Map<*, *>)?.get("mobilesdk_app_id") as? String)
+        // The firebase_options_trial.dart file has been removed; the trial build
+        // derives its Firebase identity solely from google-services.json and the
+        // Worker URL. The google-services.json validation above is sufficient.
+        if (!trialRelease) {
+            val optionsFile = file("../../lib/firebase_options.dart")
+            require(optionsFile.isFile) { "Missing Firebase Dart options at ${optionsFile.path}." }
+            val optionsText = optionsFile.readText()
+            val androidOptions = Regex(
+                "static const FirebaseOptions android = FirebaseOptions\\((.*?)\\);",
+                RegexOption.DOT_MATCHES_ALL,
+            ).find(optionsText)?.groupValues?.get(1)
+            require(androidOptions != null) { "Could not read the Android Firebase options." }
+            val dartProjectId = Regex("projectId:\\s*'([^']+)'").find(androidOptions)?.groupValues?.get(1)
+            val dartAppId = Regex("appId:\\s*'([^']+)'").find(androidOptions)?.groupValues?.get(1)
+            require(dartProjectId == expectedFirebaseProjectId && googleAppId == dartAppId) {
+                "Firebase Android options do not match the selected release project and app in google-services.json."
+            }
+        }
     }
 
     val keyPropertiesFile = rootProject.file("key.properties")
@@ -175,7 +178,7 @@ android {
                 val keyProperties = Properties().apply {
                     rootProject.file("key.properties").inputStream().use(::load)
                 }
-                signingConfig = signingConfigs.create("localspotTrialRelease") {
+                signingConfig = signingConfigs.create("locentraTrialRelease") {
                     storeFile = rootProject.file(keyProperties.getProperty("storeFile"))
                     storePassword = keyProperties.getProperty("storePassword")
                     keyAlias = keyProperties.getProperty("keyAlias")

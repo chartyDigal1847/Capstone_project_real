@@ -33,4 +33,4 @@ The Worker uses OAuth with `FIREBASE_SERVICE_ACCOUNT_JSON` and Firestore REST. G
 
 ## Security validation
 
-The local emulator suite covers authenticated flows and mocked gateway behavior where emulators are available. Production token-key rotation, revocation, App Check enforcement, Firestore IAM, gateway signature interoperability, real R2 privacy, over-quota concurrency, and Android release configuration have not been validated against isolated trial resources. See [CLOUDFLARE_FUNCTIONS_MIGRATION.md](CLOUDFLARE_FUNCTIONS_MIGRATION.md) and [LOCALSPOT_FREE_TRIAL_DEPLOYMENT.md](LOCALSPOT_FREE_TRIAL_DEPLOYMENT.md).
+The local emulator suite covers authenticated flows and mocked gateway behavior where emulators are available. Production token-key rotation, revocation, App Check enforcement, Firestore IAM, gateway signature interoperability, real R2 privacy, over-quota concurrency, and Android release configuration have not been validated against isolated trial resources. See [CLOUDFLARE_FUNCTIONS_MIGRATION.md](CLOUDFLARE_FUNCTIONS_MIGRATION.md) and [LOCENTRA_FREE_TRIAL_DEPLOYMENT.md](LOCENTRA_FREE_TRIAL_DEPLOYMENT.md).

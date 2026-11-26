@@ -1230,7 +1230,7 @@ class LocationPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
           child: OutlinedButton(
             onPressed: app.useApproximateLocation,
-            child: const Text('Use approximate Cubao area'),
+            child: const Text('Use approximate location'),
           ),
         ),
         TextButton(

@@ -21,7 +21,7 @@ class PanoramaPrototypeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'LocalSpot Panorama Privacy Prototype',
+    title: 'Locentra Panorama Privacy Prototype',
     theme: ThemeData(
       colorSchemeSeed: const Color(0xff167857),
       useMaterial3: true,
@@ -49,9 +49,9 @@ class PrototypeScreen extends StatefulWidget {
 }
 
 class _PrototypeScreenState extends State<PrototypeScreen> {
-  static const _channel = MethodChannel('localspot/panorama_privacy_prototype');
+  static const _channel = MethodChannel('locentra/panorama_privacy_prototype');
   static const _progressChannel = EventChannel(
-    'localspot/panorama_privacy_prototype/progress',
+    'locentra/panorama_privacy_prototype/progress',
   );
   static const _processingVersion = 'localspot-panorama-local-v2';
   final _picker = ImagePicker();

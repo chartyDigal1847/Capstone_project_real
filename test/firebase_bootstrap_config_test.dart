@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:localspot/firebase/bootstrap.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:locentra/firebase/bootstrap.dart';
 
 void main() {
   test('debug build refuses Firebase without explicit emulator selection', () {
@@ -7,7 +7,6 @@ void main() {
       () => validateFirebaseBootstrapConfiguration(
         debugBuild: true,
         useEmulators: false,
-        previewBuild: false,
         emulatorProjectId: 'demo-localspot',
         emulatorHost: '',
       ),
@@ -20,7 +19,6 @@ void main() {
       () => validateFirebaseBootstrapConfiguration(
         debugBuild: true,
         useEmulators: true,
-        previewBuild: false,
         emulatorProjectId: 'production-project',
         emulatorHost: '192.168.1.58',
       ),
@@ -30,7 +28,6 @@ void main() {
       () => validateFirebaseBootstrapConfiguration(
         debugBuild: true,
         useEmulators: true,
-        previewBuild: false,
         emulatorProjectId: 'demo-localspot',
         emulatorHost: '',
       ),
@@ -43,9 +40,9 @@ void main() {
       () => validateFirebaseBootstrapConfiguration(
         debugBuild: false,
         useEmulators: true,
-        previewBuild: true,
         emulatorProjectId: 'demo-localspot',
         emulatorHost: '192.168.1.58',
+        workerBackendUrl: 'https://locentra.example.workers.dev',
       ),
       throwsStateError,
     );
@@ -56,7 +53,6 @@ void main() {
       () => validateFirebaseBootstrapConfiguration(
         debugBuild: true,
         useEmulators: true,
-        previewBuild: false,
         emulatorProjectId: 'demo-localspot',
         emulatorHost: '192.168.1.58',
         authEmulatorPort: 19099,
@@ -68,7 +64,6 @@ void main() {
       () => validateFirebaseBootstrapConfiguration(
         debugBuild: true,
         useEmulators: true,
-        previewBuild: false,
         emulatorProjectId: 'demo-localspot',
         emulatorHost: '192.168.1.58',
         authEmulatorPort: 70000,
@@ -77,71 +72,35 @@ void main() {
     );
   });
 
-  test('release preview configuration passes without emulator settings', () {
+  test('release without Worker URL throws', () {
     expect(
       () => validateFirebaseBootstrapConfiguration(
         debugBuild: false,
         useEmulators: false,
-        previewBuild: true,
         emulatorProjectId: 'demo-localspot',
         emulatorHost: '',
-      ),
-      returnsNormally,
-    );
-  });
-
-  test('release configuration fails closed without explicit preview mode', () {
-    expect(
-      () => validateFirebaseBootstrapConfiguration(
-        debugBuild: false,
-        useEmulators: false,
-        previewBuild: false,
-        emulatorProjectId: 'demo-localspot',
-        emulatorHost: '',
-      ),
-      throwsStateError,
-    );
-  });
-
-  test('trial release requires a remote HTTPS Worker hostname', () {
-    expect(
-      () => validateFirebaseBootstrapConfiguration(
-        debugBuild: false,
-        useEmulators: false,
-        previewBuild: false,
-        trialBuild: true,
         workerBackendUrl: '',
-        emulatorProjectId: 'trial-project',
-        emulatorHost: '',
       ),
       throwsStateError,
     );
+  });
+
+  test('release with valid HTTPS Worker URL passes', () {
     expect(
       () => validateFirebaseBootstrapConfiguration(
         debugBuild: false,
         useEmulators: false,
-        previewBuild: false,
-        trialBuild: true,
-        workerBackendUrl: 'https://127.0.0.1:8787',
-        emulatorProjectId: 'trial-project',
+        emulatorProjectId: 'demo-localspot',
         emulatorHost: '',
-      ),
-      throwsStateError,
-    );
-    expect(
-      () => validateFirebaseBootstrapConfiguration(
-        debugBuild: false,
-        useEmulators: false,
-        previewBuild: false,
-        trialBuild: true,
-        workerBackendUrl: 'https://localspot.example.workers.dev',
-        emulatorProjectId: 'trial-project',
-        emulatorHost: '',
+        workerBackendUrl: 'https://locentra.example.workers.dev',
       ),
       returnsNormally,
     );
+  });
+
+  test('release with LAN/IP URL throws', () {
     for (final url in [
-      'http://localspot.example.workers.dev',
+      'http://locentra.example.workers.dev',
       'https://localhost.',
       'https://gateway.local',
       'https://worker.home.arpa',
@@ -151,14 +110,12 @@ void main() {
         () => validateFirebaseBootstrapConfiguration(
           debugBuild: false,
           useEmulators: false,
-          previewBuild: false,
-          trialBuild: true,
-          workerBackendUrl: url,
-          emulatorProjectId: 'trial-project',
+          emulatorProjectId: 'demo-localspot',
           emulatorHost: '',
+          workerBackendUrl: url,
         ),
         throwsStateError,
-        reason: 'Trial releases must reject $url',
+        reason: 'Release builds must reject $url',
       );
     }
   });

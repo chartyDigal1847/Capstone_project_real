@@ -43,7 +43,7 @@ describe("backend worker foundation", () => {
   });
 
   it("refuses emulator configuration on public hosts", async () => {
-    const response = await worker.fetch(new Request("https://localspot-backend-local.example.workers.dev/healthz"), env);
+    const response = await worker.fetch(new Request("https://locentra-backend-local.example.workers.dev/healthz"), env);
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "This Worker is configured for local emulators only." });
   });

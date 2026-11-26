@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+﻿import { beforeAll, describe, expect, it } from "vitest";
 import { exportJWK, generateKeyPair, importJWK, jwtVerify } from "jose";
 import worker, { type Env } from "../src/index.js";
 import { documentData, FirestoreRest } from "../src/firestore.js";
@@ -24,7 +24,7 @@ async function newUser(prefix: string) {
   const response = await fetch(`${authUrl}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=emulator`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password: "LocalSpotTest123!", returnSecureToken: true }),
+    body: JSON.stringify({ email, password: "LocentraTest123!", returnSecureToken: true }),
   });
   expect(response.ok).toBe(true);
   const account = await response.json() as { localId: string; idToken: string };

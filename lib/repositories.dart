@@ -1,4 +1,4 @@
-// repositories.dart — thin repository wrappers over LocalSpotGateway.
+// repositories.dart — thin repository wrappers over LocentraGateway.
 //
 // After the Firebase migration the gateway routes all calls to Firestore
 // and Firebase Auth.  The repositories keep the same interface so that
@@ -9,7 +9,7 @@ import 'models.dart';
 
 class AuthRepository {
   AuthRepository(this.api);
-  final LocalSpotGateway api;
+  final LocentraGateway api;
 
   Future<Map<String, dynamic>> login({
     required String email,
@@ -45,7 +45,7 @@ class AuthRepository {
 
 class CatalogRepository {
   CatalogRepository(this.api);
-  final LocalSpotGateway api;
+  final LocentraGateway api;
 
   Future<Map<String, dynamic>> catalog() async {
     final data = await api.get('/catalog');

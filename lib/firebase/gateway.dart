@@ -1,16 +1,16 @@
-// LocalSpotGateway — Firebase-first data gateway.
+// LocentraGateway — Firebase-first data gateway.
 //
-// Reads and writes go through [LocalSpotFirebaseApi]. Firebase Auth
+// Reads and writes go through [LocentraFirebaseApi]. Firebase Auth
 // manages the user session; the gateway exposes the current UID so the
 // app can distinguish signed-in users from guests.
 
 import 'firebase_api.dart';
 
-class LocalSpotGateway {
-  LocalSpotGateway({LocalSpotFirebaseApi? firebase})
-    : firebase = firebase ?? LocalSpotFirebaseApi();
+class LocentraGateway {
+  LocentraGateway({LocentraFirebaseApi? firebase})
+    : firebase = firebase ?? LocentraFirebaseApi();
 
-  final LocalSpotFirebaseApi firebase;
+  final LocentraFirebaseApi firebase;
 
   /// Current Firebase UID, or null when not signed in.
   String? get token => firebase.token;

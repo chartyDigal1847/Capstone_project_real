@@ -1,13 +1,11 @@
 import 'dart:io';
 import 'dart:math';
 
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 
 import '../api.dart';
-import 'build_mode.dart';
 import 'worker_backend.dart';
 
 class UploadedMedia {
@@ -19,22 +17,6 @@ class UploadedMedia {
 
 class MediaUpload {
   MediaUpload._();
-
-  static final _functions = FirebaseFunctions.instanceFor(
-    region: 'asia-southeast1',
-  );
-
-  static Future<Map<String, dynamic>> _backendCall(
-    String functionName,
-    String workerRoute,
-    Map<String, dynamic> data,
-  ) async {
-    if (LocalSpotWorker.configured) {
-      return LocalSpotWorker.request(workerRoute, data);
-    }
-    final result = await _functions.httpsCallable(functionName).call(data);
-    return Map<String, dynamic>.from(result.data as Map);
-  }
 
   static String createAssetId() {
     final suffix = Random.secure()
@@ -49,9 +31,6 @@ class MediaUpload {
     required String kind,
     void Function(double value)? onProgress,
   }) async {
-    if (localSpotPreviewRelease) {
-      throw StateError('Media uploads are disabled in the free preview.');
-    }
     if (kind != 'product' && kind != 'store') {
       throw ArgumentError.value(kind, 'kind');
     }
@@ -72,11 +51,9 @@ class MediaUpload {
       'expectedBytes': bytes.length,
     });
     await _upload(reservation, bytes, format.$1, onProgress);
-    final result = await _backendCall(
-      'finalizeMediaUpload',
-      '/api/v1/media/finalize',
-      {'reservationId': reservation['reservationId']},
-    );
+    final result = await LocentraWorker.request('/api/v1/media/finalize', {
+      'reservationId': reservation['reservationId'],
+    });
     if (result['status'] != 'ready' ||
         result['assetId'] != assetId ||
         (kind == 'product' && result['downloadUrl'] is! String)) {
@@ -96,9 +73,6 @@ class MediaUpload {
     required String assetId,
     void Function(double value)? onProgress,
   }) async {
-    if (localSpotPreviewRelease) {
-      throw StateError('Panorama uploads are disabled in the free preview.');
-    }
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw StateError('Sign in before uploading a panorama.');
     final fileBytes = await image.length();
@@ -129,11 +103,9 @@ class MediaUpload {
       'image/jpeg',
       onProgress,
     );
-    final result = await _backendCall(
-      'finalizeMediaUpload',
-      '/api/v1/media/finalize',
-      {'reservationId': reservation['reservationId']},
-    );
+    final result = await LocentraWorker.request('/api/v1/media/finalize', {
+      'reservationId': reservation['reservationId'],
+    });
     if (result['status'] != 'awaiting-privacy-processing' ||
         result['assetId'] != assetId ||
         result['originalPath'] is! String) {
@@ -153,9 +125,6 @@ class MediaUpload {
     required String processingVersion,
     void Function(double value)? onProgress,
   }) async {
-    if (localSpotPreviewRelease) {
-      throw StateError('Panorama uploads are disabled in the free preview.');
-    }
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       throw StateError('Sign in before uploading a panorama derivative.');
@@ -178,8 +147,7 @@ class MediaUpload {
         head[2] != 0xff) {
       throw StateError('The processed derivative is not a JPEG image.');
     }
-    final reservation = await _backendCall(
-      'reservePanoramaDerivativeUpload',
+    final reservation = await LocentraWorker.request(
       '/api/v1/media/panorama-derivative/reservations',
       {
         'tourId': tourId,
@@ -208,8 +176,7 @@ class MediaUpload {
       'image/jpeg',
       onProgress,
     );
-    final result = await _backendCall(
-      'finalizePanoramaDerivativeUpload',
+    final result = await LocentraWorker.request(
       '/api/v1/media/panorama-derivative/finalize',
       {'reservationId': reservation['reservationId']},
     );
@@ -227,8 +194,7 @@ class MediaUpload {
 
   static Future<Map<String, dynamic>> _reserve(Map<String, Object> data) async {
     try {
-      final result = await _backendCall(
-        'reserveMediaUpload',
+      final result = await LocentraWorker.request(
         '/api/v1/media/reservations',
         Map<String, dynamic>.from(data),
       );
@@ -238,14 +204,6 @@ class MediaUpload {
         }
       }
       return result;
-    } on FirebaseFunctionsException catch (error) {
-      if (error.message?.contains('STORAGE_LIMIT_REACHED') == true ||
-          error.code == 'resource-exhausted') {
-        throw StateError(
-          'Storage is full or temporarily unavailable. Delete unused media or contact an administrator.',
-        );
-      }
-      rethrow;
     } on ApiException catch (error) {
       if (error.message.contains('STORAGE_LIMIT_REACHED') ||
           error.status == 429) {

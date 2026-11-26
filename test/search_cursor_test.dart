@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:localspot/firebase/search_cursor.dart';
+import 'package:locentra/firebase/search_cursor.dart';
 
 void main() {
   group('SearchCursorCache', () {

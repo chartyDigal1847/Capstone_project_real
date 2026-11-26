@@ -4,7 +4,7 @@
 
 This is a signed, read-only preview build for the existing configured Firebase Android project. Firebase database metadata reports the default Firestore database as Standard with `freeTier: true`; billing-account status was not independently queried, and this report relies on the owner's confirmation that Blaze billing was canceled. The database has existing application records, so this APK intentionally does not write application data. It does not use emulators, localhost, Wrangler local mode, Firebase Functions, or the R2 gateway.
 
-The preview Gradle mode is explicitly separate from the isolated-trial mode. It verifies the Firebase project ID and Android app ID against `google-services.json` and `firebase_options.dart`, uses the already registered side-by-side Android app identity `com.example.test1`, and requires a private local release keystore. The Flutter runtime also requires `LOCALSPOT_PREVIEW=true` and rejects emulator settings. The previously registered debug app `com.example.test_1` and its device data are left installed and untouched.
+The preview Gradle mode is explicitly separate from the isolated-trial mode. It verifies the Firebase project ID and Android app ID against `google-services.json` and `firebase_options.dart`, uses the already registered side-by-side Android app identity `com.example.test1`, and requires a private local release keystore. The Flutter runtime also requires `LOCENTRA_PREVIEW=true` and rejects emulator settings. The previously registered debug app `com.example.test_1` and its device data are left installed and untouched.
 
 ## Available in preview
 
@@ -31,13 +31,13 @@ The previously installed preview APK is at `build/app/outputs/flutter-apk/app-re
 
 ```powershell
 flutter build apk --flavor preview --release `
-  --dart-define=LOCALSPOT_PREVIEW=true `
+  --dart-define=LOCENTRA_PREVIEW=true `
   --dart-define=USE_FIREBASE_EMULATORS=false `
-  --android-project-arg=localspotReleaseEnvironment=preview `
-  --android-project-arg=localspotPreviewProjectId=capstone-project-561a2
+  --android-project-arg=locentraReleaseEnvironment=preview `
+  --android-project-arg=locentraPreviewProjectId=capstone-project-561a2
 ```
 
-The signing key is local at `android/app/localspot-preview-release.jks`; its password configuration is in ignored `android/key.properties`. Keep both private and make an encrypted backup. This preview key is not the future Play upload key.
+The signing key is local at `android/app/locentra-preview-release.jks`; its password configuration is in ignored `android/key.properties`. Keep both private and make an encrypted backup. This preview key is not the future Play upload key.
 
 The APK was installed alongside the existing debug package on the Infinix X6873 and launched successfully. Release logs confirmed the configured Firebase project; no account was signed in. Startup may perform permitted public catalog reads, but a successful Firestore response was not separately verified. Preview analytics and Crashlytics collection are disabled, and no Firestore/Auth account write or R2 request was made. Before signing in, confirm the operator intends the app to read the existing configured project's public catalog and profile documents.
 
@@ -46,7 +46,7 @@ The APK was installed alongside the existing debug package on the Infinix X6873 
 - Package ID: `com.example.test1` (registered in the existing Firebase Android config).
 - Version: `1.0.0` (version code 1).
 - Minimum Android API: 24; target API 36.
-- Signature: APK Signature Scheme v2 verified; one RSA-3072 signer named LocalSpot Preview.
+- Signature: APK Signature Scheme v2 verified; one RSA-3072 signer named Locentra Preview.
 - Certificate SHA-256: `abf4a906ec1cb6cf8df32dc59c0455626a1a500e21b626cac446fc09fbcd2f3e`.
 - APK size: 192,566,473 bytes.
 - APK SHA-256: `53b0984588eb6191e4a4bb4bb24a00a591261c16727f8b82e28b989e9ed03ccf`.

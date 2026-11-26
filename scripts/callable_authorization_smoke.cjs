@@ -30,7 +30,7 @@ async function createUser() {
   const result = await jsonRequest(`${authHost}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake-api-key`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email, password: "LocalSpot123!", returnSecureToken: true }),
+    body: JSON.stringify({ email, password: "Locentra123!", returnSecureToken: true }),
   });
   assert.equal(result.response.status, 200, `Auth signup failed: ${JSON.stringify(result.body)}`);
   return result.body;

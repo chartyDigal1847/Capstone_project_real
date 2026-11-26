@@ -3,19 +3,17 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../firebase_options.dart';
-import 'build_mode.dart';
 import 'worker_backend.dart';
 
 bool _appCheckActivated = false;
 bool _emulatorsConfigured = false;
 
 const _useFirebaseEmulators = bool.fromEnvironment('USE_FIREBASE_EMULATORS');
-const _workerBackendUrl = String.fromEnvironment('LOCALSPOT_BACKEND_URL');
+const _workerBackendUrl = String.fromEnvironment('LOCENTRA_BACKEND_URL');
 const _enableLocalPanoramaE2E = bool.fromEnvironment(
   'ENABLE_LOCAL_PANORAMA_E2E',
 );
@@ -40,10 +38,8 @@ const _firestoreEmulatorPort = int.fromEnvironment(
 void validateFirebaseBootstrapConfiguration({
   required bool debugBuild,
   required bool useEmulators,
-  required bool previewBuild,
   required String emulatorProjectId,
   required String emulatorHost,
-  bool trialBuild = false,
   String workerBackendUrl = '',
   int authEmulatorPort = 9099,
   int firestoreEmulatorPort = 8080,
@@ -57,22 +53,14 @@ void validateFirebaseBootstrapConfiguration({
   if (useEmulators && !debugBuild) {
     throw StateError('Firebase emulators cannot be enabled in release builds.');
   }
-  if (previewBuild && trialBuild) {
-    throw StateError('Choose either the read-only preview or online trial mode.');
-  }
-  if (!debugBuild && !previewBuild && !trialBuild) {
-    throw StateError(
-      'This APK requires explicit LOCALSPOT_PREVIEW or LOCALSPOT_TRIAL_RELEASE configuration.',
-    );
-  }
-  if (trialBuild &&
+  if (!debugBuild &&
       !workerBaseUrlAllowed(
         workerBackendUrl,
         debugBuild: false,
         useFirebaseEmulators: false,
       )) {
     throw StateError(
-      'Trial releases require an HTTPS Worker hostname; emulator, LAN, and IP URLs are not allowed.',
+      'Release builds require LOCENTRA_BACKEND_URL to be set to a valid HTTPS Worker hostname.',
     );
   }
   if (useEmulators && emulatorProjectId != 'demo-localspot') {
@@ -100,14 +88,12 @@ bool get localPanoramaE2EEnabled =>
     _enableLocalPanoramaE2E &&
     _firebaseEmulatorProjectId == 'demo-localspot';
 
-Future<bool> initLocalSpotFirebase() async {
+Future<bool> initLocentraFirebase() async {
   validateFirebaseBootstrapConfiguration(
     debugBuild: kDebugMode,
     useEmulators: _useFirebaseEmulators,
-    previewBuild: localSpotPreviewRelease,
     emulatorProjectId: _firebaseEmulatorProjectId,
     emulatorHost: _firebaseEmulatorHost,
-    trialBuild: localSpotTrialRelease,
     workerBackendUrl: _workerBackendUrl,
   );
   if (!_useFirebaseEmulators &&
@@ -126,7 +112,7 @@ Future<bool> initLocalSpotFirebase() async {
             // redirected to an emulator. This is deliberately a nonfunctional
             // local-only key, never a production credential.
             apiKey: 'AIzaSyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-            appId: '1:1:android:localspotdemo',
+            appId: '1:1:android:locentrademo',
             messagingSenderId: '1',
             projectId: _firebaseEmulatorProjectId,
           ),
@@ -200,15 +186,11 @@ void _configureFirebaseEmulators() {
     _firebaseEmulatorHost,
     _firestoreEmulatorPort,
   );
-  FirebaseFunctions.instanceFor(
-    region: 'asia-southeast1',
-  ).useFunctionsEmulator(_firebaseEmulatorHost, 5001);
   _emulatorsConfigured = true;
   debugPrint(
     '[firebase-bootstrap] emulators project=$_firebaseEmulatorProjectId '
     'auth=$_firebaseEmulatorHost:$_firebaseAuthEmulatorPort '
-    'firestore=$_firebaseEmulatorHost:$_firestoreEmulatorPort '
-    'functions=$_firebaseEmulatorHost:5001',
+    'firestore=$_firebaseEmulatorHost:$_firestoreEmulatorPort',
   );
 }
 
@@ -217,15 +199,6 @@ bool _observabilityConfigured = false;
 Future<void> _configureObservability() async {
   if (_observabilityConfigured) return;
   _observabilityConfigured = true;
-  if (localSpotPreviewRelease) {
-    try {
-      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(false);
-    } catch (_) {}
-    try {
-      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);
-    } catch (_) {}
-    return;
-  }
   final enabled = !kDebugMode;
   try {
     await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(enabled);

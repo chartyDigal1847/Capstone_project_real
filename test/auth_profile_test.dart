@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:localspot/api.dart';
-import 'package:localspot/main.dart';
-import 'package:localspot/models.dart';
-import 'package:localspot/state.dart';
-import 'package:localspot/widgets.dart';
+import 'package:locentra/api.dart';
+import 'package:locentra/main.dart';
+import 'package:locentra/models.dart';
+import 'package:locentra/state.dart';
+import 'package:locentra/widgets.dart';
 
 void main() {
   Map<String, dynamic> profile({String? role}) => {
@@ -33,7 +33,7 @@ void main() {
     'unverified authenticated profile cannot reach owner navigation',
     (tester) async {
       final app =
-          AppState(seedDemoData: false)
+          AppState()
             ..apiOnline = true
             ..currentUser = UserAccount(
               id: 910001,
@@ -49,7 +49,7 @@ void main() {
       await tester.pumpWidget(
         AppScope(
           notifier: app,
-          child: const MaterialApp(home: LocalSpotShell()),
+          child: const MaterialApp(home: LocentraShell()),
         ),
       );
       expect(find.text('Could not verify account profile'), findsOneWidget);
@@ -60,7 +60,7 @@ void main() {
 
   testWidgets('loaded owner profile opens owner workspace', (tester) async {
     final app =
-        AppState(seedDemoData: false)
+        AppState()
           ..apiOnline = true
           ..currentUser = UserAccount(
             id: 910001,
@@ -73,7 +73,7 @@ void main() {
           ..authProfileStatus = AuthProfileStatus.loaded;
 
     await tester.pumpWidget(
-      AppScope(notifier: app, child: const MaterialApp(home: LocalSpotShell())),
+      AppScope(notifier: app, child: const MaterialApp(home: LocentraShell())),
     );
     expect(find.text('Store owner workspace'), findsOneWidget);
   });

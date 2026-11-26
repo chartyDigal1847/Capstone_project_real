@@ -9,7 +9,7 @@ import { handleStores } from "./stores.js";
 import { handleTours } from "./tours.js";
 import { handleStorageAdmin, handleStorageAvailability } from "./storage_admin.js";
 import { handleStorageOrphanDelete } from "./storage_orphans.js";
-import { handleStorageReconciliation } from "./storage_reconciliation.js";
+import { handleStorageReconciliation, runScheduledReconciliation } from "./storage_reconciliation.js";
 import { runExpiredMediaCleanup } from "./media_expiry_cleanup.js";
 import { deleteUserAccount } from "./account_delete.js";
 import { reserveMediaUpload } from "./media_reservations.js";
@@ -253,6 +253,14 @@ async function numericIdForUid(uid: string): Promise<number> {
 }
 
 async function bootstrapProfile(request: Request, env: Env, principal: Principal): Promise<Response> {
+  // This endpoint is the exclusive path for Firestore user profile creation.
+  // It replaces the Firebase Auth trigger (initializeUserProfile) that was
+  // previously used to initialize profiles on account creation. The endpoint
+  // is idempotent: calling it for an existing profile returns the existing
+  // document without modification. It retries 3× on Firestore write contention.
+  // The document schema (numericId, name, email, role, ownedStoreIds,
+  // memberStoreIds, storeGrants) must remain identical to what the Auth trigger
+  // produced so that existing Firestore documents remain valid.
   if (request.method !== "POST") return Response.json({ error: "Method not allowed." }, { status: 405, headers: { Allow: "POST" } });
   let requestedName = "";
   let requestedRole: "customer" | "owner" | "staff" = "customer";
@@ -370,6 +378,13 @@ export default {
     }
   },
   async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext): Promise<void> {
-    if (controller.cron === "*/15 * * * *") context.waitUntil(runExpiredMediaCleanup(env));
+    if (controller.cron === "*/15 * * * *") {
+      // Expire and clean up abandoned/stale media uploads every 15 minutes.
+      context.waitUntil(runExpiredMediaCleanup(env));
+    } else if (controller.cron === "0 */6 * * *") {
+      // Full R2 storage reconciliation every 6 hours: inventory R2, correct the
+      // ledger, detect orphans and missing objects, and re-enable uploads.
+      context.waitUntil(runScheduledReconciliation(env));
+    }
   },
 };

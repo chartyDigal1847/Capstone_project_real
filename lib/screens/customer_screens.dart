@@ -10,7 +10,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
     required this.onSearch,
@@ -29,6 +29,27 @@ class HomePage extends StatelessWidget {
   final VoidCallback onSaved;
 
   @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  @override
+  void initState() {
+    super.initState();
+    // Request location permission as soon as the home screen first appears.
+    // addPostFrameCallback ensures the frame is fully rendered before the OS
+    // dialog is shown, so the user sees the home screen, not a black screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final app = AppScope.of(context);
+      // Only request if we don't already have a real device position.
+      if (app.deviceLat == null) {
+        app.requestForegroundLocation(startUpdates: true, autoFollow: true);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final sponsored = app.liveSponsored();
@@ -41,9 +62,9 @@ class HomePage extends StatelessWidget {
         PageHeader(
           'Home',
           subtitle: app.searchAreaLabel,
-          onSubtitleTap: onLocation,
+          onSubtitleTap: widget.onLocation,
           trailing: IconButton(
-            onPressed: onSaved,
+            onPressed: widget.onSaved,
             tooltip: 'Saved',
             icon: const Icon(Icons.favorite_border, color: charcoal),
           ),
@@ -52,7 +73,7 @@ class HomePage extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
           child: InkWell(
-            onTap: onSearch,
+            onTap: widget.onSearch,
             borderRadius: BorderRadius.circular(28),
             child: Container(
               height: 48,
@@ -73,7 +94,7 @@ class HomePage extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    onPressed: onCameraSearch,
+                    onPressed: widget.onCameraSearch,
                     icon: const Icon(
                       Icons.photo_camera_outlined,
                       color: leafDark,
@@ -101,7 +122,7 @@ class HomePage extends StatelessWidget {
                         AppScope.of(context)
                           ..setCategoryFilter(familyFilterValue(family.$2))
                           ..applySearchDraft(family.$1);
-                        onSearch();
+                        widget.onSearch();
                       },
                       backgroundColor: paper,
                       side: const BorderSide(color: line),
@@ -117,7 +138,7 @@ class HomePage extends StatelessWidget {
         ),
         if (sponsored.isNotEmpty || hot.isNotEmpty) ...[
           const SizedBox(height: 8),
-          SectionHeading('Hot & sponsored', onTap: onMap, action: 'Open map'),
+          SectionHeading('Hot & sponsored', onTap: widget.onMap, action: 'Open map'),
           SizedBox(
             height: 168,
             child: ListView.separated(
@@ -145,7 +166,7 @@ class HomePage extends StatelessWidget {
                           badge: 'Sponsored',
                           width: 220,
                           height: 168,
-                          onTap: () => onStore(store),
+                          onTap: () => widget.onStore(store),
                         ),
                         Positioned(
                           left: 12,
@@ -176,14 +197,14 @@ class HomePage extends StatelessWidget {
                     store.lng,
                   ),
                   badge: 'Popular',
-                  onTap: () => onStore(store),
+                  onTap: () => widget.onStore(store),
                 );
               },
             ),
           ),
         ],
         const SizedBox(height: 10),
-        SectionHeading('Stores near you', onTap: onMap, action: 'Open map'),
+        SectionHeading('Stores near you', onTap: widget.onMap, action: 'Open map'),
         if (stores.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
@@ -209,7 +230,7 @@ class HomePage extends StatelessWidget {
                     store.lat,
                     store.lng,
                   ),
-                  onTap: () => onStore(store),
+                  onTap: () => widget.onStore(store),
                 );
               },
             ),
@@ -227,7 +248,7 @@ class HomePage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   InkWell(
-                    onTap: () => onStore(store),
+                    onTap: () => widget.onStore(store),
                     child: Row(
                       children: [
                         NetworkPhoto(
@@ -269,7 +290,7 @@ class HomePage extends StatelessWidget {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: InkWell(
-                        onTap: () => onStore(store),
+                        onTap: () => widget.onStore(store),
                         child: Row(
                           children: [
                             NetworkPhoto(
@@ -1265,7 +1286,7 @@ class ProfilePage extends StatelessWidget {
                 const Divider(height: 1),
                 MenuRow(
                   icon: Icons.forum_outlined,
-                  title: 'Pilot feedback',
+                  title: 'Feedback',
                   subtitle: 'Failed search, wrong pin, or stale stock',
                   onTap: onFeedback,
                 ),

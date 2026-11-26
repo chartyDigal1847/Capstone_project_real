@@ -33,7 +33,7 @@ async function main() {
     {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, password: "LocalSpot123!", returnSecureToken: true }),
+      body: JSON.stringify({ email, password: "Locentra123!", returnSecureToken: true }),
     },
   );
   assert.equal(authResponse.status, 200, `Auth emulator signup failed: ${JSON.stringify(auth)}`);

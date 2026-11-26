@@ -8,7 +8,7 @@ import 'package:http/http.dart' as http;
 
 import '../api.dart';
 
-const _backendUrl = String.fromEnvironment('LOCALSPOT_BACKEND_URL');
+const _backendUrl = String.fromEnvironment('LOCENTRA_BACKEND_URL');
 const _useFirebaseEmulators = bool.fromEnvironment('USE_FIREBASE_EMULATORS');
 
 bool workerBaseUrlAllowed(
@@ -49,8 +49,8 @@ bool workerBaseUrlAllowed(
   return true;
 }
 
-class LocalSpotWorker {
-  LocalSpotWorker._();
+class LocentraWorker {
+  LocentraWorker._();
 
   // Profile hydration can be triggered by both startup and the auth screen.
   // Share one Play Integrity request and back off after provider throttling.

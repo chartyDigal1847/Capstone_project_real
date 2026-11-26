@@ -132,7 +132,7 @@ async function main() {
   await storeQuery.docs[0].ref.update({ status: "approved" });
 
   const staffEmail = `smoke-staff-${Date.now()}@example.test`;
-  const staffAuth = await auth.createUser({ email: staffEmail, password: "LocalSpot123!" });
+  const staffAuth = await auth.createUser({ email: staffEmail, password: "Locentra123!" });
   temporaryAuthUid = staffAuth.uid;
   await db.collection("users").doc(staffAuth.uid).set({
     numericId: 10004,
