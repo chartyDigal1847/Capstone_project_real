@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
@@ -98,7 +97,7 @@ class LocentraWorker {
         debugPrint('[worker-auth] App Check token request failed $details');
         if (error is FirebaseException) {
           throw ApiException(
-            'Device verification is temporarily unavailable or rate limited. Wait a few minutes, then retry registration.',
+            'Device verification is temporarily unavailable or rate limited. Wait a few minutes, then retry.',
             status: 429,
           );
         }

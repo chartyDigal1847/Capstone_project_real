@@ -41,6 +41,18 @@ class AuthRepository {
     final data = await api.get('/me');
     return Map<String, dynamic>.from(data as Map);
   }
+
+  Future<Map<String, dynamic>> resetPassword({required String email}) async {
+    final data = await api.post('/auth/password-reset', {'email': email});
+    return Map<String, dynamic>.from(data as Map);
+  }
+
+  Future<Map<String, dynamic>> googleSignIn({AppRole? role}) async {
+    final data = await api.post('/auth/google-sign-in', {
+      if (role != null) 'role': role.name,
+    });
+    return Map<String, dynamic>.from(data as Map);
+  }
 }
 
 class CatalogRepository {

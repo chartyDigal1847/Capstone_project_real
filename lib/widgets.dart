@@ -43,7 +43,7 @@ class PageHeader extends StatelessWidget {
           title,
           style: const TextStyle(
             fontFamily: 'Georgia',
-            fontSize: 22,
+            fontSize: 24,
             height: 1.1,
             color: charcoal,
           ),
@@ -60,7 +60,7 @@ class PageHeader extends StatelessWidget {
       ],
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
       child: Row(
         children: [
           if (onBack != null)
@@ -74,12 +74,12 @@ class PageHeader extends StatelessWidget {
             )
           else
             Container(
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: leafDark,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(15),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x332E5A27),
@@ -93,11 +93,11 @@ class PageHeader extends StatelessWidget {
                 style: TextStyle(
                   color: paper,
                   fontFamily: 'Georgia',
-                  fontSize: 20,
+                  fontSize: 21,
                 ),
               ),
             ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child:
                 onSubtitleTap == null
@@ -142,7 +142,7 @@ class SectionHeading extends StatelessWidget {
   final String action;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
     child: Row(
       children: [
         Expanded(
@@ -150,7 +150,7 @@ class SectionHeading extends StatelessWidget {
             title,
             style: const TextStyle(
               fontFamily: 'Georgia',
-              fontSize: 21,
+              fontSize: 22,
               color: charcoal,
             ),
           ),
@@ -183,16 +183,16 @@ class SoftCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = Container(
-      padding: padding ?? const EdgeInsets.all(14),
+      padding: padding ?? const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: line),
         boxShadow: const [
           BoxShadow(
             color: Color(0x14000000),
-            blurRadius: 18,
-            offset: Offset(0, 8),
+            blurRadius: 22,
+            offset: Offset(0, 10),
           ),
         ],
       ),
@@ -206,7 +206,7 @@ class SoftCard extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(22),
             child: body,
           ),
         );
@@ -255,8 +255,9 @@ class MenuRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         child: Row(
           children: [
             IconWell(icon, color: iconColor),
@@ -290,7 +291,7 @@ class MenuRow extends StatelessWidget {
             trailing ??
                 (onTap == null
                     ? const SizedBox.shrink()
-                    : const Icon(Icons.chevron_right, color: taupe)),
+                    : const Icon(Icons.chevron_right, color: taupe, size: 20)),
           ],
         ),
       ),
@@ -313,7 +314,7 @@ class InfoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return SoftCard(
       color: tint,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -817,200 +818,226 @@ class CatalogFilters extends StatelessWidget {
                 ),
               ],
             ),
-            if (showCategory) ...[
-              const SizedBox(height: 10),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: FilterMenu<String>(
-                      label: 'Category',
-                      value: app.categoryFilter ?? '',
-                      selectedLabel: categoryFilterLabel(app.categoryFilter),
-                      items: productCategoryMenuItems(),
-                      onChanged:
-                          (category) => app.setCategoryFilter(
-                            category == null || category.isEmpty
-                                ? null
-                                : category,
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: EdgeInsets.zero,
+              title: const Text(
+                'More filters',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+              ),
+              subtitle: const Text(
+                'Category, price, availability and attributes',
+              ),
+              leading: const Icon(Icons.tune_outlined, color: leafDark),
+              children: [
+                if (showCategory) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: FilterMenu<String>(
+                          label: 'Category',
+                          value: app.categoryFilter ?? '',
+                          selectedLabel: categoryFilterLabel(
+                            app.categoryFilter,
                           ),
-                    ),
+                          items: productCategoryMenuItems(),
+                          onChanged:
+                              (category) => app.setCategoryFilter(
+                                category == null || category.isEmpty
+                                    ? null
+                                    : category,
+                              ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilterMenu<SearchSort>(
+                          label: 'Sort',
+                          value: app.searchSort,
+                          selectedLabel: searchSortLabel(app.searchSort),
+                          items: [
+                            for (final sort in SearchSort.values)
+                              DropdownMenuItem(
+                                value: sort,
+                                child: filterOptionLabel(searchSortLabel(sort)),
+                              ),
+                          ],
+                          onChanged: (sort) {
+                            if (sort != null) app.setSearchSort(sort);
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilterMenu<SearchSort>(
-                      label: 'Sort',
-                      value: app.searchSort,
-                      selectedLabel: searchSortLabel(app.searchSort),
-                      items: [
-                        for (final sort in SearchSort.values)
-                          DropdownMenuItem(
-                            value: sort,
-                            child: filterOptionLabel(searchSortLabel(sort)),
+                  const SizedBox(height: 10),
+                  FilterMenu<String>(
+                    label: 'Availability',
+                    value: switch (app.availabilityFilter) {
+                      Availability.inStock => 'in_stock',
+                      Availability.low => 'low',
+                      Availability.unavailable => 'unavailable',
+                      null => '',
+                    },
+                    selectedLabel: switch (app.availabilityFilter) {
+                      Availability.inStock => 'In stock',
+                      Availability.low => 'Low stock',
+                      Availability.unavailable => 'Unavailable',
+                      null => 'Any availability',
+                    },
+                    items: const [
+                      DropdownMenuItem(
+                        value: '',
+                        child: Text('Any availability'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'in_stock',
+                        child: Text('In stock'),
+                      ),
+                      DropdownMenuItem(value: 'low', child: Text('Low stock')),
+                      DropdownMenuItem(
+                        value: 'unavailable',
+                        child: Text('Unavailable'),
+                      ),
+                    ],
+                    onChanged:
+                        (value) => app.setAvailabilityFilter(switch (value) {
+                          'in_stock' => Availability.inStock,
+                          'low' => Availability.low,
+                          'unavailable' => Availability.unavailable,
+                          _ => null,
+                        }),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          key: ValueKey('min-price-${app.minPriceDraft}'),
+                          initialValue: app.minPriceDraft,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
                           ),
-                      ],
-                      onChanged: (sort) {
-                        if (sort != null) app.setSearchSort(sort);
-                      },
+                          decoration: const InputDecoration(
+                            labelText: 'Min price (₱)',
+                            isDense: true,
+                          ),
+                          onChanged:
+                              (value) => app.updatePriceFilterDraft(min: value),
+                          onFieldSubmitted: (_) => app.applyPriceFilter(),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextFormField(
+                          key: ValueKey('max-price-${app.maxPriceDraft}'),
+                          initialValue: app.maxPriceDraft,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          decoration: const InputDecoration(
+                            labelText: 'Max price (₱)',
+                            isDense: true,
+                          ),
+                          onChanged:
+                              (value) => app.updatePriceFilterDraft(max: value),
+                          onFieldSubmitted: (_) => app.applyPriceFilter(),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: app.applyPriceFilter,
+                      icon: const Icon(Icons.price_check_outlined),
+                      label: Text(
+                        app.minPriceFilter == null && app.maxPriceFilter == null
+                            ? 'Apply price range'
+                            : 'Update price range',
+                      ),
                     ),
                   ),
+                  if (app.priceFilterError.isNotEmpty)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        app.priceFilterError,
+                        style: const TextStyle(color: clay, fontSize: 12),
+                      ),
+                    ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          key: ValueKey(
+                            'attribute-key-${app.searchAttributeKey}',
+                          ),
+                          initialValue: app.searchAttributeKey,
+                          decoration: const InputDecoration(
+                            labelText: 'Attribute',
+                            hintText: 'material, size, model',
+                            isDense: true,
+                          ),
+                          textInputAction: TextInputAction.next,
+                          onChanged:
+                              (value) =>
+                                  app.updateSearchAttributeDraft(key: value),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextFormField(
+                          key: ValueKey(
+                            'attribute-value-${app.searchAttributeValue}',
+                          ),
+                          initialValue: app.searchAttributeValue,
+                          decoration: const InputDecoration(
+                            labelText: 'Value',
+                            hintText: 'steel, large, USB-C',
+                            isDense: true,
+                          ),
+                          textInputAction: TextInputAction.done,
+                          onChanged:
+                              (value) =>
+                                  app.updateSearchAttributeDraft(value: value),
+                          onFieldSubmitted:
+                              (_) => app.applySearchAttributeFilter(),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: app.applySearchAttributeFilter,
+                      icon: const Icon(Icons.tune),
+                      label: const Text('Apply attribute'),
+                    ),
+                  ),
+                  if (app.radiusKm != 3 ||
+                      app.typeFilter != null ||
+                      app.availabilityFilter != null ||
+                      app.categoryFilter != null ||
+                      app.searchSort != SearchSort.relevance ||
+                      app.minPriceFilter != null ||
+                      app.maxPriceFilter != null ||
+                      app.searchAttributeKey.isNotEmpty ||
+                      app.searchAttributeValue.isNotEmpty)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: app.clearSearchFilters,
+                        icon: const Icon(Icons.filter_alt_off_outlined),
+                        label: const Text('Clear all filters'),
+                      ),
+                    ),
                 ],
-              ),
-              const SizedBox(height: 10),
-              FilterMenu<String>(
-                label: 'Availability',
-                value: switch (app.availabilityFilter) {
-                  Availability.inStock => 'in_stock',
-                  Availability.low => 'low',
-                  Availability.unavailable => 'unavailable',
-                  null => '',
-                },
-                selectedLabel: switch (app.availabilityFilter) {
-                  Availability.inStock => 'In stock',
-                  Availability.low => 'Low stock',
-                  Availability.unavailable => 'Unavailable',
-                  null => 'Any availability',
-                },
-                items: const [
-                  DropdownMenuItem(value: '', child: Text('Any availability')),
-                  DropdownMenuItem(value: 'in_stock', child: Text('In stock')),
-                  DropdownMenuItem(value: 'low', child: Text('Low stock')),
-                  DropdownMenuItem(
-                    value: 'unavailable',
-                    child: Text('Unavailable'),
-                  ),
-                ],
-                onChanged:
-                    (value) => app.setAvailabilityFilter(switch (value) {
-                      'in_stock' => Availability.inStock,
-                      'low' => Availability.low,
-                      'unavailable' => Availability.unavailable,
-                      _ => null,
-                    }),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      key: ValueKey('min-price-${app.minPriceDraft}'),
-                      initialValue: app.minPriceDraft,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(
-                        labelText: 'Min price (₱)',
-                        isDense: true,
-                      ),
-                      onChanged:
-                          (value) => app.updatePriceFilterDraft(min: value),
-                      onFieldSubmitted: (_) => app.applyPriceFilter(),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextFormField(
-                      key: ValueKey('max-price-${app.maxPriceDraft}'),
-                      initialValue: app.maxPriceDraft,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(
-                        labelText: 'Max price (₱)',
-                        isDense: true,
-                      ),
-                      onChanged:
-                          (value) => app.updatePriceFilterDraft(max: value),
-                      onFieldSubmitted: (_) => app.applyPriceFilter(),
-                    ),
-                  ),
-                ],
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: app.applyPriceFilter,
-                  icon: const Icon(Icons.price_check_outlined),
-                  label: Text(
-                    app.minPriceFilter == null && app.maxPriceFilter == null
-                        ? 'Apply price range'
-                        : 'Update price range',
-                  ),
-                ),
-              ),
-              if (app.priceFilterError.isNotEmpty)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    app.priceFilterError,
-                    style: const TextStyle(color: clay, fontSize: 12),
-                  ),
-                ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      key: ValueKey('attribute-key-${app.searchAttributeKey}'),
-                      initialValue: app.searchAttributeKey,
-                      decoration: const InputDecoration(
-                        labelText: 'Attribute',
-                        hintText: 'material, size, model',
-                        isDense: true,
-                      ),
-                      textInputAction: TextInputAction.next,
-                      onChanged:
-                          (value) => app.updateSearchAttributeDraft(key: value),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextFormField(
-                      key: ValueKey(
-                        'attribute-value-${app.searchAttributeValue}',
-                      ),
-                      initialValue: app.searchAttributeValue,
-                      decoration: const InputDecoration(
-                        labelText: 'Value',
-                        hintText: 'steel, large, USB-C',
-                        isDense: true,
-                      ),
-                      textInputAction: TextInputAction.done,
-                      onChanged:
-                          (value) =>
-                              app.updateSearchAttributeDraft(value: value),
-                      onFieldSubmitted: (_) => app.applySearchAttributeFilter(),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: app.applySearchAttributeFilter,
-                  icon: const Icon(Icons.tune),
-                  label: const Text('Apply attribute'),
-                ),
-              ),
-              if (app.radiusKm != 3 ||
-                  app.typeFilter != null ||
-                  app.availabilityFilter != null ||
-                  app.categoryFilter != null ||
-                  app.searchSort != SearchSort.relevance ||
-                  app.minPriceFilter != null ||
-                  app.maxPriceFilter != null ||
-                  app.searchAttributeKey.isNotEmpty ||
-                  app.searchAttributeValue.isNotEmpty)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: app.clearSearchFilters,
-                    icon: const Icon(Icons.filter_alt_off_outlined),
-                    label: const Text('Clear all filters'),
-                  ),
-                ),
-            ],
+              ],
+            ),
           ],
         ),
       ),
@@ -1227,7 +1254,8 @@ class PrimaryButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: leafDark,
         foregroundColor: paper,
-        padding: const EdgeInsets.all(16),
+        minimumSize: const Size(double.infinity, 54),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
         textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
       ),
       child: Text(label),

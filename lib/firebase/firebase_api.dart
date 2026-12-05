@@ -4,7 +4,9 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../api.dart';
 import 'geo.dart';
@@ -161,6 +163,51 @@ class LocentraFirebaseApi {
       'invalid-credential' => 'Email or password is incorrect.',
       _ => error.message ?? 'Authentication failed.',
     });
+  }
+
+  Future<Map<String, dynamic>> _resetPassword(Map<String, dynamic> data) async {
+    final email = '${data['email']}'.trim();
+    if (email.isEmpty) throw ApiException('Enter your email address.');
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+      return {'ok': true};
+    } on FirebaseAuthException catch (error) {
+      throw _mapAuth(error);
+    }
+  }
+
+  Future<Map<String, dynamic>> _googleSignIn(Map<String, dynamic> data) async {
+    try {
+      final googleUser = await GoogleSignIn().signIn();
+      if (googleUser == null) {
+        throw ApiException('Google sign-in was cancelled.');
+      }
+      final googleAuth = await googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+      final result = await _auth.signInWithCredential(credential);
+      final user = result.user!;
+      return {
+        'token': user.uid,
+        'user': await _userPayload(
+          user,
+          newAccountRole:
+              result.additionalUserInfo?.isNewUser == true
+                  ? '${data['role'] ?? 'customer'}'
+                  : null,
+        ),
+      };
+    } on ApiException {
+      rethrow;
+    } on PlatformException catch (error) {
+      throw ApiException(
+        'Google sign-in failed (${error.code}). Check that Google sign-in is enabled and the release SHA-1 is registered in Firebase.',
+      );
+    } on FirebaseAuthException catch (error) {
+      throw _mapAuth(error);
+    }
   }
 
   Future<Map<String, dynamic>> _userPayload(
@@ -626,6 +673,12 @@ class LocentraFirebaseApi {
   Future<Map<String, dynamic>> _profile() async {
     await _requireUser();
     final user = _auth.currentUser!;
+    if (!user.emailVerified) {
+      await _auth.signOut();
+      throw ApiException(
+        'Please verify your email before continuing to use your account.',
+      );
+    }
     return {
       'user': await _userPayload(user),
       'stores': [
@@ -1213,6 +1266,8 @@ class LocentraFirebaseApi {
     if (path == '/auth/register') {
       return _register(data);
     }
+    if (path == '/auth/password-reset') return _resetPassword(data);
+    if (path == '/auth/google-sign-in') return _googleSignIn(data);
     await _requireUser();
     final uid = _auth.currentUser!.uid;
 
@@ -1751,10 +1806,9 @@ class LocentraFirebaseApi {
       );
       final user = credential.user!;
       await user.updateDisplayName('${data['name']}');
-      return {
-        'token': user.uid,
-        'user': await _userPayload(user, newAccountRole: '${data['role']}'),
-      };
+      await user.sendEmailVerification();
+      await _auth.signOut();
+      return {'verificationRequired': true, 'email': user.email};
     } on FirebaseAuthException catch (error) {
       throw _mapAuth(error);
     }
@@ -1766,10 +1820,15 @@ class LocentraFirebaseApi {
         email: '${data['email']}',
         password: '${data['password']}',
       );
-      return {
-        'token': credential.user!.uid,
-        'user': await _userPayload(credential.user!),
-      };
+      final user = credential.user!;
+      if (!user.emailVerified) {
+        await user.sendEmailVerification();
+        await _auth.signOut();
+        throw ApiException(
+          'Please verify your email before signing in. We sent you a new verification email.',
+        );
+      }
+      return {'token': user.uid, 'user': await _userPayload(user)};
     } on FirebaseAuthException catch (error) {
       throw _mapAuth(error);
     }

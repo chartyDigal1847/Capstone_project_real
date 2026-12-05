@@ -4,6 +4,7 @@ import { ApiError } from "./errors.js";
 
 const AVAILABILITY = new Set(["in_stock", "low", "unavailable"]);
 const LISTING_STATUS = new Set(["active", "archived", "unavailable"]);
+const PRODUCT_ATTRIBUTE_KEYS = new Set(["size", "material", "model", "capacity", "compatibility", "dimensions", "voltage", "fitment", "variety", "unit_hint", "details"]);
 
 async function jsonBody(request: Request): Promise<Record<string, unknown>> {
   try { const value: unknown = await request.json(); if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>; }
@@ -24,6 +25,21 @@ function string(value: unknown, field: string, max: number, required = false): s
 function amount(value: unknown, field: string, min: number, max: number): number {
   if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new ApiError(400, `${field} is outside its valid range.`);
   return value;
+}
+
+function attributes(value: unknown): Record<string, string> {
+  if (value == null) return {};
+  if (typeof value !== "object" || Array.isArray(value)) throw new ApiError(400, "attributes must be an object.");
+  const entries = Object.entries(value as Record<string, unknown>);
+  if (entries.length > PRODUCT_ATTRIBUTE_KEYS.size) throw new ApiError(400, "Too many product attributes.");
+  const result: Record<string, string> = {};
+  for (const [key, raw] of entries) {
+    if (!PRODUCT_ATTRIBUTE_KEYS.has(key) || typeof raw !== "string") throw new ApiError(400, "Product attributes are invalid.");
+    const item = raw.trim();
+    if (item.length > 120) throw new ApiError(400, "Product attribute values are too long.");
+    if (item) result[key] = item;
+  }
+  return result;
 }
 
 function encodeGeohash(latitude: number, longitude: number, precision = 4): string {
@@ -126,7 +142,7 @@ async function createListing(request: Request, env: Env, principal: Principal): 
     const category = string(data.category ?? "Groceries", "category", 40, true);
     productId = await nextId(db, "products", "productIds");
     const brand = string(data.brand, "brand", 80);
-    const attributes = data.attributes && typeof data.attributes === "object" && !Array.isArray(data.attributes) ? data.attributes as Record<string, unknown> : {};
+    const productAttributes = attributes(data.attributes);
     productData = {
       numericId: productId,
       name,
@@ -136,8 +152,8 @@ async function createListing(request: Request, env: Env, principal: Principal): 
       aliases: [name],
       barcode: string(data.barcode, "barcode", 80),
       image: productImage,
-      attributes,
-      searchPrefixes: searchPrefixes([name, brand, category, ...Object.values(attributes).map(String), name]),
+      attributes: productAttributes,
+      searchPrefixes: searchPrefixes([name, brand, category, ...Object.values(productAttributes), name]),
       createdByUid: principal.uid,
     };
   }

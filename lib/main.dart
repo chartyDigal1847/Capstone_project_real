@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +32,7 @@ class LocentraRoot extends StatefulWidget {
 
 class _LocentraRootState extends State<LocentraRoot> {
   late final AppState state;
+  Timer? _catalogRefreshTimer;
 
   @override
   void initState() {
@@ -40,6 +42,16 @@ class _LocentraRootState extends State<LocentraRoot> {
     // a Firebase project. The production app entry point passes false and
     // requires explicit emulator configuration in debug builds.
     state.bootstrap();
+    _catalogRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (state.signedIn) state.refreshCatalog();
+    });
+  }
+
+  @override
+  void dispose() {
+    _catalogRefreshTimer?.cancel();
+    state.dispose();
+    super.dispose();
   }
 
   @override
@@ -80,6 +92,7 @@ enum OverlayView {
   feedback,
   admin,
   route,
+  notifications,
 }
 
 class LocentraShell extends StatefulWidget {
@@ -103,6 +116,7 @@ class _LocentraShellState extends State<LocentraShell> {
   // One-shot: request location as soon as the user is fully signed in,
   // before they tap the Map tab.
   bool _locationRequestedAtStartup = false;
+  bool _notificationPromptShown = false;
 
   @override
   void didChangeDependencies() {
@@ -113,6 +127,7 @@ class _LocentraShellState extends State<LocentraShell> {
     if (_locationRequestedAtStartup && !app.signedIn) {
       // Reset after sign-out so the next sign-in requests location again.
       _locationRequestedAtStartup = false;
+      _notificationPromptShown = false;
       return;
     }
     if (!_locationRequestedAtStartup && app.profileVerified) {
@@ -123,6 +138,42 @@ class _LocentraShellState extends State<LocentraShell> {
         app.requestForegroundLocation(startUpdates: true, autoFollow: true);
       });
     }
+    if (!_notificationPromptShown && app.profileVerified) {
+      _notificationPromptShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _askNotificationPermission(app);
+      });
+    }
+  }
+
+  Future<void> _askNotificationPermission(
+    AppState app, {
+    bool allowRepeat = false,
+  }) async {
+    if (!allowRepeat && app.notificationPermissionDecided) return;
+    final allow = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (dialogContext) => AlertDialog(
+            title: const Text('Allow notifications?'),
+            content: const Text(
+              'Receive updates about your store, inventory, and account activity. You can change this choice later from Notifications.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Not now'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Allow notifications'),
+              ),
+            ],
+          ),
+    );
+    if (!mounted || allow == null) return;
+    app.setNotificationPermission(allow);
   }
 
   /// Returns true if the back event was consumed (stay in app),
@@ -306,6 +357,10 @@ class _LocentraShellState extends State<LocentraShell> {
         OverlayView.admin => AdminPage(
           onBack: () => setState(() => overlay = OverlayView.none),
         ),
+        OverlayView.notifications => NotificationsPage(
+          onBack: () => setState(() => overlay = OverlayView.none),
+          onEnable: () => _askNotificationPermission(app, allowRepeat: true),
+        ),
         OverlayView.none => _tabBody(app),
       };
     }
@@ -394,6 +449,8 @@ class _LocentraShellState extends State<LocentraShell> {
           onTour: () => setState(() => overlay = OverlayView.tourEditor),
           onStaff: () => setState(() => overlay = OverlayView.staff),
           onPin: () => setState(() => overlay = OverlayView.storePin),
+          onNotifications:
+              () => setState(() => overlay = OverlayView.notifications),
         ),
         1 => InventoryPage(
           onAdd: () => setState(() => overlay = OverlayView.addProduct),
@@ -447,6 +504,8 @@ class _LocentraShellState extends State<LocentraShell> {
         onCameraSearch:
             () => setState(() => overlay = OverlayView.cameraSearch),
         onSaved: () => setState(() => tab = 3),
+        onNotifications:
+            () => setState(() => overlay = OverlayView.notifications),
       ),
       1 => SearchPage(onProduct: _openProduct, onStore: _openStore),
       2 => MapPage(
@@ -555,6 +614,10 @@ class _AccountProfileGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final loading = status == AuthProfileStatus.loading;
     final unavailable = status == AuthProfileStatus.unavailable;
+    final deviceVerificationUnavailable =
+        message?.toLowerCase().contains('device verification') == true ||
+        message?.toLowerCase().contains('app check') == true ||
+        message?.toLowerCase().contains('rate limited') == true;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -566,6 +629,8 @@ class _AccountProfileGate extends StatelessWidget {
             Text(
               loading
                   ? 'Verifying your account profile…'
+                  : deviceVerificationUnavailable
+                  ? 'Device verification temporarily unavailable'
                   : unavailable
                   ? 'Account profile unavailable'
                   : 'Could not verify account profile',

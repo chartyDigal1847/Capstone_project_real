@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../map_view.dart';
 import '../models.dart';
+import 'owner_screens.dart';
 import '../services/mapbox_location_search.dart';
 import '../state.dart';
 import '../theme.dart';
@@ -19,6 +20,7 @@ class HomePage extends StatefulWidget {
     required this.onLocation,
     required this.onCameraSearch,
     required this.onSaved,
+    required this.onNotifications,
   });
 
   final VoidCallback onSearch;
@@ -27,6 +29,7 @@ class HomePage extends StatefulWidget {
   final VoidCallback onLocation;
   final VoidCallback onCameraSearch;
   final VoidCallback onSaved;
+  final VoidCallback onNotifications;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -63,10 +66,16 @@ class _HomePageState extends State<HomePage> {
           'Home',
           subtitle: app.searchAreaLabel,
           onSubtitleTap: widget.onLocation,
-          trailing: IconButton(
-            onPressed: widget.onSaved,
-            tooltip: 'Saved',
-            icon: const Icon(Icons.favorite_border, color: charcoal),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              NotificationBell(onTap: widget.onNotifications),
+              IconButton(
+                onPressed: widget.onSaved,
+                tooltip: 'Saved',
+                icon: const Icon(Icons.favorite_border, color: charcoal),
+              ),
+            ],
           ),
         ),
         const SeededDataBanner(),

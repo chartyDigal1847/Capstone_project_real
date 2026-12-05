@@ -32,6 +32,7 @@ class AppState extends ChangeNotifier {
   AuthProfileStatus authProfileStatus = AuthProfileStatus.signedOut;
   String? authProfileError;
   int _authProfileGeneration = 0;
+  Future<void>? _bootstrapOperation;
   String? catalogLoadError;
   bool writeBusy = false;
   ApiException? lastApiError;
@@ -49,6 +50,10 @@ class AppState extends ChangeNotifier {
   final favoriteProductIds = <int>{};
   final stockChanges = <int, List<StockChange>>{};
   final auditLogs = <AuditEntry>[];
+  final notifications = <AppNotification>[];
+  bool notificationsEnabled = false;
+  bool notificationPermissionDecided = false;
+  int _nextNotificationId = 1;
 
   UserAccount? currentUser;
   bool locationAllowed = false;
@@ -87,6 +92,58 @@ class AppState extends ChangeNotifier {
   SearchSort searchSort = SearchSort.relevance;
   List<SearchHit>? remoteSearchHits;
   bool searchBusy = false;
+  bool _catalogSnapshotInitialized = false;
+
+  int get unreadNotificationCount =>
+      notifications.where((item) => !item.read).length;
+
+  void setNotificationPermission(bool enabled) {
+    notificationPermissionDecided = true;
+    notificationsEnabled = enabled;
+    if (!enabled) notifications.clear();
+    notifyListeners();
+  }
+
+  void addNotification({
+    required String title,
+    required String body,
+    String kind = 'general',
+  }) {
+    if (!notificationsEnabled) return;
+    if (notifications.any((item) => item.title == title && item.body == body)) {
+      return;
+    }
+    notifications.insert(
+      0,
+      AppNotification(
+        id: _nextNotificationId++,
+        title: title,
+        body: body,
+        createdAt: DateTime.now(),
+        kind: kind,
+      ),
+    );
+    if (notifications.length > 100) notifications.removeLast();
+    notifyListeners();
+  }
+
+  void markNotificationRead(AppNotification notification) {
+    if (notification.read) return;
+    notification.read = true;
+    notifyListeners();
+  }
+
+  void markAllNotificationsRead() {
+    var changed = false;
+    for (final notification in notifications) {
+      if (!notification.read) {
+        notification.read = true;
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
+  }
+
   String searchNote = '';
   String lastSearchQuery = '';
   int searchPage = 1;
@@ -144,9 +201,24 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  Future<void> bootstrap() async {
+  Future<void> bootstrap() {
+    return _bootstrapOperation ??= _bootstrap();
+  }
+
+  Future<void> _bootstrap() async {
     // Initialise Firebase (reads firebase_options.dart).
-    final firebaseReady = await initLocentraFirebase();
+    bool firebaseReady;
+    try {
+      firebaseReady = await initLocentraFirebase();
+    } catch (error, stack) {
+      debugPrint('Firebase bootstrap failed: $error\n$stack');
+      apiOnline = false;
+      catalogLoadError = '$error';
+      authProfileError = 'Firebase initialization failed: $error';
+      connectionNote = 'Firebase could not be initialized';
+      notifyListeners();
+      return;
+    }
 
     if (firebaseReady) {
       apiOnline = true;
@@ -174,6 +246,7 @@ class AppState extends ChangeNotifier {
       }
     } else {
       apiOnline = false;
+      authProfileError = 'Firebase initialization returned no app.';
       connectionNote =
           'Firebase is not connected · catalog data is unavailable';
     }
@@ -193,6 +266,11 @@ class AppState extends ChangeNotifier {
     favoriteProductIds.clear();
     stockChanges.clear();
     auditLogs.clear();
+    notifications.clear();
+    _catalogSnapshotInitialized = false;
+    notificationsEnabled = false;
+    notificationPermissionDecided = false;
+    _nextNotificationId = 1;
     vendorSessions.clear();
     currentUser = null;
     authProfileStatus = AuthProfileStatus.signedOut;
@@ -431,7 +509,53 @@ class AppState extends ChangeNotifier {
     if (!apiOnline) return;
     try {
       final data = await catalogRepo.catalog();
+      final previousProductIds = products.map((item) => item.id).toSet();
+      final previousListingIds = listings.map((item) => item.id).toSet();
+      final previousPromotionIds = promotions.map((item) => item.id).toSet();
+      final previousStoreIds = stores.map((item) => item.id).toSet();
       _applyCatalog(data);
+      if (_catalogSnapshotInitialized && notificationsEnabled) {
+        for (final product in products.where(
+          (item) => !previousProductIds.contains(item.id),
+        )) {
+          addNotification(
+            title: 'New product available',
+            body: '${product.name} was added to Locentra.',
+            kind: 'product',
+          );
+        }
+        for (final listing in listings.where(
+          (item) => !previousListingIds.contains(item.id),
+        )) {
+          final product = productById(listing.productId);
+          final store = storeById(listing.storeId);
+          addNotification(
+            title: 'New store listing',
+            body:
+                '${product?.name ?? 'A product'} is now listed by ${store?.name ?? 'a local store'}.',
+            kind: 'listing',
+          );
+        }
+        for (final promotion in promotions.where(
+          (item) => !previousPromotionIds.contains(item.id),
+        )) {
+          addNotification(
+            title: 'New promotion',
+            body: '${promotion.title} is now available.',
+            kind: 'promotion',
+          );
+        }
+        for (final store in stores.where(
+          (item) => !previousStoreIds.contains(item.id),
+        )) {
+          addNotification(
+            title: 'New store nearby',
+            body: '${store.name} has joined Locentra.',
+            kind: 'store',
+          );
+        }
+      }
+      _catalogSnapshotInitialized = true;
       catalogLoadError = null;
       connectionNote = 'Connected to Firebase';
       notifyListeners();
@@ -535,8 +659,16 @@ class AppState extends ChangeNotifier {
     required AppRole role,
   }) async {
     lastApiError = null;
+    // The auth screen can be used while the initial catalog/bootstrap request
+    // is still running. Wait for Firebase to exist before touching Firebase
+    // Auth; otherwise FirebaseAuth.instance throws the misleading
+    // "No Firebase App '[DEFAULT]'" error.
+    await bootstrap();
     if (!apiOnline) {
-      return ApiException('Registration requires an internet connection.');
+      return ApiException(
+        authProfileError ??
+            'Firebase is not connected. Check the Firebase configuration and try again.',
+      );
     }
     final generation = ++_authProfileGeneration;
     currentUser = null;
@@ -550,6 +682,14 @@ class AppState extends ChangeNotifier {
         password: password,
         role: role,
       );
+      if (data['verificationRequired'] == true) {
+        authProfileStatus = AuthProfileStatus.signedOut;
+        authProfileError = null;
+        notifyListeners();
+        return ApiException(
+          'Account created. Please verify your email, then sign in to finish setting up your account.',
+        );
+      }
       // Firebase Auth manages the session — token is the UID.
       final profile = userFromJson(
         Map<String, dynamic>.from(data['user'] as Map),
@@ -578,8 +718,63 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  Future<ApiException?> resetPassword(String email) async {
+    await bootstrap();
+    if (!apiOnline) {
+      return ApiException(
+        authProfileError ??
+            'Firebase is not connected. Check the Firebase configuration and try again.',
+      );
+    }
+    try {
+      await authRepo.resetPassword(email: email.trim());
+      return null;
+    } on ApiException catch (error) {
+      return error;
+    }
+  }
+
+  Future<String?> loginWithGoogle({AppRole? role}) async {
+    await bootstrap();
+    if (!apiOnline) {
+      return authProfileError ??
+          'Firebase is not connected. Check the Firebase configuration and try again.';
+    }
+    final generation = ++_authProfileGeneration;
+    currentUser = null;
+    authProfileStatus = AuthProfileStatus.loading;
+    authProfileError = null;
+    notifyListeners();
+    try {
+      final data = await authRepo.googleSignIn(role: role);
+      final profile = userFromJson(
+        Map<String, dynamic>.from(data['user'] as Map),
+      );
+      if (generation != _authProfileGeneration || api.token == null) {
+        return 'Sign-in changed while the profile was loading. Please retry.';
+      }
+      currentUser = profile;
+      authProfileStatus = AuthProfileStatus.loaded;
+      authProfileError = null;
+      _hydrateSupplementalProfileData(generation);
+      notifyListeners();
+      return null;
+    } on ApiException catch (error) {
+      if (generation == _authProfileGeneration) _recordProfileFailure(error);
+      return error.message;
+    } catch (error) {
+      if (generation == _authProfileGeneration) _recordProfileFailure(error);
+      return authProfileError ??
+          'Google sign-in failed. Please check your connection and try again.';
+    }
+  }
+
   Future<String?> login(String email, String password) async {
-    if (!apiOnline) return 'Sign in requires an internet connection.';
+    await bootstrap();
+    if (!apiOnline) {
+      return authProfileError ??
+          'Firebase is not connected. Check the Firebase configuration and try again.';
+    }
     final generation = ++_authProfileGeneration;
     currentUser = null;
     authProfileStatus = AuthProfileStatus.loading;
@@ -878,8 +1073,10 @@ class AppState extends ChangeNotifier {
     final user = currentUser;
     if (user == null) return false;
     if (user.role == AppRole.admin || store.ownerId == user.id) return true;
-    return user.storeGrants[store.id]?.inventory ??
-        user.memberStoreIds.contains(store.id);
+    // Membership alone does not grant inventory access. The server is the
+    // final authority, but the client must not expose inventory controls when
+    // a store grant is missing.
+    return user.storeGrants[store.id]?.inventory == true;
   }
 
   bool canManagePromotions(Store store) {
@@ -1338,6 +1535,11 @@ class AppState extends ChangeNotifier {
     );
     stores.add(store);
     notifyListeners();
+    addNotification(
+      title: 'Store application submitted',
+      body: '$name is waiting for review before customers can see it.',
+      kind: 'store',
+    );
     unawaited(() async {
       try {
         await api.post('/stores', {
@@ -1637,6 +1839,11 @@ class AppState extends ChangeNotifier {
       note: 'Owner confirmed listing',
     );
     notifyListeners();
+    addNotification(
+      title: 'Product added',
+      body: '$name was added to your store inventory.',
+      kind: 'inventory',
+    );
     unawaited(() async {
       try {
         await api.post('/stores/$storeId/products', {
@@ -1675,6 +1882,11 @@ class AppState extends ChangeNotifier {
       note: note,
     );
     notifyListeners();
+    addNotification(
+      title: 'Inventory updated',
+      body: 'The listing details and stock were updated.',
+      kind: 'inventory',
+    );
     unawaited(() async {
       try {
         await api.patch('/store-products/${listing.id}', {
@@ -1684,6 +1896,13 @@ class AppState extends ChangeNotifier {
           'availability': availabilityApi(listing.availability),
           'status': listing.status.name,
         });
+      } catch (_) {
+        // The optimistic local mutation may have been rejected by the server.
+        // Reload authoritative data so a failed write cannot leave stale
+        // prices, quantities, or statuses visible in the owner UI.
+        try {
+          await refreshCatalog();
+        } catch (_) {}
       } finally {
         _endWrite();
       }

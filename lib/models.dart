@@ -491,6 +491,24 @@ class AuditEntry {
   final DateTime? createdAt;
 }
 
+class AppNotification {
+  AppNotification({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.createdAt,
+    this.kind = 'general',
+    this.read = false,
+  });
+
+  final int id;
+  final String title;
+  final String body;
+  final DateTime createdAt;
+  final String kind;
+  bool read;
+}
+
 class ReportItem {
   ReportItem({
     required this.id,

@@ -12,7 +12,7 @@ const champagne = Color(0xFFC4A56B);
 const clay = Color(0xFF9E514B);
 
 ThemeData locentraTheme() {
-  const radius = BorderRadius.all(Radius.circular(16));
+  const radius = BorderRadius.all(Radius.circular(18));
   return ThemeData(
     useMaterial3: true,
     scaffoldBackgroundColor: ivory,
@@ -22,6 +22,24 @@ ThemeData locentraTheme() {
       primary: leafDark,
     ),
     fontFamily: 'Roboto',
+    visualDensity: VisualDensity.standard,
+    textTheme: const TextTheme(
+      bodyLarge: TextStyle(color: charcoal, fontSize: 15, height: 1.4),
+      bodyMedium: TextStyle(color: charcoal, fontSize: 14, height: 1.4),
+      bodySmall: TextStyle(color: taupe, fontSize: 12, height: 1.35),
+      titleLarge: TextStyle(
+        color: charcoal,
+        fontFamily: 'Georgia',
+        fontSize: 24,
+        fontWeight: FontWeight.w500,
+      ),
+      titleMedium: TextStyle(
+        color: charcoal,
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+      ),
+      labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: ivory,
       foregroundColor: charcoal,
@@ -34,6 +52,7 @@ ThemeData locentraTheme() {
       labelTextStyle: WidgetStatePropertyAll(
         TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
       ),
+      height: 70,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -41,7 +60,8 @@ ThemeData locentraTheme() {
         foregroundColor: paper,
         elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: radius),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        minimumSize: const Size(0, 54),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -55,7 +75,8 @@ ThemeData locentraTheme() {
         foregroundColor: leafDark,
         side: const BorderSide(color: line),
         shape: const RoundedRectangleBorder(borderRadius: radius),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        minimumSize: const Size(0, 50),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -63,6 +84,7 @@ ThemeData locentraTheme() {
       fillColor: paper,
       hintStyle: const TextStyle(color: Color(0xFF9A9388), fontSize: 13),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      constraints: const BoxConstraints(minHeight: 52),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: line),

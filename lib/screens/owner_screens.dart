@@ -82,6 +82,7 @@ class OwnerDashboard extends StatelessWidget {
     required this.onTour,
     required this.onStaff,
     required this.onPin,
+    required this.onNotifications,
   });
   final VoidCallback onAddProduct;
   final VoidCallback onInventory;
@@ -90,6 +91,7 @@ class OwnerDashboard extends StatelessWidget {
   final VoidCallback onTour;
   final VoidCallback onStaff;
   final VoidCallback onPin;
+  final VoidCallback onNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -105,6 +107,7 @@ class OwnerDashboard extends StatelessWidget {
                 app.role == AppRole.staff
                     ? 'Staff workspace'
                     : 'Store owner workspace',
+            trailing: NotificationBell(onTap: onNotifications),
           ),
           const SeededDataBanner(),
           const Padding(
@@ -172,7 +175,11 @@ class OwnerDashboard extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 28),
       children: [
-        PageHeader('Home', subtitle: store.name),
+        PageHeader(
+          'Home',
+          subtitle: store.name,
+          trailing: NotificationBell(onTap: onNotifications),
+        ),
         const SeededDataBanner(),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -248,6 +255,183 @@ class OwnerDashboard extends StatelessWidget {
   }
 }
 
+class NotificationBell extends StatelessWidget {
+  const NotificationBell({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = AppScope.of(context).unreadNotificationCount;
+    return IconButton(
+      tooltip: 'Notifications',
+      onPressed: onTap,
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Icon(Icons.notifications_none_outlined),
+          if (count > 0)
+            Positioned(
+              right: -7,
+              top: -7,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  color: clay,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: ivory, width: 2),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  count > 99 ? '99+' : '$count',
+                  style: const TextStyle(
+                    color: paper,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class NotificationsPage extends StatelessWidget {
+  const NotificationsPage({super.key, this.onBack, this.onEnable});
+  final VoidCallback? onBack;
+  final VoidCallback? onEnable;
+
+  String _timeLabel(DateTime time) {
+    final difference = DateTime.now().difference(time);
+    if (difference.inMinutes < 1) return 'Just now';
+    if (difference.inHours < 1) return '${difference.inMinutes}m ago';
+    if (difference.inDays < 1) return '${difference.inHours}h ago';
+    return '${difference.inDays}d ago';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 28),
+      children: [
+        PageHeader('Notifications', onBack: onBack),
+        if (!app.notificationsEnabled)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: SoftCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.notifications_off_outlined, color: taupe),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Notifications are turned off',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Allow notifications to receive updates about your store and inventory.',
+                    style: TextStyle(color: taupe),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: onEnable,
+                    child: const Text('Choose notification permission'),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else if (app.notifications.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            child: EmptyNote(
+              'You are all caught up.',
+              icon: Icons.mark_email_read_outlined,
+            ),
+          )
+        else ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed:
+                    app.unreadNotificationCount == 0
+                        ? null
+                        : app.markAllNotificationsRead,
+                child: const Text('Mark all as read'),
+              ),
+            ),
+          ),
+          ...app.notifications.map(
+            (notification) => Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => app.markNotificationRead(notification),
+                child: SoftCard(
+                  color: notification.read ? paper : const Color(0xFFEAF2E6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(switch (notification.kind) {
+                        'inventory' => Icons.inventory_2_outlined,
+                        'product' => Icons.shopping_bag_outlined,
+                        'listing' => Icons.storefront_outlined,
+                        'promotion' => Icons.local_offer_outlined,
+                        'store' => Icons.storefront_outlined,
+                        _ => Icons.notifications_outlined,
+                      }, color: leafDark),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              notification.title,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(notification.body),
+                            const SizedBox(height: 6),
+                            Text(
+                              _timeLabel(notification.createdAt),
+                              style: const TextStyle(
+                                color: taupe,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (!notification.read)
+                        Container(
+                          width: 8,
+                          height: 8,
+                          margin: const EdgeInsets.only(top: 5),
+                          decoration: const BoxDecoration(
+                            color: leaf,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class StoreRegisterPage extends StatefulWidget {
   const StoreRegisterPage({super.key, required this.onBack});
   final VoidCallback onBack;
@@ -263,7 +447,6 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
   final address = TextEditingController();
   final landmark = TextEditingController();
   final schedule = TextEditingController(text: 'Daily 7:00 AM – 8:00 PM');
-  final verification = TextEditingController();
   StoreType type = StoreType.sariSari;
   bool isMobile = false;
   bool uploadingPhoto = false;
@@ -282,7 +465,6 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
   String? cityError;
   String? barangayError;
   String? landmarkError;
-  String? verificationError;
   bool submitting = false;
   int step = 0;
 
@@ -300,7 +482,6 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
     address.dispose();
     landmark.dispose();
     schedule.dispose();
-    verification.dispose();
     super.dispose();
   }
 
@@ -309,17 +490,10 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
     cityError = _selectedCity == null ? 'Choose a city or municipality.' : null;
     barangayError = _selectedBarangay == null ? 'Choose a barangay.' : null;
     landmarkError = null;
-    verificationError =
-        verification.text.trim().isEmpty
-            ? 'Add a verification note (e.g. business permit number).'
-            : null;
   }
 
   bool get _hasErrors =>
-      nameError != null ||
-      cityError != null ||
-      barangayError != null ||
-      verificationError != null;
+      nameError != null || cityError != null || barangayError != null;
 
   void _continue() {
     var valid = false;
@@ -780,26 +954,11 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const SizedBox(height: 8),
                   LabeledField('Operating hours', schedule),
-                  const SizedBox(height: 8),
-                  LabeledField(
-                    'Verification information',
-                    verification,
-                    maxLines: 3,
-                  ),
-                  if (verificationError != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        verificationError!,
-                        style: const TextStyle(color: clay, fontSize: 12),
-                      ),
-                    ),
                   const SizedBox(height: 12),
                   const InfoBanner(
-                    'Your application is reviewed before the store appears to customers. Provide accurate details to speed up approval.',
-                    icon: Icons.verified_user_outlined,
+                    'These store details are used to set up your listing.',
+                    icon: Icons.storefront_outlined,
                   ),
                 ],
               ],
@@ -877,7 +1036,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                         landmark: landmark.text.trim(),
                         schedule: schedule.text.trim(),
                         isMobile: isMobile,
-                        verificationNote: verification.text.trim(),
+                        verificationNote: '',
                         imageAssetId: imageAssetId,
                       );
                       widget.onBack();
@@ -1179,6 +1338,13 @@ class _AddProductPageState extends State<AddProductPage> {
       manual = next.every((s) => s.product == null);
       loading = false;
     });
+
+    // Put the best analyzed candidate into the editable form immediately.
+    // It is still only a suggestion: the owner/staff member must review the
+    // values and press the confirmation button before anything is published.
+    if (next.isNotEmpty && mounted) {
+      _choose(next.first);
+    }
   }
 
   Future<void> _lookup({String? hint, String? code, String? image}) async {
@@ -1362,9 +1528,9 @@ class _AddProductPageState extends State<AddProductPage> {
                     title: suggestions[i].label,
                     subtitle: [
                       if (suggestions[i].isAiGenerated)
-                        'AI candidate · verify or edit before saving'
+                        'AI candidate · review or edit before saving'
                       else
-                        'Owner confirmation required · ${(suggestions[i].confidence * 100).round()}%',
+                        'Owner review required · ${(suggestions[i].confidence * 100).round()}%',
                       if (suggestions[i].ocrText != null)
                         'OCR ${suggestions[i].ocrText}',
                       'Not filled: ${suggestions[i].unknownFields.join(', ')}',
@@ -1386,8 +1552,8 @@ class _AddProductPageState extends State<AddProductPage> {
           const Padding(
             padding: EdgeInsets.only(top: 12, bottom: 8),
             child: InfoBanner(
-              'AI suggestions are not inventory. Confirm identity yourself. Price, stock, safety ratings and compatibility are never invented when evidence is missing.',
-              icon: Icons.verified_user_outlined,
+              'The form was pre-filled from the photo analysis. Review and edit every value before publishing. Price, stock, safety ratings and compatibility are never invented when evidence is missing.',
+              icon: Icons.fact_check_outlined,
             ),
           ),
           SoftCard(
@@ -1396,8 +1562,6 @@ class _AddProductPageState extends State<AddProductPage> {
               children: [
                 LabeledField('Product name', name),
                 const SizedBox(height: 8),
-                LabeledField('Brand (optional)', brand),
-                const SizedBox(height: 12),
                 FilterMenu<String>(
                   label: 'Category',
                   value:
@@ -1413,12 +1577,30 @@ class _AddProductPageState extends State<AddProductPage> {
                     setState(() => category.text = value);
                   },
                 ),
-                const SizedBox(height: 12),
-                LabeledField('Package size / unit hint', size),
-                for (final field in categoryAttributeFields(category.text)) ...[
-                  const SizedBox(height: 12),
-                  LabeledField(field.$2, _attr(field.$1)),
-                ],
+                const SizedBox(height: 6),
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.tune_outlined, color: leafDark),
+                  title: const Text(
+                    'Advanced product details',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
+                  subtitle: const Text(
+                    'Brand, package information and attributes',
+                  ),
+                  children: [
+                    LabeledField('Brand (optional)', brand),
+                    const SizedBox(height: 12),
+                    LabeledField('Package size / unit hint', size),
+                    for (final field in categoryAttributeFields(
+                      category.text,
+                    )) ...[
+                      const SizedBox(height: 12),
+                      LabeledField(field.$2, _attr(field.$1)),
+                    ],
+                  ],
+                ),
                 const Divider(height: 28),
                 const Text(
                   'Store-specific details',
@@ -1466,14 +1648,20 @@ class _AddProductPageState extends State<AddProductPage> {
                     ? null
                     : () async {
                       final parsed = double.tryParse(price.text);
+                      final parsedQuantity = int.tryParse(qty.text);
                       if (parsed == null ||
+                          !parsed.isFinite ||
                           parsed < 0 ||
+                          parsed > 1000000 ||
+                          parsedQuantity == null ||
+                          parsedQuantity < 0 ||
+                          parsedQuantity > 100000 ||
                           name.text.trim().isEmpty ||
                           unit.text.trim().isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
-                              'Confirm the product name, a valid price and a selling unit.',
+                              'Enter a valid product name, price, quantity and selling unit.',
                             ),
                           ),
                         );
@@ -1532,7 +1720,7 @@ class _AddProductPageState extends State<AddProductPage> {
                                 : barcode.text.trim(),
                         price: parsed,
                         unit: unit.text.trim(),
-                        quantity: int.tryParse(qty.text) ?? 0,
+                        quantity: parsedQuantity,
                         availability: availability,
                         attributes: {
                           for (final field in categoryAttributeFields(
@@ -1652,16 +1840,53 @@ class _InventoryPageState extends State<InventoryPage> {
               ),
               FilledButton(
                 onPressed:
-                    app.writeBusy ? null : () => Navigator.pop(context, true),
+                    app.writeBusy
+                        ? null
+                        : () {
+                          final parsedPrice = double.tryParse(price.text);
+                          final parsedQuantity = int.tryParse(qty.text);
+                          if (parsedPrice == null ||
+                              !parsedPrice.isFinite ||
+                              parsedPrice < 0 ||
+                              parsedPrice > 1000000 ||
+                              parsedQuantity == null ||
+                              parsedQuantity < 0 ||
+                              parsedQuantity > 100000 ||
+                              unit.text.trim().isEmpty) {
+                            ScaffoldMessenger.of(this.context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Enter a valid price, quantity and unit.',
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                          Navigator.pop(context, true);
+                        },
                 child: const Text('Save'),
               ),
             ],
           ),
     );
     if (saved != true) return;
-    listing.price = double.tryParse(price.text) ?? listing.price;
-    listing.unit = unit.text.trim().isEmpty ? listing.unit : unit.text.trim();
-    listing.quantity = int.tryParse(qty.text) ?? listing.quantity;
+    final parsedPrice = double.tryParse(price.text);
+    final parsedQuantity = int.tryParse(qty.text);
+    if (availability == Availability.unavailable) {
+      // Marking an item unavailable does not require editing its price/unit.
+      if (parsedPrice != null &&
+          parsedPrice.isFinite &&
+          parsedPrice >= 0 &&
+          parsedPrice <= 1000000) {
+        listing.price = parsedPrice;
+      }
+      if (unit.text.trim().isNotEmpty) listing.unit = unit.text.trim();
+      listing.quantity = 0;
+    } else {
+      listing.price = parsedPrice!;
+      listing.unit = unit.text.trim();
+      listing.quantity = parsedQuantity!;
+    }
     listing.availability = availability;
     if (availability == Availability.unavailable) listing.quantity = 0;
     app.updateListing(listing);

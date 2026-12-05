@@ -108,6 +108,40 @@ class _LoginPageState extends State<LoginPage> {
   String? passwordError;
   var busy = false;
 
+  Future<void> _googleSignIn(AppState app) async {
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    final message = await app.loginWithGoogle();
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      error = message;
+    });
+    if (message == null) widget.onSuccess();
+  }
+
+  Future<void> _forgotPassword(AppState app) async {
+    final value = email.text.trim();
+    if (!value.contains('@')) {
+      setState(() => emailError = 'Enter your email first.');
+      return;
+    }
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    final apiError = await app.resetPassword(value);
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      error =
+          apiError?.message ??
+          'Password reset email sent. Check your inbox and spam folder.';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
@@ -142,6 +176,13 @@ class _LoginPageState extends State<LoginPage> {
                   passwordError!,
                   style: const TextStyle(color: clay, fontSize: 12),
                 ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: busy ? null : () => _forgotPassword(app),
+                  child: const Text('Forgot password?'),
+                ),
+              ),
             ],
           ),
         ),
@@ -182,6 +223,12 @@ class _LoginPageState extends State<LoginPage> {
                     });
                     if (message == null) widget.onSuccess();
                   },
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: busy ? null : () => _googleSignIn(app),
+          icon: const Icon(Icons.account_circle_outlined),
+          label: const Text('Continue with Google'),
         ),
         if (!kReleaseMode) ...[
           const SizedBox(height: 22),
@@ -254,6 +301,23 @@ class _RegisterPageState extends State<RegisterPage> {
   String? passwordError;
   String? submitError;
   var busy = false;
+
+  Future<void> _googleSignIn(AppState app) async {
+    setState(() {
+      busy = true;
+      submitError = null;
+    });
+    final message = await app.loginWithGoogle(role: role);
+    if (!mounted) return;
+    if (message != null) {
+      setState(() {
+        busy = false;
+        submitError = message;
+      });
+      return;
+    }
+    widget.onSuccess();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -371,6 +435,12 @@ class _RegisterPageState extends State<RegisterPage> {
                     }
                     widget.onSuccess();
                   },
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: busy ? null : () => _googleSignIn(app),
+          icon: const Icon(Icons.account_circle_outlined),
+          label: const Text('Continue with Google'),
         ),
         if (app.api.token != null &&
             app.authProfileStatus == AuthProfileStatus.failed)
