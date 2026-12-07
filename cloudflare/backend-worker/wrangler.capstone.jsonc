@@ -12,8 +12,7 @@
     "FIREBASE_PROJECT_NUMBER": "861968082342",
     "FIREBASE_WEB_API_KEY": "AIzaSyAL-uWj749EvIp-jjVjmATqGqGtivVzidk",
     "FIREBASE_ANDROID_APP_ID": "1:861968082342:android:943b0ffe95be5bb6fd9b67",
-    "R2_GATEWAY_URL": "https://locentra-upload-gateway.digalcharty0.workers.dev",
-    "APPCHECK_DISABLED": "true"
+    "R2_GATEWAY_URL": "https://locentra-upload-gateway.digalcharty0.workers.dev"
   },
   "r2_buckets": [
     {

@@ -378,7 +378,12 @@ async function upload(request: Request, env: Env, reservationId: string): Promis
     });
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw new HttpError(400, "The upload body could not be stored.");
+    console.error("R2 upload stream failed", {
+      errorType: error instanceof Error ? error.name : "unknown",
+      mediaType: payload.mediaType,
+      contentLength,
+    });
+    throw new HttpError(503, "The upload was interrupted before storage completed. Check your connection and retry.");
   }
   if (!stored) throw new HttpError(409, "This upload reservation has already been used.");
   if (stored.size > maxBytes || stored.size !== contentLength) {

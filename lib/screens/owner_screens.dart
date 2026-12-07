@@ -3102,11 +3102,16 @@ class _TourEditorPageState extends State<TourEditorPage> {
                           )
                         else if (app.apiOnline &&
                             n.privacyStatus != PrivacyStatus.ready)
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(horizontal: 6),
                             child: Text(
-                              'Waiting for verified upload',
-                              style: TextStyle(color: taupe, fontSize: 10),
+                              uploadingPanorama
+                                  ? 'Uploading and verifying…'
+                                  : 'Not verified yet. Retry from the upload panel.',
+                              style: const TextStyle(
+                                color: taupe,
+                                fontSize: 10,
+                              ),
                             ),
                           ),
                         TextButton(

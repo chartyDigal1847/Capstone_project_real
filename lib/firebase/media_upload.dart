@@ -98,7 +98,7 @@ class MediaUpload {
     });
     await _uploadStream(
       reservation,
-      image.openRead(),
+      image.openRead,
       fileBytes,
       'image/jpeg',
       onProgress,
@@ -171,7 +171,7 @@ class MediaUpload {
     }
     await _uploadStream(
       reservation,
-      derivative.openRead(),
+      derivative.openRead,
       fileBytes,
       'image/jpeg',
       onProgress,
@@ -223,7 +223,7 @@ class MediaUpload {
   ) async {
     await _uploadStream(
       reservation,
-      Stream<List<int>>.fromIterable(_chunks(bytes)),
+      () => Stream<List<int>>.fromIterable(_chunks(bytes)),
       bytes.length,
       contentType,
       onProgress,
@@ -240,7 +240,7 @@ class MediaUpload {
 
   static Future<void> _uploadStream(
     Map<String, dynamic> reservation,
-    Stream<List<int>> source,
+    Stream<List<int>> Function() openSource,
     int contentLength,
     String contentType,
     void Function(double value)? onProgress,
@@ -250,41 +250,81 @@ class MediaUpload {
     if (idToken == null || idToken.isEmpty) {
       throw StateError('Your sign-in expired. Sign in again before uploading.');
     }
-    final request =
-        http.StreamedRequest('PUT', uri)
-          ..contentLength = contentLength
-          ..headers['Content-Type'] = contentType
-          ..headers['Authorization'] = 'Bearer $idToken'
-          ..headers['X-Upload-Authorization'] =
-              'Bearer ${reservation['uploadToken']}';
-    final client = http.Client();
-    try {
-      final responseFuture = client.send(request);
-      var sent = 0;
-      await for (final chunk in source) {
-        sent += chunk.length;
-        if (sent > contentLength) {
+    for (var attempt = 1; attempt <= 2; attempt++) {
+      final request =
+          http.StreamedRequest('PUT', uri)
+            ..contentLength = contentLength
+            ..headers['Content-Type'] = contentType
+            ..headers['Authorization'] = 'Bearer $idToken'
+            ..headers['X-Upload-Authorization'] =
+                'Bearer ${reservation['uploadToken']}';
+      final client = http.Client();
+      try {
+        final responseFuture = client.send(request);
+        var sent = 0;
+        await for (final chunk in openSource()) {
+          sent += chunk.length;
+          if (sent > contentLength) {
+            throw StateError('The file changed while it was being uploaded.');
+          }
+          request.sink.add(chunk);
+          onProgress?.call(sent / contentLength);
+        }
+        if (sent != contentLength) {
           throw StateError('The file changed while it was being uploaded.');
         }
-        request.sink.add(chunk);
-        onProgress?.call(sent / contentLength);
-      }
-      if (sent != contentLength) {
-        throw StateError('The file changed while it was being uploaded.');
-      }
-      await request.sink.close();
-      final response = await responseFuture.timeout(const Duration(minutes: 3));
-      final responseBody = await response.stream.bytesToString();
-      if (response.statusCode != 201) {
+        await request.sink.close();
+        final response = await responseFuture.timeout(
+          const Duration(minutes: 3),
+        );
+        final responseBody = await response.stream.bytesToString();
+        if (response.statusCode == 201 ||
+            (attempt > 1 && response.statusCode == 409)) {
+          // A retry can receive 409 if the first response was lost after R2
+          // accepted the object. Finalization verifies ownership and bytes.
+          return;
+        }
+        final lowerBody = responseBody.toLowerCase();
+        final incompleteUpload =
+            response.statusCode == 400 &&
+            (lowerBody.contains('body could not be stored') ||
+                lowerBody.contains('incompletebody'));
+        if (attempt == 1 &&
+            (response.statusCode == 503 || incompleteUpload)) {
+          onProgress?.call(0);
+          await Future<void>.delayed(const Duration(milliseconds: 800));
+          continue;
+        }
         if (response.statusCode == 413) {
           throw StateError('The upload exceeded its reserved size.');
+        }
+        if (response.statusCode == 503 || incompleteUpload) {
+          throw StateError(
+            'The upload was interrupted before storage completed. Check your connection and tap Upload to retry.',
+          );
         }
         throw StateError(
           'The image upload failed (${response.statusCode}). $responseBody',
         );
+      } on http.ClientException catch (_) {
+        if (attempt == 2) {
+          throw StateError(
+            'The upload connection was interrupted. Check your connection and tap Upload to retry.',
+          );
+        }
+        onProgress?.call(0);
+        await Future<void>.delayed(const Duration(milliseconds: 800));
+      } on SocketException catch (_) {
+        if (attempt == 2) {
+          throw StateError(
+            'The upload connection was interrupted. Check your connection and tap Upload to retry.',
+          );
+        }
+        onProgress?.call(0);
+        await Future<void>.delayed(const Duration(milliseconds: 800));
+      } finally {
+        client.close();
       }
-    } finally {
-      client.close();
     }
   }
 
