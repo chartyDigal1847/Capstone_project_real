@@ -728,13 +728,19 @@ class LocentraFirebaseApi {
       return [for (final doc in snap.docs) doc.data()];
     }
     if (path == '/admin/audit') {
-      final snap = await _db.collection('auditLogs').limit(100).get();
+      final snap =
+          await _db
+              .collection('auditLogs')
+              .orderBy('created_at', descending: true)
+              .limit(100)
+              .get();
       return [
         for (final doc in snap.docs)
           {
             'id': doc.data()['numericId'] ?? doc.id.hashCode,
             'action': doc.data()['action'],
             'user_id': doc.data()['userId'],
+            'actor_uid': doc.data()['actorUid'],
             'created_at': doc.data()['created_at'],
           },
       ];

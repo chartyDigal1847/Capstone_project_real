@@ -430,13 +430,19 @@ class AppState extends ChangeNotifier {
       auditLogs
         ..clear()
         ..addAll([
-          for (final row in rows)
-            AuditEntry(
-              id: (row as Map)['id'] as int,
-              action: row['action'] as String? ?? '',
-              userId: row['user_id'] as int?,
-              createdAt: DateTime.tryParse(row['created_at'] as String? ?? ''),
-            ),
+          for (final value in rows)
+            if (value is Map)
+              AuditEntry(
+                id: (value['id'] as num?)?.toInt() ?? 0,
+                action: value['action'] as String? ?? 'User activity',
+                userId: (value['user_id'] as num?)?.toInt(),
+                actorId:
+                    value['actor_uid']?.toString() ??
+                    value['actorUid']?.toString(),
+                createdAt: DateTime.tryParse(
+                  value['created_at']?.toString() ?? '',
+                ),
+              ),
         ]);
       // Also refresh reports and feedback from Firestore for admin view.
       try {

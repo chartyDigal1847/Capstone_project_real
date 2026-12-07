@@ -562,6 +562,8 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
   final city = TextEditingController();
   final address = TextEditingController();
   final landmark = TextEditingController();
+  final latitudeInput = TextEditingController();
+  final longitudeInput = TextEditingController();
   final schedule = TextEditingController(text: 'Daily 7:00 AM – 8:00 PM');
   StoreType type = StoreType.sariSari;
   bool isMobile = false;
@@ -581,6 +583,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
   String? cityError;
   String? barangayError;
   String? landmarkError;
+  String? coordinateError;
   bool submitting = false;
   int step = 0;
 
@@ -597,6 +600,8 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
     city.dispose();
     address.dispose();
     landmark.dispose();
+    latitudeInput.dispose();
+    longitudeInput.dispose();
     schedule.dispose();
     super.dispose();
   }
@@ -621,7 +626,29 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
         cityError =
             _selectedCity == null ? 'Choose a city or municipality.' : null;
         barangayError = _selectedBarangay == null ? 'Choose a barangay.' : null;
-        valid = cityError == null && barangayError == null;
+        final latitudeText = latitudeInput.text.trim();
+        final longitudeText = longitudeInput.text.trim();
+        coordinateError = null;
+        if (latitudeText.isNotEmpty || longitudeText.isNotEmpty) {
+          final enteredLat = double.tryParse(latitudeText);
+          final enteredLng = double.tryParse(longitudeText);
+          if (enteredLat == null || enteredLng == null) {
+            coordinateError =
+                'Enter both latitude and longitude, or leave both blank.';
+          } else if (enteredLat < -90 ||
+              enteredLat > 90 ||
+              enteredLng < -180 ||
+              enteredLng > 180) {
+            coordinateError = 'Coordinates are outside the valid range.';
+          } else {
+            lat = enteredLat;
+            lng = enteredLng;
+          }
+        }
+        valid =
+            cityError == null &&
+            barangayError == null &&
+            coordinateError == null;
       }
       if (valid) step++;
     });
@@ -635,7 +662,14 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
       lng = point.$2;
       mapCenterLat = point.$1;
       mapCenterLng = point.$2;
+      _syncCoordinateInputs();
     });
+  }
+
+  void _syncCoordinateInputs() {
+    latitudeInput.text = lat.toStringAsFixed(6);
+    longitudeInput.text = lng.toStringAsFixed(6);
+    coordinateError = null;
   }
 
   Future<T?> _chooseOfflineLocation<T>({
@@ -749,6 +783,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
         lng = selected.longitude!;
         mapCenterLat = selected.latitude!;
         mapCenterLng = selected.longitude!;
+        _syncCoordinateInputs();
       }
     });
   }
@@ -774,6 +809,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
         lng = newLng;
         mapCenterLat = newLat;
         mapCenterLng = newLng;
+        _syncCoordinateInputs();
       }
     });
   }
@@ -952,6 +988,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
               setState(() {
                 lat = pickedLat;
                 lng = pickedLng;
+                _syncCoordinateInputs();
               });
             },
             height: 320,
@@ -1040,10 +1077,74 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Map pin: ${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}\nBarangay centers are approximate. Adjust the pin to the storefront.',
+                      'Selected pin: ${lat.toStringAsFixed(6)}, ${lng.toStringAsFixed(6)}\nThe selected pin coordinates are saved with your store. Drag or tap the map to set the storefront position.',
                       style: const TextStyle(color: taupe, fontSize: 12),
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Coordinates (optional)',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'The map fills these from your pin. You may enter both values manually if you have exact coordinates.',
+                      style: TextStyle(color: taupe, fontSize: 11),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: latitudeInput,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: true,
+                          ),
+                          decoration: const InputDecoration(
+                            labelText: 'Latitude',
+                          ),
+                          onChanged:
+                              (_) => setState(() => coordinateError = null),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextField(
+                          controller: longitudeInput,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: true,
+                          ),
+                          decoration: const InputDecoration(
+                            labelText: 'Longitude',
+                          ),
+                          onChanged:
+                              (_) => setState(() => coordinateError = null),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (coordinateError != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          coordinateError!,
+                          style: const TextStyle(color: clay, fontSize: 12),
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 6),
                   const Align(
                     alignment: Alignment.centerLeft,
@@ -3853,6 +3954,134 @@ class _StaffPageState extends State<StaffPage> {
                       });
                     },
           ),
+        ],
+      ],
+    );
+  }
+}
+
+class ActivityLogsPage extends StatefulWidget {
+  const ActivityLogsPage({super.key, required this.onBack});
+
+  final VoidCallback onBack;
+
+  @override
+  State<ActivityLogsPage> createState() => _ActivityLogsPageState();
+}
+
+class _ActivityLogsPageState extends State<ActivityLogsPage> {
+  var _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+  }
+
+  Future<void> _refresh() async {
+    if (mounted) setState(() => _loading = true);
+    await AppScope.of(context).loadAudit();
+    if (mounted) setState(() => _loading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final entries = [...app.auditLogs]..sort((a, b) {
+      final aTime = a.createdAt;
+      final bTime = b.createdAt;
+      if (aTime == null) return bTime == null ? 0 : 1;
+      if (bTime == null) return -1;
+      return bTime.compareTo(aTime);
+    });
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 28),
+      children: [
+        PageHeader(
+          'Activity logs',
+          onBack: widget.onBack,
+          subtitle: 'Recent user and system actions',
+          trailing: IconButton(
+            tooltip: 'Refresh activity logs.',
+            onPressed: _loading ? null : _refresh,
+            icon: const Icon(Icons.refresh),
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: InfoBanner(
+            'Review important actions recorded by Locentra, including moderation decisions and store location changes.',
+            icon: Icons.fact_check_outlined,
+          ),
+        ),
+        if (_loading && entries.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (entries.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            child: EmptyNote(
+              'No activity has been recorded yet.',
+              icon: Icons.history,
+            ),
+          )
+        else ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(
+              '${entries.length} recent activities',
+              style: const TextStyle(
+                color: taupe,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          ...entries.map((entry) {
+            final actor =
+                entry.actorId?.isNotEmpty == true
+                    ? 'User ${entry.actorId}'
+                    : entry.userId == null
+                    ? 'User unavailable'
+                    : 'User #${entry.userId}';
+            final happenedAt =
+                entry.createdAt == null
+                    ? 'Time unavailable'
+                    : entry.createdAt!.toLocal().toString().substring(0, 16);
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              child: SoftCard(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const IconWell(Icons.history, color: leafDark),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            entry.action,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '$actor · $happenedAt',
+                            style: const TextStyle(color: taupe, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
         ],
       ],
     );
