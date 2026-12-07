@@ -38,7 +38,26 @@ export async function reservePanoramaDerivativeUpload(request: Request, env: Env
   const stores = await db.query("stores", [{ field: "numericId", op: "EQUAL", value: Number(tour.storeId) }], 1);
   if (!stores.length) throw new ApiError(404, "Store was not found.");
   const store = documentData(stores[0])!;
-  if (tour.status !== "draft" || tour.ownerUid !== uid || store.ownerUid !== uid || store.status !== "approved") throw new ApiError(403, "Only the authenticated owner can add a derivative to this draft tour.");
+  if (tour.status !== "draft" || store.ownerUid !== uid || store.status !== "approved") throw new ApiError(403, "Only the authenticated owner can add a derivative to this draft tour.");
+  if (tour.ownerUid !== uid) {
+    const tourPath = tours[0].name.split("/documents/")[1];
+    const storePath = stores[0].name.split("/documents/")[1];
+    await db.runTransaction(async (tx) => {
+      const [currentTourDoc, currentStoreDoc] = await Promise.all([
+        tx.get(tourPath),
+        tx.get(storePath),
+      ]);
+      const currentTour = documentData(currentTourDoc);
+      const currentStore = documentData(currentStoreDoc);
+      if (!currentTour || !currentStore || currentTour.status !== "draft" || currentStore.status !== "approved" || currentStore.ownerUid !== uid || Number(currentTour.storeId) !== Number(currentStore.numericId)) {
+        throw new ApiError(403, "Only the authenticated owner can add a derivative to this draft tour.");
+      }
+      if (currentTour.ownerUid !== uid) {
+        tx.patch(tourPath, { ownerUid: uid, updatedAt: new Date() });
+      }
+    });
+    tour.ownerUid = uid;
+  }
   const node = (Array.isArray(tour.nodes) ? tour.nodes as Array<Record<string, unknown>> : []).find((row) => Number(row.id) === nodeId);
   const originalPath = node?.original_path;
   if (!node || typeof originalPath !== "string" || !originalPath.startsWith(`tours/originals/${uid}/${tourId}/`)) throw new ApiError(404, "The owner panorama viewpoint was not found.");

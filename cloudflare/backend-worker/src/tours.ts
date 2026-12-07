@@ -88,7 +88,8 @@ export async function handleTours(request: Request, env: Env, principal: Princip
     const nodeMediaEdit = action === "replaceNode" || action === "removeNode" || action === "addNode";
     if (tour.status !== "draft" && !nodeMediaEdit) throw new ApiError(412, "Only draft tours can be edited.");
     if (store.status !== "approved" || Number(store.numericId) !== Number(tour.storeId)) throw new ApiError(412, "Only tours for approved stores can be edited.");
-    if ((!profile || profile.role !== "admin") && (store.ownerUid !== principal.uid || tour.ownerUid !== principal.uid)) throw new ApiError(403, "Only the tour owner or an administrator can edit this draft.");
+    const storeOwnerMayManageTour = store.ownerUid === principal.uid;
+    if ((!profile || profile.role !== "admin") && !storeOwnerMayManageTour) throw new ApiError(403, "Only the tour owner or an administrator can edit this draft.");
     if (!Array.isArray(tour.nodes) || tour.nodes.length > 40 || tour.nodes.some((node) => !node || typeof node !== "object")) throw new ApiError(412, "Tour draft structure is invalid.");
     const nodes = tour.nodes as Array<Record<string, unknown>>;
     if (action === "replaceNode" || action === "removeNode") {
@@ -126,7 +127,12 @@ export async function handleTours(request: Request, env: Env, principal: Princip
       const mediaDoc = await tx.get(panoramaMediaPath!);
       panoramaMedia = documentData(mediaDoc);
       const alreadyLinked = nodes.find((node) => node.original_path === newNodePath);
-      if (alreadyLinked && panoramaMedia?.uid === principal.uid && panoramaMedia.mediaType === "panorama" && panoramaMedia.status === "awaiting-privacy-processing" && panoramaMedia.originalPath === newNodePath && Number(panoramaMedia.linkedTourId) === Number(data.tourId)) return Response.json(tourPayload({ ...tour, nodes }));
+      if (alreadyLinked && panoramaMedia?.uid === principal.uid && panoramaMedia.mediaType === "panorama" && panoramaMedia.status === "awaiting-privacy-processing" && panoramaMedia.originalPath === newNodePath && Number(panoramaMedia.linkedTourId) === Number(data.tourId)) {
+        if (storeOwnerMayManageTour && tour.ownerUid !== principal.uid) {
+          tx.patch(tourPath, { ownerUid: principal.uid, updatedAt: new Date() });
+        }
+        return Response.json(tourPayload({ ...tour, ownerUid: principal.uid, nodes }));
+      }
       if (!panoramaMedia || panoramaMedia.uid !== principal.uid || panoramaMedia.mediaType !== "panorama" || panoramaMedia.status !== "awaiting-privacy-processing" || panoramaMedia.originalPath !== newNodePath || panoramaMedia.linkedTourId != null) throw new ApiError(412, "The panorama is not available for this tour.");
       if (nodes.length >= 40) throw new ApiError(412, "A tour can contain at most 40 viewpoints.");
       const nodeId = nodes.reduce((max, node) => Math.max(max, Number(node.id) || 0), 0) + 1;
@@ -138,7 +144,12 @@ export async function handleTours(request: Request, env: Env, principal: Princip
       }
       nodes.push(node);
       tx.patch(panoramaMediaPath!, { linkedTourId: Number(data.tourId), linkedAt: new Date(), updatedAt: new Date() });
-      tx.patch(tourPath, { nodes, status: "draft", updatedAt: new Date() });
+      tx.patch(tourPath, {
+        nodes,
+        status: "draft",
+        ...(storeOwnerMayManageTour ? { ownerUid: principal.uid } : {}),
+        updatedAt: new Date(),
+      });
       return Response.json(tourPayload({ ...tour, nodes, status: "draft" }));
     }
     if (action === "connect") {
