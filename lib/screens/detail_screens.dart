@@ -617,8 +617,10 @@ class _TourViewerPageState extends State<TourViewerPage> {
       debugPrint('[panorama-load] error node=$targetNodeId: $error');
       if (mounted && nodeId == targetNodeId) {
         setState(() {
-          _mediaError = shortErrorMessage(error,
-              fallback: 'Could not load panorama. Tap to retry.');
+          _mediaError = shortErrorMessage(
+            error,
+            fallback: 'Could not load panorama. Tap to retry.',
+          );
           _loadingMedia = false;
         });
       }
