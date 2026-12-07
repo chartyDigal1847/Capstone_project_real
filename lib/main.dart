@@ -92,6 +92,7 @@ enum OverlayView {
   storePin,
   feedback,
   admin,
+  activityLogs,
   route,
   notifications,
 }
@@ -562,6 +563,9 @@ class _LocentraShellState extends State<LocentraShell> {
         OverlayView.admin => AdminPage(
           onBack: () => setState(() => overlay = OverlayView.none),
         ),
+        OverlayView.activityLogs => ActivityLogsPage(
+          onBack: () => setState(() => overlay = OverlayView.none),
+        ),
         OverlayView.notifications => NotificationsPage(
           onBack: () => setState(() => overlay = OverlayView.none),
           onEnable: () => _askNotificationPermission(app, allowRepeat: true),
@@ -704,6 +708,8 @@ class _LocentraShellState extends State<LocentraShell> {
                 tab = 0;
               }),
           onAdmin: () => setState(() => overlay = OverlayView.admin),
+          onActivityLogs:
+              () => setState(() => overlay = OverlayView.activityLogs),
           onFeedback: () => setState(() => overlay = OverlayView.feedback),
           onRegisterStore:
               () => setState(() => overlay = OverlayView.registerStore),
@@ -740,6 +746,8 @@ class _LocentraShellState extends State<LocentraShell> {
                 tab = 0;
               }),
           onAdmin: () => setState(() => overlay = OverlayView.admin),
+          onActivityLogs:
+              () => setState(() => overlay = OverlayView.activityLogs),
           onFeedback: () => setState(() => overlay = OverlayView.feedback),
           onRegisterStore:
               () => setState(() => overlay = OverlayView.registerStore),
@@ -797,6 +805,8 @@ class _LocentraShellState extends State<LocentraShell> {
               tab = 0;
             }),
         onAdmin: () => setState(() => overlay = OverlayView.admin),
+        onActivityLogs:
+            () => setState(() => overlay = OverlayView.activityLogs),
         onFeedback: () => setState(() => overlay = OverlayView.feedback),
         onRegisterStore:
             () => setState(() => overlay = OverlayView.registerStore),

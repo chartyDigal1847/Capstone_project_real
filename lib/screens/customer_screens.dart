@@ -430,6 +430,24 @@ class _SearchPageState extends State<SearchPage> {
     final app = AppScope.of(context);
     final query = activeQuery.isEmpty ? controller.text : activeQuery;
     final hits = app.remoteSearchHits ?? app.searchListings(query);
+    final storeQuery = query.trim().toLowerCase();
+    final nearbyStores =
+        app.nearbyStores().where((store) {
+          if (storeQuery.isEmpty) return true;
+          final searchable =
+              [
+                store.name,
+                store.type.label,
+                store.barangay,
+                store.city,
+                store.address,
+                store.landmark,
+              ].join(' ').toLowerCase();
+          return storeQuery
+              .split(RegExp(r'\s+'))
+              .where((term) => term.isNotEmpty)
+              .every(searchable.contains);
+        }).toList();
     final distanceLabel =
         app.searchLat != 0 || app.searchLng != 0
             ? ' within ${app.radiusKm.toStringAsFixed(0)} km'
@@ -556,9 +574,23 @@ class _SearchPageState extends State<SearchPage> {
           ),
         ),
       ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            '${nearbyStores.length} nearby ${nearbyStores.length == 1 ? 'store' : 'stores'} within ${app.radiusKm.toStringAsFixed(app.radiusKm == app.radiusKm.roundToDouble() ? 0 : 1)} km · ${app.searchAreaLabel}',
+            style: const TextStyle(
+              color: taupe,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
     ];
 
-    if (hits.isEmpty) {
+    if (hits.isEmpty && nearbyStores.isEmpty) {
       return CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: Column(children: controls)),
@@ -603,70 +635,150 @@ class _SearchPageState extends State<SearchPage> {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(child: Column(children: controls)),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate((context, index) {
-              final hit = hits[index];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: SoftCard(
-                  onTap: () => widget.onProduct(hit.product),
-                  child: Row(
-                    children: [
-                      NetworkPhoto(hit.product.image, width: 70, height: 70),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              hit.product.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            StatusChip(
-                              matchTypeLabel(hit.matchType),
-                              color:
-                                  hit.matchType == SearchMatchType.exact
-                                      ? leaf
-                                      : champagne,
-                            ),
-                            Text(
-                              hit.store.name,
-                              style: const TextStyle(
-                                color: taupe,
-                                fontSize: 11,
-                              ),
-                            ),
-                            Text(
-                              '${peso(hit.listing.price)} / ${hit.listing.unit} · ${hit.distanceKm.toStringAsFixed(1)} km',
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                            Text(
-                              '${availabilityLabel(hit.listing.availability)} · ${freshness(hit.listing.lastConfirmed)}',
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: taupe,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Open ${hit.store.name} seller details.',
-                        onPressed: () => widget.onStore(hit.store),
-                        icon: const Icon(Icons.storefront_outlined),
-                      ),
-                    ],
-                  ),
+        if (nearbyStores.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+              child: Text(
+                storeQuery.isEmpty ? 'Nearby stores' : 'Matching stores nearby',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                 ),
-              );
-            }, childCount: hits.length),
+              ),
+            ),
           ),
-        ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final store = nearbyStores[index];
+                final distance = app.distanceKm(
+                  app.searchLat,
+                  app.searchLng,
+                  store.lat,
+                  store.lng,
+                );
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: SoftCard(
+                    onTap: () => widget.onStore(store),
+                    child: Row(
+                      children: [
+                        IconWell(Icons.storefront_outlined, color: leafDark),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                store.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                '${store.type.label} · ${store.city}${store.barangay.isEmpty ? '' : ', ${store.barangay}'}',
+                                style: const TextStyle(
+                                  color: taupe,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              Text(
+                                '${distance.toStringAsFixed(1)} km away',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, color: taupe),
+                      ],
+                    ),
+                  ),
+                );
+              }, childCount: nearbyStores.length),
+            ),
+          ),
+        ],
+        if (hits.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+              child: Text(
+                'Product listings',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        if (hits.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final hit = hits[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: SoftCard(
+                    onTap: () => widget.onProduct(hit.product),
+                    child: Row(
+                      children: [
+                        NetworkPhoto(hit.product.image, width: 70, height: 70),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                hit.product.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              StatusChip(
+                                matchTypeLabel(hit.matchType),
+                                color:
+                                    hit.matchType == SearchMatchType.exact
+                                        ? leaf
+                                        : champagne,
+                              ),
+                              Text(
+                                hit.store.name,
+                                style: const TextStyle(
+                                  color: taupe,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              Text(
+                                '${peso(hit.listing.price)} / ${hit.listing.unit} · ${hit.distanceKm.toStringAsFixed(1)} km',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              Text(
+                                '${availabilityLabel(hit.listing.availability)} · ${freshness(hit.listing.lastConfirmed)}',
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: taupe,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Open ${hit.store.name} seller details.',
+                          onPressed: () => widget.onStore(hit.store),
+                          icon: const Icon(Icons.storefront_outlined),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }, childCount: hits.length),
+            ),
+          ),
         if (app.canLoadMoreSearch)
           SliverToBoxAdapter(
             child: Padding(
@@ -1207,12 +1319,14 @@ class ProfilePage extends StatelessWidget {
     super.key,
     required this.onLogout,
     required this.onAdmin,
+    required this.onActivityLogs,
     required this.onFeedback,
     required this.onRegisterStore,
     this.tutorialAnchorKey,
   });
   final VoidCallback onLogout;
   final VoidCallback onAdmin;
+  final VoidCallback onActivityLogs;
   final VoidCallback onFeedback;
   final VoidCallback onRegisterStore;
   final GlobalKey? tutorialAnchorKey;
@@ -1282,76 +1396,80 @@ class ProfilePage extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
-                MenuRow(
-                  icon: Icons.flag_outlined,
-                  title: 'Reports you filed',
-                  subtitle:
-                      '${app.reports.where((r) => r.userId == user.id).length} reports',
-                  onTap: () {
-                    final mine =
-                        app.reports.where((r) => r.userId == user.id).toList();
-                    showDialog<void>(
-                      context: context,
-                      builder:
-                          (ctx) => AlertDialog(
-                            title: const Text('Your reports'),
-                            content:
-                                mine.isEmpty
-                                    ? const Text(
-                                      'You have not filed any reports yet.',
-                                    )
-                                    : SizedBox(
-                                      width: 340,
-                                      child: ListView(
-                                        shrinkWrap: true,
-                                        children: [
-                                          for (final r in mine)
-                                            ListTile(
-                                              dense: true,
-                                              title: Text(
-                                                r.target,
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w600,
-                                                  fontSize: 13,
+                if (user.role != AppRole.admin) ...[
+                  MenuRow(
+                    icon: Icons.flag_outlined,
+                    title: 'Reports you filed',
+                    subtitle:
+                        '${app.reports.where((r) => r.userId == user.id).length} reports',
+                    onTap: () {
+                      final mine =
+                          app.reports
+                              .where((r) => r.userId == user.id)
+                              .toList();
+                      showDialog<void>(
+                        context: context,
+                        builder:
+                            (ctx) => AlertDialog(
+                              title: const Text('Your reports'),
+                              content:
+                                  mine.isEmpty
+                                      ? const Text(
+                                        'You have not filed any reports yet.',
+                                      )
+                                      : SizedBox(
+                                        width: 340,
+                                        child: ListView(
+                                          shrinkWrap: true,
+                                          children: [
+                                            for (final r in mine)
+                                              ListTile(
+                                                dense: true,
+                                                title: Text(
+                                                  r.target,
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 13,
+                                                  ),
                                                 ),
-                                              ),
-                                              subtitle: Text(
-                                                r.reason,
-                                                style: const TextStyle(
-                                                  fontSize: 12,
+                                                subtitle: Text(
+                                                  r.reason,
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                  ),
                                                 ),
+                                                trailing:
+                                                    r.resolved
+                                                        ? const StatusChip(
+                                                          'Resolved',
+                                                          color: leaf,
+                                                        )
+                                                        : const StatusChip(
+                                                          'Pending',
+                                                          color: champagne,
+                                                        ),
                                               ),
-                                              trailing:
-                                                  r.resolved
-                                                      ? const StatusChip(
-                                                        'Resolved',
-                                                        color: leaf,
-                                                      )
-                                                      : const StatusChip(
-                                                        'Pending',
-                                                        color: champagne,
-                                                      ),
-                                            ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx),
-                                child: const Text('Close'),
-                              ),
-                            ],
-                          ),
-                    );
-                  },
-                ),
-                const Divider(height: 1),
-                MenuRow(
-                  icon: Icons.forum_outlined,
-                  title: 'Feedback',
-                  subtitle: 'Failed search, wrong pin, or stale stock',
-                  onTap: onFeedback,
-                ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx),
+                                  child: const Text('Close'),
+                                ),
+                              ],
+                            ),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1),
+                  MenuRow(
+                    icon: Icons.forum_outlined,
+                    title: 'Feedback',
+                    subtitle: 'Failed search, wrong pin, or stale stock',
+                    onTap: onFeedback,
+                  ),
+                ],
                 if (user.role == AppRole.customer) ...[
                   const Divider(height: 1),
                   MenuRow(
@@ -1368,14 +1486,24 @@ class ProfilePage extends StatelessWidget {
                   subtitle: 'Account safety and privacy responsibilities',
                   onTap: () => _showSecurityGuidance(context),
                 ),
-                const Divider(height: 1),
-                MenuRow(
-                  icon: Icons.report_gmailerrorred_outlined,
-                  title: 'Report a security concern',
-                  subtitle: 'Tell the team about suspected unauthorized access',
-                  onTap: () => _showSecurityIncidentForm(context, app),
-                ),
+                if (user.role != AppRole.admin) ...[
+                  const Divider(height: 1),
+                  MenuRow(
+                    icon: Icons.report_gmailerrorred_outlined,
+                    title: 'Report a security concern',
+                    subtitle:
+                        'Tell the team about suspected unauthorized access',
+                    onTap: () => _showSecurityIncidentForm(context, app),
+                  ),
+                ],
                 if (user.role == AppRole.admin) ...[
+                  const Divider(height: 1),
+                  MenuRow(
+                    icon: Icons.history,
+                    title: 'Activity logs',
+                    subtitle: 'Review recent user and system actions',
+                    onTap: onActivityLogs,
+                  ),
                   const Divider(height: 1),
                   MenuRow(
                     icon: Icons.admin_panel_settings_outlined,

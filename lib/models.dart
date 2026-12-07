@@ -486,12 +486,14 @@ class AuditEntry {
     required this.id,
     required this.action,
     this.userId,
+    this.actorId,
     this.createdAt,
   });
 
   final int id;
   final String action;
   final int? userId;
+  final String? actorId;
   final DateTime? createdAt;
 }
 
