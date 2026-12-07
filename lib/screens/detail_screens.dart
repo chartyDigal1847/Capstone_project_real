@@ -559,6 +559,7 @@ class _TourViewerPageState extends State<TourViewerPage> {
   late int nodeId = widget.tour.nodes.first.id;
   String? _mediaUrl;
   Map<String, String>? _mediaHeaders;
+  String? _mediaError;
   bool _loadingMedia = true;
   bool _startedMediaLookup = false;
 
@@ -592,6 +593,7 @@ class _TourViewerPageState extends State<TourViewerPage> {
     setState(() {
       _mediaUrl = null;
       _mediaHeaders = null;
+      _mediaError = null;
       _loadingMedia = true;
     });
     try {
@@ -611,9 +613,14 @@ class _TourViewerPageState extends State<TourViewerPage> {
         _mediaHeaders = {'X-Gateway-Authorization': 'Bearer $token'};
         _loadingMedia = false;
       });
-    } catch (_) {
+    } catch (error) {
+      debugPrint('[panorama-load] error node=$targetNodeId: $error');
       if (mounted && nodeId == targetNodeId) {
-        setState(() => _loadingMedia = false);
+        setState(() {
+          _mediaError = shortErrorMessage(error,
+              fallback: 'Could not load panorama. Tap to retry.');
+          _loadingMedia = false;
+        });
       }
     }
   }
@@ -621,6 +628,7 @@ class _TourViewerPageState extends State<TourViewerPage> {
   void _selectNode(int targetNodeId) {
     setState(() {
       nodeId = targetNodeId;
+      _mediaError = null;
     });
     _loadCurrentMedia(targetNodeId);
   }
@@ -659,7 +667,57 @@ class _TourViewerPageState extends State<TourViewerPage> {
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 220),
                       child:
-                          displayUrl.trim().isEmpty
+                          _loadingMedia
+                              ? const Center(
+                                key: ValueKey('loading-panorama'),
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                ),
+                              )
+                              : _mediaError != null
+                              ? GestureDetector(
+                                key: ValueKey('error-panorama'),
+                                onTap: () {
+                                  setState(() {
+                                    _mediaError = null;
+                                    _loadingMedia = true;
+                                  });
+                                  _loadCurrentMedia(nodeId);
+                                },
+                                child: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(24),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.threesixty,
+                                          color: Colors.white54,
+                                          size: 48,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          _mediaError!,
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        const Text(
+                                          'Tap to retry',
+                                          style: TextStyle(
+                                            color: Colors.white38,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              )
+                              : displayUrl.trim().isEmpty
                               ? const SizedBox.expand(
                                 key: ValueKey('empty-panorama'),
                               )
@@ -839,7 +897,8 @@ class _TourPreviewCardState extends State<_TourPreviewCard> {
       } else {
         setState(() => _loading = false);
       }
-    } catch (_) {
+    } catch (error) {
+      debugPrint('[panorama-preview] error tour=${widget.tour.id}: $error');
       if (mounted) setState(() => _loading = false);
     }
   }
