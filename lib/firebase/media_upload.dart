@@ -289,8 +289,7 @@ class MediaUpload {
             response.statusCode == 400 &&
             (lowerBody.contains('body could not be stored') ||
                 lowerBody.contains('incompletebody'));
-        if (attempt == 1 &&
-            (response.statusCode == 503 || incompleteUpload)) {
+        if (attempt == 1 && (response.statusCode == 503 || incompleteUpload)) {
           onProgress?.call(0);
           await Future<void>.delayed(const Duration(milliseconds: 800));
           continue;
