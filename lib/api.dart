@@ -63,8 +63,9 @@ String shortErrorMessage(
     if (error.status == 401) return 'Please sign in again.';
     if (error.status == 403) return 'Access denied.';
     if (error.status == 404) return 'Not found.';
-    if (error.status == 409)
+    if (error.status == 409) {
       return message.isNotEmpty ? message : 'Conflict — please retry.';
+    }
     if (error.status == 412) return message.isNotEmpty ? message : fallback;
     if (error.status == 429) {
       if (lower.contains('storage_limit_reached') ||

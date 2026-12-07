@@ -2843,6 +2843,12 @@ class _TourEditorPageState extends State<TourEditorPage> {
     } catch (error) {
       debugPrint('[panorama-upload] failed: $error');
       if (mounted) {
+        // If the original upload failed (uploadedOriginalPath is still null),
+        // the asset ID may already occupy an R2 key. Rotate it so the next
+        // attempt gets a fresh key instead of hitting etagDoesNotMatch.
+        if (uploadedOriginalPath == null) {
+          setState(() => panoramaAssetId = MediaUpload.createAssetId());
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
