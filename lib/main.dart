@@ -12,6 +12,7 @@ import 'screens/detail_screens.dart';
 import 'screens/owner_screens.dart';
 import 'state.dart';
 import 'theme.dart';
+import 'tutorial.dart';
 import 'widgets.dart';
 
 void main() {
@@ -117,6 +118,24 @@ class _LocentraShellState extends State<LocentraShell> {
   // before they tap the Map tab.
   bool _locationRequestedAtStartup = false;
   bool _notificationPromptShown = false;
+  String? _tutorialIntroQueuedUid;
+  bool _tutorialShowing = false;
+
+  final _homeTitleKey = GlobalKey();
+  final _homeSearchKey = GlobalKey();
+  final _homeCameraKey = GlobalKey();
+  final _cameraSearchKey = GlobalKey();
+  final _ownerToolsKey = GlobalKey();
+  final _searchFeatureKey = GlobalKey();
+  final _mapFeatureKey = GlobalKey();
+  final _savedFeatureKey = GlobalKey();
+  final _profileFeatureKey = GlobalKey();
+  final _inventoryFeatureKey = GlobalKey();
+  final _scanFeatureKey = GlobalKey();
+  final _promotionsFeatureKey = GlobalKey();
+  final _adminFeatureKey = GlobalKey();
+  final _adminPromotionsKey = GlobalKey();
+  final _customerMapTabKey = GlobalKey();
 
   @override
   void didChangeDependencies() {
@@ -140,10 +159,170 @@ class _LocentraShellState extends State<LocentraShell> {
     }
     if (!_notificationPromptShown && app.profileVerified) {
       _notificationPromptShown = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _askNotificationPermission(app);
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _askNotificationPermission(app);
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+        await _showHomeTutorial(app);
       });
     }
+  }
+
+  Future<void> _showHomeTutorial(AppState app) async {
+    final uid = app.currentUser?.id.toString() ?? app.api.token;
+    if (!mounted || uid == null || _tutorialIntroQueuedUid == uid) return;
+    _tutorialIntroQueuedUid = uid;
+    final steps = <TutorialStep>[
+      TutorialStep(
+        anchor: _homeTitleKey,
+        title: 'Welcome to Locentra',
+        description:
+            'Your home screen is the starting point. Browse nearby participating stores and see useful updates here.',
+      ),
+    ];
+    if (app.role == AppRole.customer) {
+      steps.addAll([
+        TutorialStep(
+          anchor: _homeSearchKey,
+          title: 'Find a product',
+          description:
+              'Search by product name, brand, category, or local term. Open a result to see its store and reported availability.',
+        ),
+        TutorialStep(
+          anchor: _homeCameraKey,
+          title: 'Search with a photo',
+          description:
+              'Use the camera button to get product suggestions from a photo. Review suggestions before searching.',
+        ),
+        TutorialStep(
+          anchor: _customerMapTabKey,
+          title: 'Explore the map',
+          description:
+              'Open Map to browse nearby participating sellers and choose a store for directions.',
+        ),
+      ]);
+    } else if (app.role == AppRole.owner || app.role == AppRole.staff) {
+      if (app.ownedStore() != null) {
+        steps.add(
+          TutorialStep(
+            anchor: _ownerToolsKey,
+            title: 'Your business tools',
+            description:
+                'Use these cards to update inventory, add products, manage offers, and open the tools your account is allowed to use.',
+          ),
+        );
+      } else {
+        steps.first = TutorialStep(
+          anchor: _homeTitleKey,
+          title: 'Your business workspace',
+          description:
+              'Your store application is reviewed before business tools are enabled. You can check its status here.',
+        );
+      }
+    } else if (app.role == AppRole.admin) {
+      steps.addAll([
+        TutorialStep(
+          anchor: _adminFeatureKey,
+          title: 'Admin review',
+          description:
+              'Review store applications, promotions, reports, and system activity. Only approved administrators can access these controls.',
+        ),
+        TutorialStep(
+          anchor: _adminPromotionsKey,
+          title: 'Review offers',
+          description:
+              'Review pending offers before they appear to customers. Storage health and audit activity are further down this page.',
+        ),
+      ]);
+    }
+    await _showTutorial(app, 'home', steps);
+  }
+
+  Future<void> _showTutorial(
+    AppState app,
+    String feature,
+    List<TutorialStep> steps,
+  ) async {
+    if (!mounted || _tutorialShowing) return;
+    final uid = app.currentUser?.id.toString() ?? app.api.token;
+    if (uid == null) return;
+    _tutorialShowing = true;
+    try {
+      await TutorialCoach.showOnce(
+        context: context,
+        userId: uid,
+        feature: feature,
+        steps: steps,
+      );
+    } finally {
+      _tutorialShowing = false;
+    }
+  }
+
+  void _selectTab(int index) {
+    final app = AppScope.of(context);
+    setState(() => tab = index);
+    if (index == 0) return;
+    final target = switch ((app.role, index)) {
+      (AppRole.customer, 1) => (
+        _searchFeatureKey,
+        'search',
+        'Search products',
+        'Enter a product name, then use filters to narrow the listings.',
+      ),
+      (AppRole.customer, 2) => (
+        _mapFeatureKey,
+        'map',
+        'Map',
+        'Browse sellers on the map. Select a pin to view store details or route options.',
+      ),
+      (AppRole.customer, 3) => (
+        _savedFeatureKey,
+        'saved',
+        'Saved items',
+        'Items you bookmark are collected here for quick access.',
+      ),
+      (AppRole.owner, 1) || (AppRole.staff, 1) => (
+        _inventoryFeatureKey,
+        'inventory',
+        'Inventory',
+        'Review listings, adjust quantities and availability, or add a product.',
+      ),
+      (AppRole.owner, 2) || (AppRole.staff, 2) => (
+        _scanFeatureKey,
+        'scan',
+        'Add a product',
+        'Enter product details and confirm the price, unit, and stock before saving.',
+      ),
+      (AppRole.owner, 3) || (AppRole.staff, 3) => (
+        _promotionsFeatureKey,
+        'promotions',
+        'Promotions',
+        'Create an offer and check its review status here.',
+      ),
+      (AppRole.admin, 0) => (
+        _adminFeatureKey,
+        'admin_review',
+        'Admin review',
+        'Review store applications, promotions, reports, and system activity.',
+      ),
+      _ => (
+        _profileFeatureKey,
+        'profile',
+        'Profile',
+        'Manage account actions, saved reports, security guidance, and sign-out.',
+      ),
+    };
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _showTutorial(app, target.$2, [
+          TutorialStep(
+            anchor: target.$1,
+            title: target.$3,
+            description: target.$4,
+          ),
+        ]);
+      }
+    });
   }
 
   Future<void> _askNotificationPermission(
@@ -235,6 +414,24 @@ class _LocentraShellState extends State<LocentraShell> {
     store = value;
     overlay = OverlayView.store;
   });
+
+  void _openFeatureOverlay(
+    AppState app,
+    OverlayView destination,
+    String feature,
+    GlobalKey anchor,
+    String title,
+    String description,
+  ) {
+    setState(() => overlay = destination);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _showTutorial(app, feature, [
+          TutorialStep(anchor: anchor, title: title, description: description),
+        ]);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -331,19 +528,23 @@ class _LocentraShellState extends State<LocentraShell> {
           onBack: () => setState(() => overlay = OverlayView.none),
           onProduct: _openProduct,
           onStore: _openStore,
+          tutorialAnchorKey: _cameraSearchKey,
         ),
         OverlayView.registerStore => StoreRegisterPage(
           onBack: () => setState(() => overlay = OverlayView.none),
         ),
         OverlayView.addProduct => AddProductPage(
           onBack: () => setState(() => overlay = OverlayView.none),
+          tutorialAnchorKey: _scanFeatureKey,
         ),
         OverlayView.inventory => InventoryPage(
           onBack: () => setState(() => overlay = OverlayView.none),
           onAdd: () => setState(() => overlay = OverlayView.addProduct),
+          tutorialAnchorKey: _inventoryFeatureKey,
         ),
         OverlayView.promotions => PromotionsPage(
           onBack: () => setState(() => overlay = OverlayView.none),
+          tutorialAnchorKey: _promotionsFeatureKey,
         ),
         OverlayView.tourEditor => TourEditorPage(
           onBack: () => setState(() => overlay = OverlayView.none),
@@ -426,8 +627,7 @@ class _LocentraShellState extends State<LocentraShell> {
                             backgroundColor: paper,
                             indicatorColor: const Color(0xFFDCE6D7),
                             selectedIndex: tab,
-                            onDestinationSelected:
-                                (i) => setState(() => tab = i),
+                            onDestinationSelected: _selectTab,
                             destinations: destinations,
                           ),
                         ),
@@ -445,10 +645,36 @@ class _LocentraShellState extends State<LocentraShell> {
     if (ownerish) {
       return switch (tab) {
         0 => OwnerDashboard(
-          onAddProduct: () => setState(() => overlay = OverlayView.addProduct),
-          onInventory: () => setState(() => overlay = OverlayView.inventory),
+          tutorialTitleKey: _homeTitleKey,
+          tutorialToolsKey: _ownerToolsKey,
+          onAddProduct:
+              () => _openFeatureOverlay(
+                app,
+                OverlayView.addProduct,
+                'scan',
+                _scanFeatureKey,
+                'Add a product',
+                'Enter product details and confirm the price, unit, and stock before saving.',
+              ),
+          onInventory:
+              () => _openFeatureOverlay(
+                app,
+                OverlayView.inventory,
+                'inventory',
+                _inventoryFeatureKey,
+                'Inventory',
+                'Review listings, adjust quantities and availability, or add a product.',
+              ),
           onRegister: () => setState(() => overlay = OverlayView.registerStore),
-          onPromos: () => setState(() => overlay = OverlayView.promotions),
+          onPromos:
+              () => _openFeatureOverlay(
+                app,
+                OverlayView.promotions,
+                'promotions',
+                _promotionsFeatureKey,
+                'Promotions',
+                'Create an offer and check its review status here.',
+              ),
           onTour: () => setState(() => overlay = OverlayView.tourEditor),
           onStaff: () => setState(() => overlay = OverlayView.staff),
           onPin: () => setState(() => overlay = OverlayView.storePin),
@@ -456,10 +682,19 @@ class _LocentraShellState extends State<LocentraShell> {
               () => setState(() => overlay = OverlayView.notifications),
         ),
         1 => InventoryPage(
-          onAdd: () => setState(() => overlay = OverlayView.addProduct),
+          tutorialAnchorKey: _inventoryFeatureKey,
+          onAdd:
+              () => _openFeatureOverlay(
+                app,
+                OverlayView.addProduct,
+                'scan',
+                _scanFeatureKey,
+                'Add a product',
+                'Enter product details and confirm the price, unit, and stock before saving.',
+              ),
         ),
-        2 => const AddProductPage(),
-        3 => const PromotionsPage(),
+        2 => AddProductPage(tutorialAnchorKey: _scanFeatureKey),
+        3 => PromotionsPage(tutorialAnchorKey: _promotionsFeatureKey),
         _ => ProfilePage(
           onLogout:
               () => setState(() {
@@ -469,16 +704,27 @@ class _LocentraShellState extends State<LocentraShell> {
               }),
           onAdmin: () => setState(() => overlay = OverlayView.admin),
           onFeedback: () => setState(() => overlay = OverlayView.feedback),
+          onRegisterStore:
+              () => setState(() => overlay = OverlayView.registerStore),
+          tutorialAnchorKey: _profileFeatureKey,
         ),
       };
     }
 
     if (app.role == AppRole.admin) {
       return switch (tab) {
-        0 => const AdminPage(),
-        1 => SearchPage(onProduct: _openProduct, onStore: _openStore),
+        0 => AdminPage(
+          tutorialAnchorKey: _adminFeatureKey,
+          tutorialPromotionsKey: _adminPromotionsKey,
+        ),
+        1 => SearchPage(
+          onProduct: _openProduct,
+          onStore: _openStore,
+          tutorialAnchorKey: _searchFeatureKey,
+        ),
         2 => MapPage(
           onStore: _openStore,
+          tutorialAnchorKey: _mapFeatureKey,
           onRoute:
               (value) => setState(() {
                 store = value;
@@ -494,32 +740,54 @@ class _LocentraShellState extends State<LocentraShell> {
               }),
           onAdmin: () => setState(() => overlay = OverlayView.admin),
           onFeedback: () => setState(() => overlay = OverlayView.feedback),
+          onRegisterStore:
+              () => setState(() => overlay = OverlayView.registerStore),
+          tutorialAnchorKey: _profileFeatureKey,
         ),
       };
     }
 
     return switch (tab) {
       0 => HomePage(
-        onSearch: () => setState(() => tab = 1),
-        onMap: () => setState(() => tab = 2),
+        tutorialTitleKey: _homeTitleKey,
+        tutorialSearchKey: _homeSearchKey,
+        tutorialCameraKey: _homeCameraKey,
+        onSearch: () => _selectTab(1),
+        onMap: () => _selectTab(2),
         onStore: _openStore,
         onLocation: () => setState(() => overlay = OverlayView.location),
         onCameraSearch:
-            () => setState(() => overlay = OverlayView.cameraSearch),
-        onSaved: () => setState(() => tab = 3),
+            () => _openFeatureOverlay(
+              app,
+              OverlayView.cameraSearch,
+              'camera_search',
+              _cameraSearchKey,
+              'Search with a photo',
+              'Use the camera or gallery to get product suggestions. Review them before searching.',
+            ),
+        onSaved: () => _selectTab(3),
         onNotifications:
             () => setState(() => overlay = OverlayView.notifications),
       ),
-      1 => SearchPage(onProduct: _openProduct, onStore: _openStore),
+      1 => SearchPage(
+        onProduct: _openProduct,
+        onStore: _openStore,
+        tutorialAnchorKey: _searchFeatureKey,
+      ),
       2 => MapPage(
         onStore: _openStore,
+        tutorialAnchorKey: _mapFeatureKey,
         onRoute:
             (value) => setState(() {
               store = value;
               overlay = OverlayView.route;
             }),
       ),
-      3 => SavedPage(onProduct: _openProduct, onStore: _openStore),
+      3 => SavedPage(
+        onProduct: _openProduct,
+        onStore: _openStore,
+        tutorialAnchorKey: _savedFeatureKey,
+      ),
       _ => ProfilePage(
         onLogout:
             () => setState(() {
@@ -529,6 +797,9 @@ class _LocentraShellState extends State<LocentraShell> {
             }),
         onAdmin: () => setState(() => overlay = OverlayView.admin),
         onFeedback: () => setState(() => overlay = OverlayView.feedback),
+        onRegisterStore:
+            () => setState(() => overlay = OverlayView.registerStore),
+        tutorialAnchorKey: _profileFeatureKey,
       ),
     };
   }
@@ -574,7 +845,7 @@ class _LocentraShellState extends State<LocentraShell> {
         ),
       ];
     }
-    return const [
+    return [
       NavigationDestination(
         icon: Icon(Icons.home_outlined),
         selectedIcon: Icon(Icons.home),
@@ -582,6 +853,7 @@ class _LocentraShellState extends State<LocentraShell> {
       ),
       NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
       NavigationDestination(
+        key: _customerMapTabKey,
         icon: Icon(Icons.map_outlined),
         selectedIcon: Icon(Icons.map),
         label: 'Map',

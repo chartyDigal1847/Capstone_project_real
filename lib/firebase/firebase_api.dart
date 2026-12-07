@@ -177,7 +177,7 @@ class LocentraFirebaseApi {
     }
   }
 
-  Future<Map<String, dynamic>> _googleSignIn(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> _googleSignIn() async {
     try {
       final googleUser = await GoogleSignIn().signIn();
       if (googleUser == null) {
@@ -190,16 +190,7 @@ class LocentraFirebaseApi {
       );
       final result = await _auth.signInWithCredential(credential);
       final user = result.user!;
-      return {
-        'token': user.uid,
-        'user': await _userPayload(
-          user,
-          newAccountRole:
-              result.additionalUserInfo?.isNewUser == true
-                  ? '${data['role'] ?? 'customer'}'
-                  : null,
-        ),
-      };
+      return {'token': user.uid, 'user': await _userPayload(user)};
     } on ApiException {
       rethrow;
     } on PlatformException catch (error) {
@@ -211,17 +202,13 @@ class LocentraFirebaseApi {
     }
   }
 
-  Future<Map<String, dynamic>> _userPayload(
-    User user, {
-    String? newAccountRole,
-  }) async {
+  Future<Map<String, dynamic>> _userPayload(User user) async {
     // Auth registration can succeed even when the following Worker request is
     // interrupted. Repair the idempotent Worker-managed Firestore profile
     // before attempting the direct, rules-protected client read. This also
     // makes the profile Retry action repair accounts left half-registered.
     await LocentraWorker.request('/api/v1/auth/profile/bootstrap', {
       'name': user.displayName ?? '',
-      if (newAccountRole != null) 'role': newAccountRole,
     });
     final projectId = _db.app.options.projectId;
     final authUidMatches = _auth.currentUser?.uid == user.uid;
@@ -277,6 +264,7 @@ class LocentraFirebaseApi {
       'name': data['name'] ?? user.displayName ?? '',
       'email': data['email'] ?? user.email ?? '',
       'role': rawRole.trim().toLowerCase(),
+      'role_selection_pending': data['roleSelectionPending'] == true,
       'owned_store_ids': [...?(data['ownedStoreIds'] as List?)],
       'must_change_password': data['mustChangePassword'] == true,
       'member_store_ids': [
@@ -1270,9 +1258,15 @@ class LocentraFirebaseApi {
     }
     if (path == '/auth/password-reset') return _resetPassword(data);
     if (path == '/auth/password-change') return _changePassword(data);
-    if (path == '/auth/google-sign-in') return _googleSignIn(data);
+    if (path == '/auth/google-sign-in') return _googleSignIn();
     await _requireUser();
     final uid = _auth.currentUser!.uid;
+
+    if (path == '/auth/role-selection') {
+      return LocentraWorker.request('/api/v1/auth/profile/choose-role', {
+        'role': data['role'],
+      });
+    }
 
     if (path == '/stores') {
       return _call('submitStoreApplication', {
@@ -1843,18 +1837,10 @@ class LocentraFirebaseApi {
       );
       final user = credential.user!;
       await user.updateDisplayName('${data['name']}');
-      // Create the profile while the newly-created account is authenticated.
-      // If this is deferred until the first verified sign-in, bootstrapProfile
-      // has no role context and correctly defaults the account to customer.
-      // That made owner/staff registrations silently become customers.
-      final requestedRole =
-          '${data['role'] ?? 'customer'}'.trim().toLowerCase();
-      if (!const {'customer', 'owner', 'staff'}.contains(requestedRole)) {
-        throw ApiException('A valid account type is required.');
-      }
+      // New accounts always start as customers. The backend assigns owner
+      // access after store approval and staff access through membership grants.
       await LocentraWorker.request('/api/v1/auth/profile/bootstrap', {
         'name': '${data['name']}'.trim(),
-        'role': requestedRole,
       });
       await user.sendEmailVerification();
       await _auth.signOut();

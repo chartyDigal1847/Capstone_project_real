@@ -5,7 +5,6 @@
 // AppState does not need structural changes.
 
 import 'firebase/gateway.dart';
-import 'models.dart';
 
 class AuthRepository {
   AuthRepository(this.api);
@@ -26,13 +25,11 @@ class AuthRepository {
     required String name,
     required String email,
     required String password,
-    required AppRole role,
   }) async {
     final data = await api.post('/auth/register', {
       'name': name,
       'email': email,
       'password': password,
-      'role': role.name,
     });
     return Map<String, dynamic>.from(data as Map);
   }
@@ -47,10 +44,8 @@ class AuthRepository {
     return Map<String, dynamic>.from(data as Map);
   }
 
-  Future<Map<String, dynamic>> googleSignIn({AppRole? role}) async {
-    final data = await api.post('/auth/google-sign-in', {
-      if (role != null) 'role': role.name,
-    });
+  Future<Map<String, dynamic>> googleSignIn() async {
+    final data = await api.post('/auth/google-sign-in');
     return Map<String, dynamic>.from(data as Map);
   }
 }

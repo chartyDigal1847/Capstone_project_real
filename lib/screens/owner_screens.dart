@@ -83,6 +83,8 @@ class OwnerDashboard extends StatelessWidget {
     required this.onStaff,
     required this.onPin,
     required this.onNotifications,
+    this.tutorialTitleKey,
+    this.tutorialToolsKey,
   });
   final VoidCallback onAddProduct;
   final VoidCallback onInventory;
@@ -92,6 +94,8 @@ class OwnerDashboard extends StatelessWidget {
   final VoidCallback onStaff;
   final VoidCallback onPin;
   final VoidCallback onNotifications;
+  final GlobalKey? tutorialTitleKey;
+  final GlobalKey? tutorialToolsKey;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +115,7 @@ class OwnerDashboard extends StatelessWidget {
             app.role == AppRole.owner
                 ? 'Store owner workspace'
                 : 'Staff workspace',
+            tutorialAnchorKey: tutorialTitleKey,
             subtitle:
                 app.role == AppRole.staff
                     ? 'Staff workspace'
@@ -203,6 +208,7 @@ class OwnerDashboard extends StatelessWidget {
       children: [
         PageHeader(
           'Home',
+          tutorialAnchorKey: tutorialTitleKey,
           subtitle: store.name,
           trailing: NotificationBell(onTap: onNotifications),
         ),
@@ -298,7 +304,7 @@ class OwnerDashboard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-        const SectionHeading('Store tools'),
+        SectionHeading('Store tools', tutorialAnchorKey: tutorialToolsKey),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: GridView.count(
@@ -1375,8 +1381,9 @@ class _FeedbackPageState extends State<FeedbackPage> {
 }
 
 class AddProductPage extends StatefulWidget {
-  const AddProductPage({super.key, this.onBack});
+  const AddProductPage({super.key, this.onBack, this.tutorialAnchorKey});
   final VoidCallback? onBack;
+  final GlobalKey? tutorialAnchorKey;
 
   @override
   State<AddProductPage> createState() => _AddProductPageState();
@@ -1535,7 +1542,11 @@ class _AddProductPageState extends State<AddProductPage> {
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: [
-          PageHeader('Add product', onBack: widget.onBack),
+          PageHeader(
+            'Add product',
+            onBack: widget.onBack,
+            tutorialAnchorKey: widget.tutorialAnchorKey,
+          ),
           const EmptyNote(
             'Register a store first.',
             icon: Icons.storefront_outlined,
@@ -1547,7 +1558,11 @@ class _AddProductPageState extends State<AddProductPage> {
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: [
-          PageHeader('Add product', onBack: widget.onBack),
+          PageHeader(
+            'Add product',
+            onBack: widget.onBack,
+            tutorialAnchorKey: widget.tutorialAnchorKey,
+          ),
           const EmptyNote(
             'You do not have inventory access for this store.',
             icon: Icons.lock_outline,
@@ -1558,7 +1573,11 @@ class _AddProductPageState extends State<AddProductPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       children: [
-        PageHeader('Add product', onBack: widget.onBack),
+        PageHeader(
+          'Add product',
+          onBack: widget.onBack,
+          tutorialAnchorKey: widget.tutorialAnchorKey,
+        ),
         const InfoBanner(
           'Take a normal photo or scan a barcode if it has one. Suggestions are not inventory until you confirm identity, price and stock. Confirmed photos for new products are metadata-stripped and shown in the public catalog.',
           icon: Icons.photo_camera_outlined,
@@ -1838,9 +1857,15 @@ class _AddProductPageState extends State<AddProductPage> {
 }
 
 class InventoryPage extends StatefulWidget {
-  const InventoryPage({super.key, this.onBack, required this.onAdd});
+  const InventoryPage({
+    super.key,
+    this.onBack,
+    required this.onAdd,
+    this.tutorialAnchorKey,
+  });
   final VoidCallback? onBack;
   final VoidCallback onAdd;
+  final GlobalKey? tutorialAnchorKey;
 
   @override
   State<InventoryPage> createState() => _InventoryPageState();
@@ -1998,7 +2023,11 @@ class _InventoryPageState extends State<InventoryPage> {
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: [
-          PageHeader('Inventory', onBack: widget.onBack),
+          PageHeader(
+            'Inventory',
+            onBack: widget.onBack,
+            tutorialAnchorKey: widget.tutorialAnchorKey,
+          ),
           const EmptyNote(
             'You do not have inventory access for this store.',
             icon: Icons.lock_outline,
@@ -2019,6 +2048,7 @@ class _InventoryPageState extends State<InventoryPage> {
         PageHeader(
           'Inventory',
           onBack: widget.onBack,
+          tutorialAnchorKey: widget.tutorialAnchorKey,
           trailing: TextButton(
             onPressed: widget.onAdd,
             child: const Text('Add'),
@@ -2160,8 +2190,9 @@ class _InventoryPageState extends State<InventoryPage> {
 }
 
 class PromotionsPage extends StatefulWidget {
-  const PromotionsPage({super.key, this.onBack});
+  const PromotionsPage({super.key, this.onBack, this.tutorialAnchorKey});
   final VoidCallback? onBack;
+  final GlobalKey? tutorialAnchorKey;
 
   @override
   State<PromotionsPage> createState() => _PromotionsPageState();
@@ -2200,7 +2231,11 @@ class _PromotionsPageState extends State<PromotionsPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
-        PageHeader('Promotions', onBack: widget.onBack),
+        PageHeader(
+          'Promotions',
+          onBack: widget.onBack,
+          tutorialAnchorKey: widget.tutorialAnchorKey,
+        ),
         const InfoBanner(
           'Sponsored cards appear on Home after admin approval and only during the offer dates.',
           icon: Icons.campaign_outlined,
@@ -3816,8 +3851,15 @@ class _StaffPageState extends State<StaffPage> {
 }
 
 class AdminPage extends StatefulWidget {
-  const AdminPage({super.key, this.onBack});
+  const AdminPage({
+    super.key,
+    this.onBack,
+    this.tutorialAnchorKey,
+    this.tutorialPromotionsKey,
+  });
   final VoidCallback? onBack;
+  final GlobalKey? tutorialAnchorKey;
+  final GlobalKey? tutorialPromotionsKey;
 
   @override
   State<AdminPage> createState() => _AdminPageState();
@@ -3891,7 +3933,10 @@ class _AdminPageState extends State<AdminPage> {
   }
 
   List<Widget> _promotionReviewWidgets(AppState app) => [
-    const SectionHeading('Promotions'),
+    SectionHeading(
+      'Promotions',
+      tutorialAnchorKey: widget.tutorialPromotionsKey,
+    ),
     ...app.promotions.map(
       (promo) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
@@ -3943,6 +3988,7 @@ class _AdminPageState extends State<AdminPage> {
           'Admin review',
           onBack: widget.onBack,
           subtitle: 'Moderation',
+          tutorialAnchorKey: widget.tutorialAnchorKey,
         ),
         const Padding(
           padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -4064,66 +4110,13 @@ class _AdminPageState extends State<AdminPage> {
                         Text('${(percent * 100).toStringAsFixed(1)}%'),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      height: 28,
-                      width: double.infinity,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final total =
-                                limit.toDouble() <= 0 ? 1.0 : limit.toDouble();
-                            final usedWidth =
-                                constraints.maxWidth * chartUsed / total;
-                            final reservedWidth =
-                                constraints.maxWidth * chartReserved / total;
-                            return Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: ColoredBox(
-                                    color: leaf.withValues(alpha: 0.12),
-                                  ),
-                                ),
-                                Positioned(
-                                  left: 0,
-                                  top: 0,
-                                  bottom: 0,
-                                  width: usedWidth,
-                                  child: const ColoredBox(color: leafDark),
-                                ),
-                                Positioned(
-                                  left: usedWidth,
-                                  top: 0,
-                                  bottom: 0,
-                                  width: reservedWidth,
-                                  child: const ColoredBox(color: champagne),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 14,
-                      runSpacing: 6,
-                      children: [
-                        _StorageLegend(
-                          color: leafDark,
-                          label: 'Used ${_storageSize(chartUsed)}',
-                        ),
-                        _StorageLegend(
-                          color: champagne,
-                          label: 'Reserved ${_storageSize(chartReserved)}',
-                        ),
-                        _StorageLegend(
-                          color: leaf.withValues(alpha: 0.45),
-                          label: 'Available ${_storageSize(chartRemaining)}',
-                        ),
-                      ],
+                    const SizedBox(height: 14),
+                    _R2StorageBarChart(
+                      limitBytes: limit.toDouble(),
+                      usedBytes: chartUsed,
+                      reservedBytes: chartReserved,
+                      availableBytes: chartRemaining,
+                      formatBytes: _storageSize,
                     ),
                     const SizedBox(height: 10),
                     Text('Used: ${_storageSize(used)}'),
@@ -4384,27 +4377,109 @@ class _AdminPageState extends State<AdminPage> {
   }
 }
 
-class _StorageLegend extends StatelessWidget {
-  const _StorageLegend({required this.color, required this.label});
-  final Color color;
-  final String label;
+class _R2StorageBarChart extends StatelessWidget {
+  const _R2StorageBarChart({
+    required this.limitBytes,
+    required this.usedBytes,
+    required this.reservedBytes,
+    required this.availableBytes,
+    required this.formatBytes,
+  });
+
+  final double limitBytes;
+  final num usedBytes;
+  final num reservedBytes;
+  final num availableBytes;
+  final String Function(num) formatBytes;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Container(
-        width: 9,
-        height: 9,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(3),
-        ),
+  Widget build(BuildContext context) {
+    final scale = limitBytes > 0 ? limitBytes : 1.0;
+    return SizedBox(
+      height: 174,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          _R2StorageBar(
+            label: 'Used',
+            value: usedBytes,
+            scale: scale,
+            color: leafDark,
+            formatBytes: formatBytes,
+          ),
+          _R2StorageBar(
+            label: 'Reserved',
+            value: reservedBytes,
+            scale: scale,
+            color: champagne,
+            formatBytes: formatBytes,
+          ),
+          _R2StorageBar(
+            label: 'Available',
+            value: availableBytes,
+            scale: scale,
+            color: leaf.withValues(alpha: 0.45),
+            formatBytes: formatBytes,
+          ),
+        ],
       ),
-      const SizedBox(width: 5),
-      Text(label, style: const TextStyle(fontSize: 11, color: taupe)),
-    ],
-  );
+    );
+  }
+}
+
+class _R2StorageBar extends StatelessWidget {
+  const _R2StorageBar({
+    required this.label,
+    required this.value,
+    required this.scale,
+    required this.color,
+    required this.formatBytes,
+  });
+
+  final String label;
+  final num value;
+  final double scale;
+  final Color color;
+  final String Function(num) formatBytes;
+
+  @override
+  Widget build(BuildContext context) {
+    final fraction = (value / scale).clamp(0.0, 1.0).toDouble();
+    final barHeight =
+        fraction == 0 ? 2.0 : (112 * fraction).clamp(2.0, 112.0).toDouble();
+    return Expanded(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Text(
+            formatBytes(value),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 10, color: taupe),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 112,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                width: 34,
+                height: barHeight,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(7),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(label, style: const TextStyle(fontSize: 11, color: taupe)),
+        ],
+      ),
+    );
+  }
 }
 
 class _AdminQueueCount extends StatelessWidget {

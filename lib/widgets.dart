@@ -27,12 +27,14 @@ class PageHeader extends StatelessWidget {
     this.trailing,
     this.subtitle,
     this.onSubtitleTap,
+    this.tutorialAnchorKey,
   });
   final String title;
   final String? subtitle;
   final VoidCallback? onBack;
   final VoidCallback? onSubtitleTap;
   final Widget? trailing;
+  final GlobalKey? tutorialAnchorKey;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +63,7 @@ class PageHeader extends StatelessWidget {
       ],
     );
     return Padding(
+      key: tutorialAnchorKey,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       child: Row(
         children: [
@@ -137,12 +140,15 @@ class SectionHeading extends StatelessWidget {
     super.key,
     this.onTap,
     this.action = 'See all',
+    this.tutorialAnchorKey,
   });
   final String title;
   final VoidCallback? onTap;
   final String action;
+  final GlobalKey? tutorialAnchorKey;
   @override
   Widget build(BuildContext context) => Padding(
+    key: tutorialAnchorKey,
     padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
     child: Row(
       children: [
