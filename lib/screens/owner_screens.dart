@@ -2841,6 +2841,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
         ),
       );
     } catch (error) {
+      debugPrint('[panorama-upload] failed: $error');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

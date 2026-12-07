@@ -63,11 +63,29 @@ String shortErrorMessage(
     if (error.status == 401) return 'Please sign in again.';
     if (error.status == 403) return 'Access denied.';
     if (error.status == 404) return 'Not found.';
+    if (error.status == 409)
+      return message.isNotEmpty ? message : 'Conflict — please retry.';
+    if (error.status == 412) return message.isNotEmpty ? message : fallback;
+    if (error.status == 429) {
+      if (lower.contains('storage_limit_reached') ||
+          lower.contains('storage limit')) {
+        return 'Storage limit reached. Contact the administrator.';
+      }
+      return message.isNotEmpty
+          ? message
+          : 'Too many requests — wait a moment and retry.';
+    }
     if (error.status != null && error.status! >= 500) {
       return 'Service unavailable.';
     }
   }
-  if (message.isEmpty || message.length > 80) return fallback;
+  if (message.isEmpty) return fallback;
+  // Truncate long messages cleanly at a word boundary rather than hiding them.
+  if (message.length > 120) {
+    final cut = message.substring(0, 117);
+    final lastSpace = cut.lastIndexOf(' ');
+    return '${lastSpace > 60 ? cut.substring(0, lastSpace) : cut}…';
+  }
   return message;
 }
 
