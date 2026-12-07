@@ -180,12 +180,13 @@ class OwnerDashboard extends StatelessWidget {
           subtitle: 'Offers for review',
           onTap: onPromos,
         ),
-      DashTile(
-        icon: Icons.threesixty_outlined,
-        title: '360° tour',
-        subtitle: 'Linked store viewpoints',
-        onTap: onTour,
-      ),
+      if (app.role == AppRole.owner)
+        DashTile(
+          icon: Icons.threesixty_outlined,
+          title: '360° tour',
+          subtitle: 'Linked store viewpoints',
+          onTap: onTour,
+        ),
       if (app.role == AppRole.owner)
         DashTile(
           icon: Icons.group_outlined,
@@ -562,8 +563,6 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
   final city = TextEditingController();
   final address = TextEditingController();
   final landmark = TextEditingController();
-  final latitudeInput = TextEditingController();
-  final longitudeInput = TextEditingController();
   final schedule = TextEditingController(text: 'Daily 7:00 AM – 8:00 PM');
   StoreType type = StoreType.sariSari;
   bool isMobile = false;
@@ -583,7 +582,6 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
   String? cityError;
   String? barangayError;
   String? landmarkError;
-  String? coordinateError;
   bool submitting = false;
   int step = 0;
 
@@ -600,8 +598,6 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
     city.dispose();
     address.dispose();
     landmark.dispose();
-    latitudeInput.dispose();
-    longitudeInput.dispose();
     schedule.dispose();
     super.dispose();
   }
@@ -626,29 +622,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
         cityError =
             _selectedCity == null ? 'Choose a city or municipality.' : null;
         barangayError = _selectedBarangay == null ? 'Choose a barangay.' : null;
-        final latitudeText = latitudeInput.text.trim();
-        final longitudeText = longitudeInput.text.trim();
-        coordinateError = null;
-        if (latitudeText.isNotEmpty || longitudeText.isNotEmpty) {
-          final enteredLat = double.tryParse(latitudeText);
-          final enteredLng = double.tryParse(longitudeText);
-          if (enteredLat == null || enteredLng == null) {
-            coordinateError =
-                'Enter both latitude and longitude, or leave both blank.';
-          } else if (enteredLat < -90 ||
-              enteredLat > 90 ||
-              enteredLng < -180 ||
-              enteredLng > 180) {
-            coordinateError = 'Coordinates are outside the valid range.';
-          } else {
-            lat = enteredLat;
-            lng = enteredLng;
-          }
-        }
-        valid =
-            cityError == null &&
-            barangayError == null &&
-            coordinateError == null;
+        valid = cityError == null && barangayError == null;
       }
       if (valid) step++;
     });
@@ -662,14 +636,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
       lng = point.$2;
       mapCenterLat = point.$1;
       mapCenterLng = point.$2;
-      _syncCoordinateInputs();
     });
-  }
-
-  void _syncCoordinateInputs() {
-    latitudeInput.text = lat.toStringAsFixed(6);
-    longitudeInput.text = lng.toStringAsFixed(6);
-    coordinateError = null;
   }
 
   Future<T?> _chooseOfflineLocation<T>({
@@ -783,7 +750,6 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
         lng = selected.longitude!;
         mapCenterLat = selected.latitude!;
         mapCenterLng = selected.longitude!;
-        _syncCoordinateInputs();
       }
     });
   }
@@ -809,7 +775,6 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
         lng = newLng;
         mapCenterLat = newLat;
         mapCenterLng = newLng;
-        _syncCoordinateInputs();
       }
     });
   }
@@ -988,7 +953,6 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
               setState(() {
                 lat = pickedLat;
                 lng = pickedLng;
-                _syncCoordinateInputs();
               });
             },
             height: 320,
@@ -1077,74 +1041,10 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Selected pin: ${lat.toStringAsFixed(6)}, ${lng.toStringAsFixed(6)}\nThe selected pin coordinates are saved with your store. Drag or tap the map to set the storefront position.',
+                      'Map pin: ${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}\nBarangay centers are approximate. Adjust the pin to the storefront.',
                       style: const TextStyle(color: taupe, fontSize: 12),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Coordinates (optional)',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'The map fills these from your pin. You may enter both values manually if you have exact coordinates.',
-                      style: TextStyle(color: taupe, fontSize: 11),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: latitudeInput,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                            signed: true,
-                          ),
-                          decoration: const InputDecoration(
-                            labelText: 'Latitude',
-                          ),
-                          onChanged:
-                              (_) => setState(() => coordinateError = null),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          controller: longitudeInput,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                            signed: true,
-                          ),
-                          decoration: const InputDecoration(
-                            labelText: 'Longitude',
-                          ),
-                          onChanged:
-                              (_) => setState(() => coordinateError = null),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (coordinateError != null)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          coordinateError!,
-                          style: const TextStyle(color: clay, fontSize: 12),
-                        ),
-                      ),
-                    ),
                   const SizedBox(height: 6),
                   const Align(
                     alignment: Alignment.centerLeft,
@@ -2842,17 +2742,17 @@ class _TourEditorPageState extends State<TourEditorPage> {
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              shortErrorMessage(
-                error,
-                fallback:
-                    'Panorama upload could not be completed. Check your connection and R2 storage status, then retry.',
-              ),
-            ),
-          ),
-        );
+        final message =
+            error is ApiException && error.status == 403
+                ? error.message
+                : shortErrorMessage(
+                  error,
+                  fallback:
+                      'Panorama upload could not be completed. Check your connection and R2 storage status, then retry.',
+                );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
       }
     } finally {
       if (mounted) setState(() => uploadingPanorama = false);
@@ -3988,11 +3888,11 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final entries = [...app.auditLogs]..sort((a, b) {
-      final aTime = a.createdAt;
-      final bTime = b.createdAt;
-      if (aTime == null) return bTime == null ? 0 : 1;
-      if (bTime == null) return -1;
-      return bTime.compareTo(aTime);
+      final left = a.createdAt;
+      final right = b.createdAt;
+      if (left == null) return right == null ? 0 : 1;
+      if (right == null) return -1;
+      return right.compareTo(left);
     });
     return ListView(
       padding: const EdgeInsets.only(bottom: 28),
@@ -4046,7 +3946,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                     : entry.userId == null
                     ? 'User unavailable'
                     : 'User #${entry.userId}';
-            final happenedAt =
+            final when =
                 entry.createdAt == null
                     ? 'Time unavailable'
                     : entry.createdAt!.toLocal().toString().substring(0, 16);
@@ -4071,7 +3971,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '$actor · $happenedAt',
+                            '$actor · $when',
                             style: const TextStyle(color: taupe, fontSize: 11),
                           ),
                         ],
