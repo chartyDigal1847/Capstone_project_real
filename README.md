@@ -9,6 +9,7 @@ Philippine local store and product locator. Vendors publish listings; customers 
 - Local Cloudflare API Worker: `cloudflare/backend-worker/`
 - Separate upload and media gateway Worker: `cloudflare/worker/`
 - Migration, security, and free-tier planning: `docs/`
+- Current trial APK: `dist/` (regenerable builds under `build/` are not kept)
 
 The backend uses Firebase Authentication and Firestore with Cloudflare Workers and R2 for trusted operations.
 
@@ -22,50 +23,23 @@ The backend uses Firebase Authentication and Firestore with Cloudflare Workers a
 
 For physical-device or media-gateway setup, environment-specific ports, and emulator host addresses, follow [docs/OPERATIONS.md](docs/OPERATIONS.md). Never use emulator settings or local R2 simulation in a release build.
 
-### Docker toolchain
+## Building the trial APK
 
-Docker Desktop with Docker Compose is the easiest way to share a consistent
-build environment. The image pins Flutter 3.47.1 / Dart 3.13.1, Node.js
-24.14.1 / npm 11.11.0, Java 17, Android platform 36, Build Tools 36.0.0,
-NDK 28.2.13676358, and CMake 3.22.1. Gradle, Flutter packages, and Worker
-packages use the versions pinned in their checked-in wrapper and lock files.
+The Docker toolchain that previously lived in this repository has been removed. Builds now run directly on the host with Flutter 3.47.1, Java 17, and Android Build Tools 36.0.0.
 
-From PowerShell at the repository root, build the image and start a project
-shell:
+Release builds require the ignored `config/local.json`, `android/key.properties`, and release keystore to be in place on the host. Then run the guarded trial build used by this repository:
 
 ```powershell
-docker compose build
-docker compose run --rm locentra-dev
-```
-
-Inside the container, install dependencies from the lock files:
-
-```bash
-flutter pub get
-npm --prefix cloudflare/backend-worker ci
-npm --prefix cloudflare/worker ci
-```
-
-To build the signed trial APK, first keep your ignored `config/local.json`,
-`android/key.properties`, and release keystore in place on the host. Then run
-the same guarded trial build used by this repository:
-
-```bash
-flutter build apk --flavor trial --release --target-platform android-arm64 \
-  --dart-define=LOCENTRA_TRIAL_RELEASE=true \
-  --dart-define=LOCENTRA_BACKEND_URL="$LOCENTRA_BACKEND_URL" \
-  --dart-define-from-file=config/local.json \
-  --android-project-arg=locentraReleaseEnvironment=trial \
-  --android-project-arg=locentraReleaseProjectId=locentra-spark-trial-20261117 \
+flutter build apk --flavor trial --release --target-platform android-arm64 `
+  --dart-define=LOCENTRA_TRIAL_RELEASE=true `
+  --dart-define=LOCENTRA_BACKEND_URL="https://locentra-api-trial-20261117.digalcharty0.workers.dev" `
+  --dart-define-from-file=config/local.json `
+  --android-project-arg=locentraReleaseEnvironment=trial `
+  --android-project-arg=locentraReleaseProjectId=locentra-spark-trial-20261117 `
   --android-project-arg=locentraReleaseApplicationId=app.locentra.mobile
 ```
 
-The repository is mounted into the container, so APKs appear under the host
-project’s `build/` directory. Docker stores Gradle, Pub, npm, and Linux
-`node_modules` caches in named volumes. Local Mapbox configuration, signing
-keys, secrets, dependencies, and build outputs are excluded from the Docker
-image. The Docker files are not Flutter assets and are never bundled into the
-APK. See [docs/DOCKER_DEVELOPMENT.md](docs/DOCKER_DEVELOPMENT.md) for details.
+The APK appears under `build\app\outputs\apk\trial\release\`. After building, copy the APK you want to keep into `dist\` and delete the `build\` directory; it regenerates on the next build and otherwise grows to several gigabytes across flavors. Local Mapbox configuration, signing keys, secrets, and build outputs are never committed.
 
 ## Mapbox configuration
 

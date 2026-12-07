@@ -86,3 +86,6 @@ cloudflare/worker/.local-secrets/
 
 # Generated Kotlin files
 android/.kotlin/
+
+# Release APK kept locally only (too large for GitHub, which caps files at 100 MB)
+/dist/

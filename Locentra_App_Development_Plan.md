@@ -707,6 +707,7 @@ The previous plan reports that the Flutter app already uses Firebase Authenticat
 11. **Regression/security tests:** test all roles and negative cases in the Emulator Suite, Flutter integration tests and function tests. Include App Check failure, unauthorized resource IDs, replay/duplicate requests and upload spoofing.
 12. **Production rehearsal:** deploy to staging, seed test accounts, run device tests, verify backup/restore, test billing alerts and rehearse rollback.
 13. **Remove legacy server dependencies:** ✅ Removed the unused Laravel/PHP/Composer/Docker tree after checking Flutter, Firebase configuration, scripts, tests, and CI for references. Git history preserves the source; README and operations guidance now describe the Firebase-only runtime.
+    - ✅ The optional Docker development toolchain (`Dockerfile`, `docker-compose.yml`, `.dockerignore`, `docs/DOCKER_DEVELOPMENT.md`) was later removed as well; local and release builds run directly on the host with Flutter 3.47.1, Java 17, and Android Build Tools 36.0.0. Keep only the current trial APK in `dist/` and delete `build/` between builds.
 14. **Release:** build signed Android APK/AAB using production Firebase configuration, verify Play Integrity App Check, and monitor Firestore/Functions/Storage usage after rollout.
 
 ## 13. Enhanced Acceptance Checklist

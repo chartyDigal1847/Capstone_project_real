@@ -179,7 +179,15 @@ class LocentraFirebaseApi {
 
   Future<Map<String, dynamic>> _googleSignIn(Map<String, dynamic> data) async {
     try {
-      final googleUser = await GoogleSignIn().signIn();
+      final googleSignIn = GoogleSignIn();
+      // Sign out of the Google client first so the account picker is shown
+      // every time instead of silently reusing the previously chosen account.
+      try {
+        await googleSignIn.signOut();
+      } catch (_) {
+        // Ignore: no account is signed in yet on first use.
+      }
+      final googleUser = await googleSignIn.signIn();
       if (googleUser == null) {
         throw ApiException('Google sign-in was cancelled.');
       }
@@ -1775,6 +1783,13 @@ class LocentraFirebaseApi {
 
   Future<dynamic> delete(String path) async {
     if (path == '/auth/logout') {
+      // Also sign out of Google so the account picker shows on the next
+      // "Continue with Google" instead of reusing the current account.
+      try {
+        await GoogleSignIn().signOut();
+      } catch (_) {
+        // Ignore: Google may not have been used for this session.
+      }
       await _auth.signOut();
       return {'ok': true};
     }
