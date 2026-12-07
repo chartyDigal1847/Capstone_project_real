@@ -108,7 +108,9 @@ class OwnerDashboard extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 28),
         children: [
           PageHeader(
-            'Home',
+            app.role == AppRole.owner
+                ? 'Store owner workspace'
+                : 'Staff workspace',
             subtitle:
                 app.role == AppRole.staff
                     ? 'Staff workspace'
@@ -3888,6 +3890,50 @@ class _AdminPageState extends State<AdminPage> {
     }
   }
 
+  List<Widget> _promotionReviewWidgets(AppState app) => [
+    const SectionHeading('Promotions'),
+    ...app.promotions.map(
+      (promo) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+        child: SoftCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                promo.title,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              Text(
+                '${promo.offer} · ${promo.status.name}',
+                style: const TextStyle(color: taupe, fontSize: 12),
+              ),
+              Row(
+                children: [
+                  TextButton(
+                    onPressed:
+                        () => app.setPromotionStatus(
+                          promo,
+                          PromotionStatus.approved,
+                        ),
+                    child: const Text('Approve'),
+                  ),
+                  TextButton(
+                    onPressed:
+                        () => app.setPromotionStatus(
+                          promo,
+                          PromotionStatus.rejected,
+                        ),
+                    child: const Text('Reject'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
@@ -3905,6 +3951,7 @@ class _AdminPageState extends State<AdminPage> {
             icon: Icons.admin_panel_settings_outlined,
           ),
         ),
+        ..._promotionReviewWidgets(app),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
           child: LayoutBuilder(
@@ -4259,47 +4306,6 @@ class _AdminPageState extends State<AdminPage> {
                       },
                       child: const Text('Suspend'),
                     ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SectionHeading('Promotions'),
-        ...app.promotions.map(
-          (promo) => Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-            child: SoftCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    promo.title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    '${promo.offer} · ${promo.status.name}',
-                    style: const TextStyle(color: taupe, fontSize: 12),
-                  ),
-                  Row(
-                    children: [
-                      TextButton(
-                        onPressed:
-                            () => app.setPromotionStatus(
-                              promo,
-                              PromotionStatus.approved,
-                            ),
-                        child: const Text('Approve'),
-                      ),
-                      TextButton(
-                        onPressed:
-                            () => app.setPromotionStatus(
-                              promo,
-                              PromotionStatus.rejected,
-                            ),
-                        child: const Text('Reject'),
-                      ),
-                    ],
-                  ),
                 ],
               ),
             ),
