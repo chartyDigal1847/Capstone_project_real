@@ -283,9 +283,7 @@ class _LocentraShellState extends State<LocentraShell> {
       );
     } else if (app.currentUser?.mustChangePassword == true) {
       showNav = false;
-      body = ChangeInitialPasswordPage(
-        onComplete: () => setState(() {}),
-      );
+      body = ChangeInitialPasswordPage(onComplete: () => setState(() {}));
     } else {
       showNav = overlay == OverlayView.none;
       body = switch (overlay) {

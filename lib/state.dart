@@ -197,8 +197,7 @@ class AppState extends ChangeNotifier {
     return stores
         .where(
           (store) =>
-              store.ownerId == user.id &&
-              store.status != StoreStatus.approved,
+              store.ownerId == user.id && store.status != StoreStatus.approved,
         )
         .toList();
   }
@@ -620,15 +619,16 @@ class AppState extends ChangeNotifier {
 
   void _applyCatalog(Map data) {
     final ownerId = currentUser?.id;
-    final localApplications = ownerId == null
-        ? <Store>[]
-        : stores
-            .where(
-              (store) =>
-                  store.ownerId == ownerId &&
-                  store.status != StoreStatus.approved,
-            )
-            .toList();
+    final localApplications =
+        ownerId == null
+            ? <Store>[]
+            : stores
+                .where(
+                  (store) =>
+                      store.ownerId == ownerId &&
+                      store.status != StoreStatus.approved,
+                )
+                .toList();
     final catalogStores = [
       ...((data['stores'] as List?) ?? []).map(
         (e) => storeFromJson(Map<String, dynamic>.from(e)),

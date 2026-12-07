@@ -99,9 +99,10 @@ class OwnerDashboard extends StatelessWidget {
     final store = app.ownedStore();
     if (store == null) {
       final applications = app.storeApplications();
-      final pendingApplication = applications
-          .where((item) => item.status == StoreStatus.pending)
-          .firstOrNull;
+      final pendingApplication =
+          applications
+              .where((item) => item.status == StoreStatus.pending)
+              .firstOrNull;
       final latestApplication = applications.firstOrNull;
       return ListView(
         padding: const EdgeInsets.only(bottom: 28),

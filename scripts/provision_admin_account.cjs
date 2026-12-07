@@ -1,6 +1,7 @@
 /* Provision the explicitly allowlisted administrator without storing credentials
- * in source control. Requires GOOGLE_APPLICATION_CREDENTIALS and
- * ADMIN_TEMPORARY_PASSWORD in the process environment.
+ * in source control. Uses Google Application Default Credentials (for example,
+ * `gcloud auth application-default login`) or GOOGLE_APPLICATION_CREDENTIALS.
+ * ADMIN_TEMPORARY_PASSWORD is read only from the process environment.
  */
 const crypto = require('node:crypto');
 const admin = require('firebase-admin');
@@ -10,11 +11,7 @@ const temporaryPassword = process.env.ADMIN_TEMPORARY_PASSWORD;
 if (!temporaryPassword || temporaryPassword.length < 8) {
   throw new Error('Set ADMIN_TEMPORARY_PASSWORD to the temporary password (at least 8 characters).');
 }
-if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-  throw new Error('Set GOOGLE_APPLICATION_CREDENTIALS to a Firebase service-account JSON file.');
-}
-
-admin.initializeApp();
+admin.initializeApp({ projectId: 'capstone-project-561a2' });
 const auth = admin.auth();
 const db = admin.firestore();
 

@@ -2,10 +2,34 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Flutter with Mapbox",
+      "name": "Flutter Local (Profile)",
       "type": "dart",
       "request": "launch",
-      "program": "lib/main.dart"
+      "program": "lib/main.dart",
+      "flutterMode": "profile",
+      "toolArgs": [
+        "--flavor",
+        "local",
+        "--dart-define-from-file=config/local.json",
+        "--dart-define=LOCENTRA_BACKEND_URL=https://locentra-worker.deoris.workers.dev"
+      ]
+    },
+    {
+      "name": "Flutter Trial (Release)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "toolArgs": [
+        "--flavor",
+        "trial",
+        "--dart-define=LOCENTRA_TRIAL_RELEASE=true",
+        "--dart-define=LOCENTRA_BACKEND_URL=https://locentra-api-trial-20261117.digalcharty0.workers.dev",
+        "--dart-define-from-file=config/local.json",
+        "--android-project-arg=locentraReleaseEnvironment=trial",
+        "--android-project-arg=locentraReleaseProjectId=locentra-spark-trial-20261117",
+        "--android-project-arg=locentraReleaseApplicationId=app.locentra.mobile"
+      ]
     }
   ]
 }
