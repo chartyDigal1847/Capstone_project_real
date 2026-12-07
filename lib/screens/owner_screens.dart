@@ -2741,6 +2741,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
         ),
       );
     } catch (error) {
+      debugPrint('[panorama-upload] failed: $error');
       if (mounted) {
         final message =
             error is ApiException && error.status == 403
