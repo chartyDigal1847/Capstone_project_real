@@ -4014,9 +4014,7 @@ class _AdminPageState extends State<AdminPage> {
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
-                        Text(
-                          '${(percent * 100).toStringAsFixed(1)}%',
-                        ),
+                        Text('${(percent * 100).toStringAsFixed(1)}%'),
                       ],
                     ),
                     const SizedBox(height: 8),
