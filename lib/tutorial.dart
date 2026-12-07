@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -21,12 +22,15 @@ class TutorialCoach {
   static Future<void> showOnce({
     required BuildContext context,
     required String userId,
+    required String role,
     required String feature,
     required List<TutorialStep> steps,
   }) async {
     if (steps.isEmpty) return;
     final prefs = await SharedPreferences.getInstance();
     final seenKey = 'tutorial.$userId.$feature';
+    final skipRoleKey = 'tutorial.$userId.$role.skip_all';
+    if (prefs.getBool(skipRoleKey) ?? false) return;
     if (prefs.getBool(seenKey) ?? false) return;
     if (!context.mounted) return;
 
@@ -35,11 +39,12 @@ class TutorialCoach {
     var index = 0;
     var closed = false;
 
-    void close() {
+    Future<void> close({bool skipRole = false}) async {
       if (closed) return;
       closed = true;
       entry.remove();
-      prefs.setBool(seenKey, true);
+      await prefs.setBool(seenKey, true);
+      if (skipRole) await prefs.setBool(skipRoleKey, true);
     }
 
     entry = OverlayEntry(
@@ -48,10 +53,10 @@ class TutorialCoach {
             step: steps[index],
             index: index,
             total: steps.length,
-            onSkip: close,
+            onSkip: () => unawaited(close(skipRole: true)),
             onNext: () {
               if (index + 1 == steps.length) {
-                close();
+                unawaited(close());
               } else {
                 index++;
                 entry.markNeedsBuild();

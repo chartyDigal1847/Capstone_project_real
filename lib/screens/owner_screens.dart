@@ -379,7 +379,7 @@ class NotificationBell extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = AppScope.of(context).unreadNotificationCount;
     return IconButton(
-      tooltip: 'Notifications',
+      tooltip: 'Open and review account and store notifications.',
       onPressed: onTap,
       icon: Stack(
         clipBehavior: Clip.none,
@@ -2741,9 +2741,17 @@ class _TourEditorPageState extends State<TourEditorPage> {
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(shortErrorMessage(error))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              shortErrorMessage(
+                error,
+                fallback:
+                    'Panorama upload could not be completed. Check your connection and R2 storage status, then retry.',
+              ),
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => uploadingPanorama = false);
@@ -3651,7 +3659,8 @@ class _StaffPageState extends State<StaffPage> {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Remove staff',
+                              tooltip:
+                                  'Revoke this staff member’s access to the store.',
                               icon: const Icon(Icons.person_remove_outlined),
                               onPressed:
                                   canInvite

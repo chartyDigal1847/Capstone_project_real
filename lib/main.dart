@@ -250,6 +250,7 @@ class _LocentraShellState extends State<LocentraShell> {
       await TutorialCoach.showOnce(
         context: context,
         userId: uid,
+        role: app.role.name,
         feature: feature,
         steps: steps,
       );
@@ -811,23 +812,28 @@ class _LocentraShellState extends State<LocentraShell> {
           icon: Icon(Icons.dashboard_outlined),
           selectedIcon: Icon(Icons.dashboard),
           label: 'Home',
+          tooltip: 'Open the store dashboard and business tools.',
         ),
         NavigationDestination(
           icon: Icon(Icons.inventory_2_outlined),
           label: 'Inventory',
+          tooltip: 'Search and update store product listings.',
         ),
         NavigationDestination(
           icon: Icon(Icons.photo_camera_outlined),
           label: 'Scan',
+          tooltip: 'Add a product using a photo or manual details.',
         ),
         NavigationDestination(
           icon: Icon(Icons.campaign_outlined),
           label: 'Promos',
+          tooltip: 'Create and review store promotions.',
         ),
         NavigationDestination(
           icon: Icon(Icons.person_outline),
           selectedIcon: Icon(Icons.person),
           label: 'Profile',
+          tooltip: 'View account details and security options.',
         ),
       ];
     }
@@ -836,12 +842,22 @@ class _LocentraShellState extends State<LocentraShell> {
         NavigationDestination(
           icon: Icon(Icons.admin_panel_settings_outlined),
           label: 'Review',
+          tooltip: 'Review stores, promotions, reports, and system activity.',
         ),
-        NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
-        NavigationDestination(icon: Icon(Icons.map_outlined), label: 'Map'),
+        NavigationDestination(
+          icon: Icon(Icons.search),
+          label: 'Search',
+          tooltip: 'Search products and nearby listings.',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.map_outlined),
+          label: 'Map',
+          tooltip: 'Browse store locations and directions.',
+        ),
         NavigationDestination(
           icon: Icon(Icons.person_outline),
           label: 'Profile',
+          tooltip: 'View account details and security options.',
         ),
       ];
     }
@@ -850,23 +866,31 @@ class _LocentraShellState extends State<LocentraShell> {
         icon: Icon(Icons.home_outlined),
         selectedIcon: Icon(Icons.home),
         label: 'Home',
+        tooltip: 'Browse nearby stores and product suggestions.',
       ),
-      NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
+      NavigationDestination(
+        icon: Icon(Icons.search),
+        label: 'Search',
+        tooltip: 'Find products and nearby listings.',
+      ),
       NavigationDestination(
         key: _customerMapTabKey,
         icon: Icon(Icons.map_outlined),
         selectedIcon: Icon(Icons.map),
         label: 'Map',
+        tooltip: 'Browse store locations and directions.',
       ),
       NavigationDestination(
         icon: Icon(Icons.bookmark_border),
         selectedIcon: Icon(Icons.bookmark),
         label: 'Saved',
+        tooltip: 'Open products and stores you bookmarked.',
       ),
       NavigationDestination(
         icon: Icon(Icons.person_outline),
         selectedIcon: Icon(Icons.person),
         label: 'Profile',
+        tooltip: 'View account details and security options.',
       ),
     ];
   }

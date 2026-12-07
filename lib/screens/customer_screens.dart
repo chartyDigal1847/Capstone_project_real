@@ -80,7 +80,7 @@ class _HomePageState extends State<HomePage> {
               NotificationBell(onTap: widget.onNotifications),
               IconButton(
                 onPressed: widget.onSaved,
-                tooltip: 'Saved',
+                tooltip: 'Open your saved products and stores.',
                 icon: const Icon(Icons.favorite_border, color: charcoal),
               ),
             ],
@@ -93,33 +93,40 @@ class _HomePageState extends State<HomePage> {
             key: widget.tutorialSearchKey,
             onTap: widget.onSearch,
             borderRadius: BorderRadius.circular(28),
-            child: Container(
-              height: 48,
-              padding: const EdgeInsets.only(left: 16, right: 6),
-              decoration: BoxDecoration(
-                color: paper,
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: line),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.search, color: taupe),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text(
-                      'Search products, brands, aliases…',
-                      style: TextStyle(color: Color(0xFF99938A), fontSize: 13),
+            child: Tooltip(
+              message: 'Search products, brands, categories, and local terms.',
+              child: Container(
+                height: 48,
+                padding: const EdgeInsets.only(left: 16, right: 6),
+                decoration: BoxDecoration(
+                  color: paper,
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(color: line),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.search, color: taupe),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text(
+                        'Search products, brands, aliases…',
+                        style: TextStyle(
+                          color: Color(0xFF99938A),
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    key: widget.tutorialCameraKey,
-                    onPressed: widget.onCameraSearch,
-                    icon: const Icon(
-                      Icons.photo_camera_outlined,
-                      color: leafDark,
+                    IconButton(
+                      key: widget.tutorialCameraKey,
+                      onPressed: widget.onCameraSearch,
+                      tooltip: 'Find product suggestions from a photo.',
+                      icon: const Icon(
+                        Icons.photo_camera_outlined,
+                        color: leafDark,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -137,6 +144,7 @@ class _HomePageState extends State<HomePage> {
                     padding: const EdgeInsets.only(right: 8),
                     child: ActionChip(
                       label: Text(family.$1),
+                      tooltip: 'Browse products in ${family.$1}.',
                       onPressed: () {
                         AppScope.of(context)
                           ..setCategoryFilter(familyFilterValue(family.$2))
@@ -481,7 +489,7 @@ class _SearchPageState extends State<SearchPage> {
                 controller.text.isEmpty
                     ? null
                     : IconButton(
-                      tooltip: 'Clear',
+                      tooltip: 'Clear the current search text.',
                       onPressed: () {
                         controller.clear();
                         setState(() => activeQuery = '');
@@ -648,6 +656,7 @@ class _SearchPageState extends State<SearchPage> {
                         ),
                       ),
                       IconButton(
+                        tooltip: 'Open ${hit.store.name} seller details.',
                         onPressed: () => widget.onStore(hit.store),
                         icon: const Icon(Icons.storefront_outlined),
                       ),
@@ -907,7 +916,7 @@ class _MapPageState extends State<MapPage> {
                             ),
                           )
                           : IconButton(
-                            tooltip: 'Search places',
+                            tooltip: 'Search for this address or area.',
                             onPressed: () => _searchArea(app),
                             icon: const Icon(Icons.arrow_forward),
                           ),
@@ -1002,7 +1011,7 @@ class _MapPageState extends State<MapPage> {
                   shape: const CircleBorder(),
                   elevation: 2,
                   child: IconButton(
-                    tooltip: 'My location',
+                    tooltip: 'Center the map on your current location.',
                     onPressed: () => _goToMyLocation(app),
                     icon: const Icon(Icons.my_location, color: leafDark),
                   ),
