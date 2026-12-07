@@ -118,6 +118,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               left: 8,
               child: IconButton.filledTonal(
                 onPressed: widget.onBack,
+                tooltip: 'Back to the previous screen.',
                 icon: const Icon(Icons.arrow_back),
               ),
             ),
@@ -126,6 +127,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               right: 8,
               child: IconButton.filledTonal(
                 onPressed: () => app.toggleFavoriteProduct(widget.product.id),
+                tooltip:
+                    saved
+                        ? 'Remove this product from Saved.'
+                        : 'Save this product for later.',
                 icon: Icon(saved ? Icons.favorite : Icons.favorite_border),
               ),
             ),
@@ -305,6 +310,7 @@ class StoreDetailPage extends StatelessWidget {
               left: 8,
               child: IconButton.filledTonal(
                 onPressed: onBack,
+                tooltip: 'Back to the previous screen.',
                 icon: const Icon(Icons.arrow_back),
               ),
             ),
@@ -313,6 +319,10 @@ class StoreDetailPage extends StatelessWidget {
               right: 8,
               child: IconButton.filledTonal(
                 onPressed: () => app.toggleFavoriteStore(store.id),
+                tooltip:
+                    saved
+                        ? 'Remove this store from Saved.'
+                        : 'Save this store for later.',
                 icon: Icon(saved ? Icons.favorite : Icons.favorite_border),
               ),
             ),

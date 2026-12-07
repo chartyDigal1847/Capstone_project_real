@@ -45,10 +45,13 @@ async function authorize(db: FirestoreRest, uid: string, mediaType: string, tour
   const tours = await db.query("tours", [{ field: "numericId", op: "EQUAL", value: tourId }], 1);
   if (!tours.length) throw new ApiError(404, "Tour was not found.");
   const tour = documentData(tours[0])!;
+  if (tour.status !== "draft" && tour.status !== "published") {
+    throw new ApiError(412, "Panoramas can only be added to a draft or published tour.");
+  }
   const stores = await db.query("stores", [{ field: "numericId", op: "EQUAL", value: Number(tour.storeId) }], 1);
   if (!stores.length || documentData(stores[0])?.status !== "approved") throw new ApiError(412, "Only tours for approved stores can accept panoramas.");
   const store = documentData(stores[0])!;
-  if (role !== "admin" && (store.ownerUid !== uid || tour.ownerUid !== uid || tour.status !== "draft")) throw new ApiError(403, "Only the tour owner or an administrator can upload its panoramas.");
+  if (role !== "admin" && (store.ownerUid !== uid || tour.ownerUid !== uid)) throw new ApiError(403, "Only the tour owner or an administrator can upload its panoramas.");
 }
 
 export async function reserveMediaUpload(request: Request, env: Env, principal: Principal): Promise<Response> {
