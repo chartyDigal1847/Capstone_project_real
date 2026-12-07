@@ -34,6 +34,21 @@ Review [FREE_TIER_CAPACITY.md](FREE_TIER_CAPACITY.md) before any production prov
 - Define Firestore export and private R2 backup/retention schedules for the recovery objective. Perform a restore drill in a separate project before relying on backups. Do not create or enable Firebase Storage for this purpose.
 - For an incident, disable the affected callable or product through Firebase configuration, preserve relevant logs, and deploy a reviewed rollback. Validate the recovery in staging before restoring normal traffic.
 
+### Security incident intake and review
+
+- Users can submit a security concern from Profile. Treat reports marked `Security incident` as restricted operational information; discuss them only with administrators who need to investigate.
+- The administrator reviewing the report should record the report ID, time received, affected feature, severity, assigned reviewer, actions taken, and closure time in the approved incident record. Do not copy passwords, verification codes, or unnecessary personal data into that record.
+- Acknowledge credible access or privacy incidents promptly. Preserve relevant Worker, Firebase Auth, Firestore, and App Check logs before their retention window expires. Do not include credentials or private media paths in user-facing replies.
+- Contain an active issue by disabling the affected backend route or feature, revoke or adjust affected access, and rotate exposed credentials. Validate the fix in staging before restoring access, then document the outcome and any follow-up work.
+- Review unresolved security reports and relevant audit events during each admin review. The in-app report queue is an intake mechanism; it does not itself provide alerting, an SLA, or a complete incident case-management system.
+
+### Backup and restore evidence
+
+- Assign a named service owner to configure and monitor scheduled Firestore exports and private R2 backups/retention. Set the schedule and retention from the project recovery objectives and provider capabilities; this repository does not enable those provider-side schedules.
+- Keep backup access restricted and separate from routine application credentials. Record each successful backup's time, project/bucket, scope, and status without storing secrets in the app.
+- Before relying on a backup, restore it into an isolated project/bucket and verify representative documents, media objects, access controls, and application reads. Record the restore date, duration, results, and remediation items.
+- Repeat the restore drill after material schema, rules, or storage lifecycle changes. Do not mark checklist items 16–17 complete based only on a written procedure; retain evidence of an enabled schedule and a successful restore drill.
+
 ## Production readiness gaps
 
 The repository audit records unresolved work, including production project separation, Firebase Console setup, release identity/signing, backup restore verification, and emulator/CI checks that have not yet passed in this environment. Treat these as release gates; the presence of configuration files alone does not complete them.

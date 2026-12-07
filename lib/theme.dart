@@ -12,7 +12,7 @@ const champagne = Color(0xFFC4A56B);
 const clay = Color(0xFF9E514B);
 
 ThemeData locentraTheme() {
-  const radius = BorderRadius.all(Radius.circular(16));
+  const radius = BorderRadius.all(Radius.circular(18));
   return ThemeData(
     useMaterial3: true,
     scaffoldBackgroundColor: ivory,
@@ -52,7 +52,11 @@ ThemeData locentraTheme() {
       labelTextStyle: WidgetStatePropertyAll(
         TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
       ),
-      height: 66,
+      height: 72,
+      elevation: 2,
+      indicatorShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -60,7 +64,7 @@ ThemeData locentraTheme() {
         foregroundColor: paper,
         elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: radius),
-        minimumSize: const Size(0, 50),
+        minimumSize: const Size(0, 52),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
       ),
     ),
@@ -83,18 +87,18 @@ ThemeData locentraTheme() {
       filled: true,
       fillColor: paper,
       hintStyle: const TextStyle(color: Color(0xFF9A9388), fontSize: 13),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      constraints: const BoxConstraints(minHeight: 50),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      constraints: const BoxConstraints(minHeight: 54),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: line),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: line),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: leaf, width: 1.4),
       ),
     ),

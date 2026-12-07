@@ -42,9 +42,10 @@ class PageHeader extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontFamily: 'Georgia',
-            fontSize: 24,
-            height: 1.1,
+            fontFamily: 'Roboto',
+            fontSize: 25,
+            fontWeight: FontWeight.w700,
+            height: 1.12,
             color: charcoal,
           ),
         ),
@@ -60,7 +61,7 @@ class PageHeader extends StatelessWidget {
       ],
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       child: Row(
         children: [
           if (onBack != null)
@@ -79,7 +80,7 @@ class PageHeader extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: leafDark,
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(16),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x332E5A27),
@@ -142,15 +143,16 @@ class SectionHeading extends StatelessWidget {
   final String action;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
     child: Row(
       children: [
         Expanded(
           child: Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Georgia',
-              fontSize: 22,
+              fontFamily: 'Roboto',
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
               color: charcoal,
             ),
           ),
@@ -186,13 +188,13 @@ class SoftCard extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: line),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 14,
-            offset: Offset(0, 5),
+            color: Color(0x0A000000),
+            blurRadius: 18,
+            offset: Offset(0, 6),
           ),
         ],
       ),
@@ -206,7 +208,7 @@ class SoftCard extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(20),
             child: body,
           ),
         );

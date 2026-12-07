@@ -1308,6 +1308,20 @@ class ProfilePage extends StatelessWidget {
                   subtitle: 'Failed search, wrong pin, or stale stock',
                   onTap: onFeedback,
                 ),
+                const Divider(height: 1),
+                MenuRow(
+                  icon: Icons.shield_outlined,
+                  title: 'Security and privacy',
+                  subtitle: 'Account safety and privacy responsibilities',
+                  onTap: () => _showSecurityGuidance(context),
+                ),
+                const Divider(height: 1),
+                MenuRow(
+                  icon: Icons.report_gmailerrorred_outlined,
+                  title: 'Report a security concern',
+                  subtitle: 'Tell the team about suspected unauthorized access',
+                  onTap: () => _showSecurityIncidentForm(context, app),
+                ),
                 if (user.role == AppRole.admin) ...[
                   const Divider(height: 1),
                   MenuRow(
@@ -1377,4 +1391,114 @@ class ProfilePage extends StatelessWidget {
       ],
     );
   }
+}
+
+void _showSecurityGuidance(BuildContext context) {
+  showDialog<void>(
+    context: context,
+    builder:
+        (dialogContext) => AlertDialog(
+          title: const Text('Security and privacy'),
+          content: const SingleChildScrollView(
+            child: Text(
+              'Keep your sign-in credentials private and sign out on shared devices. '
+              'Only submit information needed to use Locentra. Do not include passwords, '
+              'verification codes, or payment details in reports. Your account role '
+              'controls which business and administration features you can access. '
+              'Report suspected unauthorized access promptly so the team can review it.',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+  );
+}
+
+Future<void> _showSecurityIncidentForm(
+  BuildContext context,
+  AppState app,
+) async {
+  final details = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+  var submitting = false;
+  await showDialog<void>(
+    context: context,
+    builder:
+        (dialogContext) => StatefulBuilder(
+          builder:
+              (dialogContext, setDialogState) => AlertDialog(
+                title: const Text('Report a security concern'),
+                content: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Describe what happened and when. Do not include passwords or verification codes.',
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: details,
+                        minLines: 3,
+                        maxLines: 6,
+                        maxLength: 400,
+                        decoration: const InputDecoration(
+                          labelText: 'Incident details',
+                        ),
+                        validator: (value) {
+                          final text = value?.trim() ?? '';
+                          if (text.length < 10) {
+                            return 'Enter at least 10 characters.';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed:
+                        submitting ? null : () => Navigator.pop(dialogContext),
+                    child: const Text('Cancel'),
+                  ),
+                  FilledButton(
+                    onPressed:
+                        submitting
+                            ? null
+                            : () async {
+                              if (!formKey.currentState!.validate()) return;
+                              setDialogState(() => submitting = true);
+                              final error = await app.addReport(
+                                'Security incident',
+                                details.text.trim(),
+                              );
+                              if (!dialogContext.mounted) return;
+                              if (error != null) {
+                                setDialogState(() => submitting = false);
+                                ScaffoldMessenger.of(
+                                  context,
+                                ).showSnackBar(SnackBar(content: Text(error)));
+                                return;
+                              }
+                              Navigator.pop(dialogContext);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Security concern submitted for administrator review.',
+                                  ),
+                                ),
+                              );
+                            },
+                    child: Text(submitting ? 'Submitting…' : 'Submit report'),
+                  ),
+                ],
+              ),
+        ),
+  );
+  details.dispose();
 }

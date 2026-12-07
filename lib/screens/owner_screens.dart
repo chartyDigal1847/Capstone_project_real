@@ -137,6 +137,20 @@ class OwnerDashboard extends StatelessWidget {
       );
     }
     final listings = app.listingsForStore(store.id);
+    final activeListings =
+        listings.where((item) => item.status == ListingStatus.active).toList();
+    final inStockCount =
+        activeListings
+            .where((item) => item.availability == Availability.inStock)
+            .length;
+    final lowStockCount =
+        activeListings
+            .where((item) => item.availability == Availability.low)
+            .length;
+    final unavailableCount =
+        activeListings
+            .where((item) => item.availability == Availability.unavailable)
+            .length;
     final actions = [
       if (app.canEditInventory(store)) ...[
         DashTile(
@@ -246,6 +260,41 @@ class OwnerDashboard extends StatelessWidget {
             ),
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+          child: GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.75,
+            children: [
+              _OwnerMetricCard(
+                icon: Icons.inventory_2_outlined,
+                label: 'Active listings',
+                value: '${activeListings.length}',
+              ),
+              _OwnerMetricCard(
+                icon: Icons.check_circle_outline,
+                label: 'In stock',
+                value: '$inStockCount',
+              ),
+              _OwnerMetricCard(
+                icon: Icons.warning_amber_rounded,
+                label: 'Low stock',
+                value: '$lowStockCount',
+                accent: champagne,
+              ),
+              _OwnerMetricCard(
+                icon: Icons.remove_shopping_cart_outlined,
+                label: 'Unavailable',
+                value: '$unavailableCount',
+                accent: clay,
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: 18),
         const SectionHeading('Store tools'),
         Padding(
@@ -256,13 +305,62 @@ class OwnerDashboard extends StatelessWidget {
             crossAxisCount: 2,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 0.92,
+            childAspectRatio: 1.45,
             children: actions,
           ),
         ),
       ],
     );
   }
+}
+
+class _OwnerMetricCard extends StatelessWidget {
+  const _OwnerMetricCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.accent = leafDark,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) => SoftCard(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    child: Row(
+      children: [
+        IconWell(icon, color: accent, size: 36),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: charcoal,
+                  height: 1,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 10, color: taupe),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class NotificationBell extends StatelessWidget {
@@ -3728,8 +3826,9 @@ class _AdminPageState extends State<AdminPage> {
   Future<Map<String, dynamic>>? _storageQuota;
 
   String _storageErrorMessage(Object error, String fallback) {
-    if (error is ApiException)
+    if (error is ApiException) {
       return shortErrorMessage(error, fallback: fallback);
+    }
     return shortErrorMessage(error, fallback: fallback);
   }
 
@@ -3806,6 +3905,57 @@ class _AdminPageState extends State<AdminPage> {
             icon: Icons.admin_panel_settings_outlined,
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final cardWidth = (constraints.maxWidth - 12) / 2;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _AdminQueueCount(
+                    width: cardWidth,
+                    icon: Icons.storefront_outlined,
+                    label: 'Pending stores',
+                    count:
+                        app.stores
+                            .where((s) => s.status == StoreStatus.pending)
+                            .length,
+                  ),
+                  _AdminQueueCount(
+                    width: cardWidth,
+                    icon: Icons.local_offer_outlined,
+                    label: 'Pending offers',
+                    count:
+                        app.promotions
+                            .where((p) => p.status == PromotionStatus.pending)
+                            .length,
+                  ),
+                  _AdminQueueCount(
+                    width: cardWidth,
+                    icon: Icons.flag_outlined,
+                    label: 'Open reports',
+                    count: app.reports.where((r) => !r.resolved).length,
+                  ),
+                  _AdminQueueCount(
+                    width: cardWidth,
+                    icon: Icons.shield_outlined,
+                    label: 'Security reports',
+                    count:
+                        app.reports
+                            .where(
+                              (r) =>
+                                  !r.resolved &&
+                                  r.target == 'Security incident',
+                            )
+                            .length,
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
         const SectionHeading('R2 storage'),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
@@ -3843,6 +3993,15 @@ class _AdminPageState extends State<AdminPage> {
               final latestAt = data['lastReconciledAt'] as String? ?? 'Never';
               final activity =
                   (data['recentActivity'] as List? ?? const []).cast<Map>();
+              final chartUsed = used.toDouble().clamp(0, limit.toDouble());
+              final chartReserved = reserved.toDouble().clamp(
+                0,
+                (limit.toDouble() - chartUsed).clamp(0, limit.toDouble()),
+              );
+              final chartRemaining = (limit.toDouble() -
+                      chartUsed -
+                      chartReserved)
+                  .clamp(0, limit.toDouble());
               return SoftCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3856,12 +4015,71 @@ class _AdminPageState extends State<AdminPage> {
                           ),
                         ),
                         Text(
-                          '${(data['usagePercent'] as num? ?? 0).toStringAsFixed(1)}%',
+                          '${(percent * 100).toStringAsFixed(1)}%',
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
-                    LinearProgressIndicator(value: percent),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 28,
+                      width: double.infinity,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final total =
+                                limit.toDouble() <= 0 ? 1.0 : limit.toDouble();
+                            final usedWidth =
+                                constraints.maxWidth * chartUsed / total;
+                            final reservedWidth =
+                                constraints.maxWidth * chartReserved / total;
+                            return Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: ColoredBox(
+                                    color: leaf.withValues(alpha: 0.12),
+                                  ),
+                                ),
+                                Positioned(
+                                  left: 0,
+                                  top: 0,
+                                  bottom: 0,
+                                  width: usedWidth,
+                                  child: const ColoredBox(color: leafDark),
+                                ),
+                                Positioned(
+                                  left: usedWidth,
+                                  top: 0,
+                                  bottom: 0,
+                                  width: reservedWidth,
+                                  child: const ColoredBox(color: champagne),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 14,
+                      runSpacing: 6,
+                      children: [
+                        _StorageLegend(
+                          color: leafDark,
+                          label: 'Used ${_storageSize(chartUsed)}',
+                        ),
+                        _StorageLegend(
+                          color: champagne,
+                          label: 'Reserved ${_storageSize(chartReserved)}',
+                        ),
+                        _StorageLegend(
+                          color: leaf.withValues(alpha: 0.45),
+                          label: 'Available ${_storageSize(chartRemaining)}',
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     Text('Used: ${_storageSize(used)}'),
                     Text('Reserved: ${_storageSize(reserved)}'),
@@ -4160,6 +4378,62 @@ class _AdminPageState extends State<AdminPage> {
       ],
     );
   }
+}
+
+class _StorageLegend extends StatelessWidget {
+  const _StorageLegend({required this.color, required this.label});
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 9,
+        height: 9,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(3),
+        ),
+      ),
+      const SizedBox(width: 5),
+      Text(label, style: const TextStyle(fontSize: 11, color: taupe)),
+    ],
+  );
+}
+
+class _AdminQueueCount extends StatelessWidget {
+  const _AdminQueueCount({
+    required this.width,
+    required this.icon,
+    required this.label,
+    required this.count,
+  });
+  final double width;
+  final IconData icon;
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: SoftCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 19, color: leafDark),
+          const SizedBox(height: 10),
+          Text(
+            '$count',
+            style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w700),
+          ),
+          Text(label, style: const TextStyle(fontSize: 11, color: taupe)),
+        ],
+      ),
+    ),
+  );
 }
 
 String _sessionStatus(AppState app, Store store) {
