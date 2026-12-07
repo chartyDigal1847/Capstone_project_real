@@ -305,7 +305,7 @@ integration("Local Auth and Firestore emulator workflows", () => {
     const owner = await newUser("store-owner");
     const staff = await newUser("store-staff");
     const admin = await newUser("store-admin");
-    await api(owner.idToken, "/api/v1/auth/profile/bootstrap", {});
+    await api(owner.idToken, "/api/v1/auth/profile/bootstrap", { role: "owner" });
     await api(staff.idToken, "/api/v1/auth/profile/bootstrap", {});
     await api(admin.idToken, "/api/v1/auth/profile/bootstrap", {});
     const application = await api(owner.idToken, "/api/v1/stores/applications", {
@@ -339,6 +339,7 @@ integration("Local Auth and Firestore emulator workflows", () => {
       location: true,
     });
     expect(membership.response.status).toBe(200);
+    expect(documentData(await db.get(`users/${staff.localId}`))?.role).toBe("staff");
     const directory = await api(owner.idToken, "/api/v1/stores/members", { storeId: application.data.id });
     expect(directory.data.members).toHaveLength(1);
     expect((directory.data.members as Array<{ store_grants: Array<{ inventory: boolean }> }>)[0].store_grants[0].inventory).toBe(true);

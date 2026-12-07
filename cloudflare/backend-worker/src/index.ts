@@ -309,7 +309,7 @@ async function bootstrapProfile(request: Request, env: Env, principal: Principal
         currentDocument: { exists: false },
       };
       await store.commit([write]);
-      return Response.json({ ok: true, created: true, uid: principal.uid, role: "customer" }, { headers: { "Cache-Control": "no-store" } });
+      return Response.json({ ok: true, created: true, uid: principal.uid, role: requestedRole }, { headers: { "Cache-Control": "no-store" } });
     } catch (error) {
       if (error instanceof FirestoreRestError && ["ALREADY_EXISTS", "ABORTED", "FAILED_PRECONDITION"].includes(error.code)) {
         const existing = await store.get(`users/${principal.uid}`);

@@ -1806,6 +1806,19 @@ class LocentraFirebaseApi {
       );
       final user = credential.user!;
       await user.updateDisplayName('${data['name']}');
+      // Create the profile while the newly-created account is authenticated.
+      // If this is deferred until the first verified sign-in, bootstrapProfile
+      // has no role context and correctly defaults the account to customer.
+      // That made owner/staff registrations silently become customers.
+      final requestedRole =
+          '${data['role'] ?? 'customer'}'.trim().toLowerCase();
+      if (!const {'customer', 'owner', 'staff'}.contains(requestedRole)) {
+        throw ApiException('A valid account type is required.');
+      }
+      await LocentraWorker.request('/api/v1/auth/profile/bootstrap', {
+        'name': '${data['name']}'.trim(),
+        'role': requestedRole,
+      });
       await user.sendEmailVerification();
       await _auth.signOut();
       return {'verificationRequired': true, 'email': user.email};
