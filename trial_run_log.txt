@@ -1,0 +1,269 @@
+Launching lib\main.dart on Infinix X6873 in profile mode...
+Running Gradle task 'assembleTrialProfile'...                   
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/C:/Users/User/.gradle/wrapper/dists/gradle-8.14-bin/38aieal9i53h9rfe7vjup95b9/gradle-8.14/lib/native-platform-0.22-milestone-28.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Warning: Flutter support for your project's Gradle version (8.14.0) will soon be dropped. Please upgrade your Gradle version to a version of at least 9.1.0 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at C:\Users\User\Documents\STUDIES\codes\3rdYear 1stsem\test  2\Capstone_project_real\android/gradle/wrapper/gradle-wrapper.properties. 
+For more information, see https://docs.gradle.org/current/userguide/gradle_wrapper.html.
+
+Warning: Flutter support for your project's Android Gradle Plugin version (Android Gradle Plugin version 8.13.2) will soon be dropped. Please upgrade your Android Gradle Plugin version to a version of at least Android Gradle Plugin version 9.0.1 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (C:\Users\User\Documents\STUDIES\codes\3rdYear 1stsem\test  2\Capstone_project_real\android/settings.gradle), by a plugin with the id of com.android.application. 
+If you don't see a plugins block, your project was likely created with an older template version. In this case it is most likely defined in the top-level build.gradle file (C:\Users\User\Documents\STUDIES\codes\3rdYear 1stsem\test  2\Capstone_project_real\android/build.gradle) by the following line in the dependencies block of the buildscript: "classpath 'com.android.tools.build:gradle:<version>'".
+
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+Running Gradle task 'assembleTrialProfile'...                      90.1s
+ΓêÜ Built build\app\outputs\flutter-apk\app-trial-profile.apk (166.4MB)
+Installing build\app\outputs\flutter-apk\app-trial-profile.apk...     
+I/flutter (21377): [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+I/flutter (21377): Mapbox public token loaded from --dart-define
+I/flutter (21377): Firebase bootstrap failed: Bad state: Debug builds must explicitly enable Firebase emulators. Refusing to connect a debug app to a production Firebase project.
+I/flutter (21377): #0      validateFirebaseBootstrapConfiguration (package:locentra/firebase/bootstrap.dart:48:5)
+I/flutter (21377): #1      initLocentraFirebase (package:locentra/firebase/bootstrap.dart:92:3)
+I/flutter (21377): #2      AppState._bootstrap (package:locentra/state.dart:226:29)
+I/flutter (21377): #3      AppState.bootstrap (package:locentra/state.dart:219:36)
+I/flutter (21377): #4      _LocentraRootState.initState (package:locentra/main.dart:45:11)
+I/flutter (21377): #5      StatefulElement._firstBuild (package:flutter/src/widgets/framework.dart:5963:55)
+I/flutter (21377): #6      ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #7      Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #8      Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #9      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5854:16)
+I/flutter (21377): #10     Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+I/flutter (21377): #11     ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5812:5)
+I/flutter (21377): #12     ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #13     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #14     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #15     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5854:16)
+I/flutter (21377): #16     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+I/flutter (21377): #17     Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+I/flutter (21377): #18     ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5812:5)
+I/flutter (21377): #19     StatefulElement._firstBuild (package:flutter/src/widgets/framework.dart:5986:11)
+I/flutter (21377): #20     ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #21     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #22     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #23     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5854:16)
+I/flutter (21377): #24     Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+I/flutter (21377): #25     ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5812:5)
+I/flutter (21377): #26     ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #27     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #28     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #29     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5854:16)
+I/flutter (21377): #30     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+I/flutter (21377): #31     Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+I/flutter (21377): #32     ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5812:5)
+I/flutter (21377): #33     StatefulElement._firstBuild (package:flutter/src/widgets/framework.dart:5986:11)
+I/flutter (21377): #34     ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #35     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #36     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #37     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5854:16)
+I/flutter (21377): #38     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+I/flutter (21377): #39     Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+I/flutter (21377): #40     ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5812:5)
+I/flutter (21377): #41     StatefulElement._firstBuild (package:flutter/src/widgets/framework.dart:5986:11)
+I/flutter (21377): #42     ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #43     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #44     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #45     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5854:16)
+I/flutter (21377): #46     Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+I/flutter (21377): #47     ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5812:5)
+I/flutter (21377): #48     ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #49     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #50     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #51     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5854:16)
+I/flutter (21377): #52     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+I/flutter (21377): #53     Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+I/flutter (21377): #54     ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5812:5)
+I/flutter (21377): #55     StatefulElement._firstBuild (package:flutter/src/widgets/framework.dart:5986:11)
+I/flutter (21377): #56     ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #57     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #58     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #59     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5854:16)
+I/flutter (21377): #60     Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+I/flutter (21377): #61     ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5812:5)
+I/flutter (21377): #62     ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #63     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #64     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #65     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5854:16)
+I/flutter (21377): #66     Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+I/flutter (21377): #67     ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5812:5)
+I/flutter (21377): #68     ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #69     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #70     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #71     _RawViewElement._updateChild (package:flutter/src/widgets/view.dart:488:16)
+I/flutter (21377): #72     _RawViewElement.mount (package:flutter/src/widgets/view.dart:511:5)
+I/flutter (21377): #73     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #74     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #75     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5854:16)
+I/flutter (21377): #76     Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+I/flutter (21377): #77     ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5812:5)
+I/flutter (21377): #78     ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #79     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #80     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #81     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5854:16)
+I/flutter (21377): #82     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5995:11)
+I/flutter (21377): #83     Element.rebuild (package:flutter/src/widgets/framework.dart:5542:7)
+I/flutter (21377): #84     ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5812:5)
+I/flutter (21377): #85     StatefulElement._firstBuild (package:flutter/src/widgets/framework.dart:5986:11)
+I/flutter (21377): #86     ComponentElement.mount (package:flutter/src/widgets/framework.dart:5806:5)
+I/flutter (21377): #87     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4600:20)
+I/flutter (21377): #88     Element.updateChild (package:flutter/src/widgets/framework.dart:4072:18)
+I/flutter (21377): #89     RootElement._rebuild (package:flutter/src/widgets/binding.dart:2091:16)
+I/flutter (21377): #90     RootElement.mount (package:flutter/src/widgets/binding.dart:2060:5)
+I/flutter (21377): #91     RootWidget.attach.<anonymous closure> (package:flutter/src/widgets/binding.dart:2013:18)
+I/flutter (21377): #92     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3114:19)
+I/flutter (21377): #93     RootWidget.attach (package:flutter/src/widgets/binding.dart:2012:13)
+I/flutter (21377): #94     WidgetsBinding.attachToBuildOwner (package:flutter/src/widgets/binding.dart:1688:27)
+I/flutter (21377): #95     WidgetsBinding.attachRootWidget (package:flutter/src/widgets/binding.dart:1673:5)
+I/flutter (21377): #96     WidgetsBinding.scheduleAttachRootWidget.<anonymous closure> (package:flutter/src/widgets/binding.dart:1659:7)
+I/flutter (21377): #97     Timer._createTimer.<anonymous closure> (dart:async-patch/timer_patch.dart:18:15)
+I/flutter (21377): #98     _Timer._runTimers (dart:isolate-patch/timer_impl.dart:423:19)
+I/flutter (21377): #99     _Timer._handleMessage (dart:isolate-patch/timer_impl.dart:454:5)
+I/flutter (21377): #100    _RawReceivePort._handleMessage (dart:isolate-patch/isolate_patch.dart:192:12)
+I/flutter (21377): 
+Installing build\app\outputs\flutter-apk\app-trial-profile.apk...         7.3s
+I/flutter (21627): [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+I/flutter (21627): Mapbox public token loaded from --dart-define
+I/flutter (21627): [firebase-bootstrap] verified configured project=locentra-spark-trial-20261117
+
+Flutter run key commands.
+h List all available interactive commands.
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on Infinix X6873 is available at: http://127.0.0.1:57325/Wji1AaQV40E=/
+The Flutter DevTools debugger and profiler on Infinix X6873 is available at: http://127.0.0.1:57325/Wji1AaQV40E=/devtools/?uri=ws://127.0.0.1:57325/Wji1AaQV40E=/ws
+I/locentra.mobile(21627): Compiler allocated 6846KB to compile void android.view.ViewRootImpl.performTraversals()
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=751.25, y[0]=2532.25, rawx[0]=751.25, rawy[0]=2532.25, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199570780, downTime=199570780, deviceId=5, source=0x1002, displayId=0, eventId=76813445 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#1](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#1](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=751.25, y[0]=2532.25, rawx[0]=751.25, rawy[0]=2532.25, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199570903, downTime=199570780, deviceId=5, source=0x1002, displayId=0, eventId=192162883 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : requestIntegrityToken(IntegrityTokenRequest{nonce=AUgMMhSTZ4X0j5r71wFgcRRbjjrzGx1jkohKrW7nhprIYh4_go9wa4PYCF6A520zhbaPSqyX78fVmcE0n85yfVcWTQnZFHBfXRDZ42UnMF6xBOONaewj1LwwIMHGND-CuWZeGUaJIS1mwDzd9vkdKpK45z6wsmJO_vAlNtZ_v6rSbR0=, cloudProjectNumber=295175740638, network=null})
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : Initiate binding to the service.
+I/locentra.mobile(21627): AssetManager2(0xb400007a24b06878) locale list changing from [] to [en-US]
+I/locentra.mobile(21627): AssetManager2(0xb400007a24b12d58) locale list changing from [] to [en-US]
+I/locentra.mobile(21627): AssetManager2(0xb400007a24b11db8) locale list changing from [] to [en-US]
+I/locentra.mobile(21627): AssetManager2(0xb400007a24b15f58) locale list changing from [] to [en-US]
+I/locentra.mobile(21627): AssetManager2(0xb400007a24b139d8) locale list changing from [] to [en-US]
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : ServiceConnectionImpl.onServiceConnected(ComponentInfo{com.android.vending/com.google.android.finsky.integrityservice.IntegrityService})
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : linkToDeath
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=270.0, y[0]=743.0, rawx[0]=270.0, rawy[0]=743.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199574295, downTime=199574295, deviceId=5, source=0x1002, displayId=0, eventId=232153254 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=270.0, y[0]=743.0, rawx[0]=270.0, rawy[0]=743.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199574446, downTime=199574295, deviceId=5, source=0x1002, displayId=0, eventId=167046935 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/ImeTracker(21627): app.locentra.mobile:26b8b51e: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+E/locentra.mobile(21627): Invalid resource ID 0x00000001.
+I/AssistStructure(21627): Flattened final assist data: 416 bytes, containing 1 windows, 3 views
+I/InsetsController(21627): Skip the IME show animation = false
+W/InteractionJankMonitor(21627): Initializing without READ_DEVICE_CONFIG permission. enabled=false, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=app.locentra.mobile
+I/ImeTracker(21627): app.locentra.mobile:26b8b51e: onShown
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=233.5, y[0]=766.75, rawx[0]=233.5, rawy[0]=766.75, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199574984, downTime=199574984, deviceId=5, source=0x1002, displayId=0, eventId=136642617 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/ImeTracker(21627): app.locentra.mobile:77774d9d: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+I/ImeTracker(21627): app.locentra.mobile:77774d9d: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#1](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#1](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#1](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=233.5, y[0]=766.75, rawx[0]=233.5, rawy[0]=766.75, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199575671, downTime=199574984, deviceId=5, source=0x1002, displayId=0, eventId=662762845 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#1](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#1](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#1](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#1](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+I/PlayCore(21627): UID: [10350]  PID: [21627] OnRequestIntegrityTokenCallback : onRequestIntegrityToken
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : Unbind from service.
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=144.5, y[0]=675.75, rawx[0]=144.5, rawy[0]=675.75, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199576180, downTime=199576180, deviceId=5, source=0x1002, displayId=0, eventId=594177565 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=144.5, y[0]=675.75, rawx[0]=144.5, rawy[0]=675.75, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199576288, downTime=199576180, deviceId=5, source=0x1002, displayId=0, eventId=375629047 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/ImeTracker(21627): app.locentra.mobile:52560166: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+I/ImeTracker(21627): app.locentra.mobile:52560166: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+I/PowerHalMgrImpl(21627): perfLockAcq is supported. 
+I/ImeTracker(21627): system_server:7bf19e60: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+I/locentra.mobile(21627): Background concurrent mark compact GC freed 21MB AllocSpace bytes, 49(1556KB) LOS objects, 63% free, 7113KB/18MB, paused 146us,11.025ms total 94.103ms
+I/BpBinder(21627): onLastStrongRef automatically unlinking death recipients: 
+W/FinalizerDaemon(21627): type=1400 audit(0.0:1623686): avc:  denied  { getopt } for  path="/dev/socket/usap_pool_primary" scontext=u:r:untrusted_app:s0:c94,c257,c512,c768 tcontext=u:r:zygote:s0 tclass=unix_stream_socket permissive=0 app=app.locentra.mobile
+I/AutofillManager(21627): onInvisibleForAutofill(): expiringResponse
+W/WindowOnBackDispatcher(21627): sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@3ddaa9b
+I/FA      (21627): Application backgrounded at: timestamp_millis: 1796644299311
+W/libc    (21627): Access denied finding property "ro.vendor.mtk.gpud.mm.fbc.disable"
+W/libc    (21627): Access denied finding property "ro.vendor.mtk.gpud.mm.fbc.disable"
+W/libc    (21627): Access denied finding property "ro.vendor.mtk.gpud.mm.fbc.disable"
+W/libc    (21627): Access denied finding property "ro.vendor.mtk.gpud.mm.fbc.disable"
+E/locentra.mobile(21627): Usage not permitted! format = 0x38, permitted usage bits = 0x53ff,usage = 0xb00, invalid usage bits: 0x800
+E/mali_gralloc(21627): ERROR: Unrecognized and/or unsupported format 0x38 and usage 0xb00
+E/locentra.mobile(21627): Usage not permitted! format = 0x3b, permitted usage bits = 0x101d7f7ff,usage = 0xb00, invalid usage bits: 0x800
+E/mali_gralloc(21627): ERROR: Unrecognized and/or unsupported format 0x3b and usage 0xb00
+W/libc    (21627): Access denied finding property "ro.vendor.mtk.gpud.mm.fbc.disable"
+W/libc    (21627): Access denied finding property "ro.vendor.mtk.gpud.mm.fbc.disable"
+W/libc    (21627): Access denied finding property "ro.vendor.mtk.gpud.mm.fbc.disable"
+W/libc    (21627): Access denied finding property "ro.vendor.mtk.gpud.mm.fbc.disable"
+E/locentra.mobile(21627): Usage not permitted! format = 0x38, permitted usage bits = 0x53ff,usage = 0xb00, invalid usage bits: 0x800
+E/mali_gralloc(21627): ERROR: Unrecognized and/or unsupported format 0x38 and usage 0xb00
+E/locentra.mobile(21627): Usage not permitted! format = 0x3b, permitted usage bits = 0x101d7f7ff,usage = 0xb00, invalid usage bits: 0x800
+E/mali_gralloc(21627): ERROR: Unrecognized and/or unsupported format 0x3b and usage 0xb00
+E/ImeBackDispatcher(21627): Ime callback not found. Ignoring unregisterReceivedCallback. callbackId: 220401774
+I/ImeTracker(21627): system_server:99a4ddce: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=224.25, y[0]=1033.5, rawx[0]=224.25, rawy[0]=1033.5, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199585983, downTime=199585983, deviceId=5, source=0x1002, displayId=0, eventId=590533908 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=224.25, y[0]=1033.5, rawx[0]=224.25, rawy[0]=1033.5, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199586086, downTime=199585983, deviceId=5, source=0x1002, displayId=0, eventId=514626854 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/ImeTracker(21627): app.locentra.mobile:3e62c4e1: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+I/AssistStructure(21627): Flattened final assist data: 416 bytes, containing 1 windows, 3 views
+I/ImeTracker(21627): app.locentra.mobile:3e62c4e1: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+I/InsetsController(21627): Skip the IME show animation = false
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=226.0, y[0]=1030.25, rawx[0]=226.0, rawy[0]=1030.25, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199586590, downTime=199586590, deviceId=5, source=0x1002, displayId=0, eventId=122018647 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/ImeTracker(21627): system_server:67184b4d: onShown
+I/ImeTracker(21627): app.locentra.mobile:8ca4f076: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+I/ImeTracker(21627): app.locentra.mobile:8ca4f076: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=226.0, y[0]=1030.25, rawx[0]=226.0, rawy[0]=1030.25, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199587244, downTime=199586590, deviceId=5, source=0x1002, displayId=0, eventId=528082405 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/PowerHalMgrImpl(21627): hdl:141451, pid:21627 
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=137.0, y[0]=927.0, rawx[0]=137.0, rawy[0]=927.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199587696, downTime=199587696, deviceId=5, source=0x1002, displayId=0, eventId=720536103 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=137.0, y[0]=927.0, rawx[0]=137.0, rawy[0]=927.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199587802, downTime=199587696, deviceId=5, source=0x1002, displayId=0, eventId=482898876 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/ImeTracker(21627): app.locentra.mobile:5f697326: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+I/ImeTracker(21627): app.locentra.mobile:5f697326: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=280.5, y[0]=1448.75, rawx[0]=280.5, rawy[0]=1448.75, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199588294, downTime=199588294, deviceId=5, source=0x1002, displayId=0, eventId=442075479 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=280.5, y[0]=1448.75, rawx[0]=280.5, rawy[0]=1448.75, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199588409, downTime=199588294, deviceId=5, source=0x1002, displayId=0, eventId=542881469 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/FirebaseAuth(21627): Logging in as humorarin@gmail.com with empty reCAPTCHA token
+W/System  (21627): Ignoring header X-Firebase-Locale because its value was null.
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : requestIntegrityToken(IntegrityTokenRequest{nonce=AUgMMhSEZUi6pAeQbV-f8bjiUtAzWvugmDA27muN5f1GTEnfmyHwgy4RUt1pb576zB4A92SBnargNpJtTQGGk4Kddezt0MU6fyXOS6tgDc-6iPB5oMkkW_VTOigNvgRjaJY1Zt5KMKwpPrWb7vUDUmsz_fG4ZX8rvyWX9DS5-e-FOWU=, cloudProjectNumber=295175740638, network=null})
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : Initiate binding to the service.
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : ServiceConnectionImpl.onServiceConnected(ComponentInfo{com.android.vending/com.google.android.finsky.integrityservice.IntegrityService})
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : linkToDeath
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#3](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#3](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#3](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#3](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#3](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#3](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+E/BLASTBufferQueue(21627): [489a7e2 SurfaceView[app.locentra.mobile/com.example.test_1.MainActivity]#3](f:1,a:6) acquireNextBufferLocked: Can't acquire next buffer. Already acquired max frames 6 max:4 + 2
+I/PlayCore(21627): UID: [10350]  PID: [21627] OnRequestIntegrityTokenCallback : onRequestIntegrityToken
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : Unbind from service.
+W/LocalRequestInterceptor(21627): Error getting App Check token; using placeholder token instead. Error: com.google.firebase.FirebaseException: Error returned from API. code: 403 body: App attestation failed.
+W/System  (21627): Ignoring header X-Firebase-Locale because its value was null.
+W/LocalRequestInterceptor(21627): Error getting App Check token; using placeholder token instead. Error: com.google.firebase.FirebaseException: Too many attempts.
+I/flutter (21627): [worker-auth] App Check token request failed code=unknown message=com.google.firebase.FirebaseException: Too many attempts.
+I/flutter (21627): [profile-state] status=failed errorType=ApiException
+I/ImeTracker(21627): app.locentra.mobile:7bb8720b: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+W/WindowOnBackDispatcher(21627): sendCancelIfRunning: isInProgress=false callback=android.view.ImeBackAnimationController@3ddaa9b
+I/ImeTracker(21627): system_server:b29caba3: onCancelled at PHASE_CLIENT_ON_CONTROLS_CHANGED
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=580.0, y[0]=1428.5, rawx[0]=580.0, rawy[0]=1428.5, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199594568, downTime=199594568, deviceId=5, source=0x1002, displayId=0, eventId=565140239 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=580.0, y[0]=1428.5, rawx[0]=580.0, rawy[0]=1428.5, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199594768, downTime=199594568, deviceId=5, source=0x1002, displayId=0, eventId=889399607 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/flutter (21627): [worker-auth] App Check token request failed type=ApiException
+I/flutter (21627): [profile-state] status=failed errorType=ApiException
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=589.75, y[0]=1485.5, rawx[0]=589.75, rawy[0]=1485.5, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199597258, downTime=199597258, deviceId=5, source=0x1002, displayId=0, eventId=102087154 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/VRI[MainActivity](21627): enqueueInputEvent: event = MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=589.75, y[0]=1485.5, rawx[0]=589.75, rawy[0]=1485.5, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=199597383, downTime=199597258, deviceId=5, source=0x1002, displayId=0, eventId=491429875 },processImmediately = true,mProcessInputEventsScheduled = false,bufferedMoveCount = 0
+I/flutter (21627): [worker-auth] App Check token request failed type=ApiException
+I/flutter (21627): [profile-state] status=failed errorType=ApiException
+I/TRuntime.CctTransportBackend(21627): Making request to: https://firebaselogging-pa.googleapis.com/v1/firelog/legacy/batchlog
+W/JobService(21627): onNetworkChanged() not implemented in com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService. Must override in a subclass.
+I/TRuntime.CctTransportBackend(21627): Status Code: 200
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : requestIntegrityToken(IntegrityTokenRequest{nonce=AUgMMhR-WRjTnfs_Tk5GgS2z2YS-I4g5n-n3k8tfSs0Kwy26srNOV7BKxAVhTt74J0CRDxq0VU80n-6T0QeAIcX201URnXsHhJ6CqERLr68Zoz8PFiP2SiZU4QyZqwHXyqstsxjVVlzrnHi7mf8PdjkOBi_ZWazfVWh278YjntQWFR8=, cloudProjectNumber=295175740638, network=null})
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : Initiate binding to the service.
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : ServiceConnectionImpl.onServiceConnected(ComponentInfo{com.android.vending/com.google.android.finsky.integrityservice.IntegrityService})
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : linkToDeath
+I/PlayCore(21627): UID: [10350]  PID: [21627] OnRequestIntegrityTokenCallback : onRequestIntegrityToken
+I/PlayCore(21627): UID: [10350]  PID: [21627] IntegrityService : Unbind from service.
+I/flutter (21627): [worker-auth] App Check token request failed code=unknown message=com.google.firebase.FirebaseException: Too many attempts.

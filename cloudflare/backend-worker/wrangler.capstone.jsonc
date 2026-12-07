@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "locentra-backend-capstone",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-16",
+  "workers_dev": true,
+  "triggers": {
+    "crons": ["*/15 * * * *", "0 */6 * * *"]
+  },
+  "vars": {
+    "FIREBASE_PROJECT_ID": "capstone-project-561a2",
+    "FIREBASE_PROJECT_NUMBER": "861968082342",
+    "FIREBASE_WEB_API_KEY": "AIzaSyAL-uWj749EvIp-jjVjmATqGqGtivVzidk",
+    "FIREBASE_ANDROID_APP_ID": "1:861968082342:android:943b0ffe95be5bb6fd9b67",
+    "R2_GATEWAY_URL": "https://locentra-upload-gateway.digalcharty0.workers.dev",
+    "APPCHECK_DISABLED": "true"
+  },
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "locentrastorage"
+    }
+  ]
+}
