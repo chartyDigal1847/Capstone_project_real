@@ -2373,6 +2373,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
   );
   TourNode? connectFrom;
   XFile? selectedPanorama;
+  String? normalizedPanoramaPath;
   String? panoramaAssetId;
   String? uploadedOriginalPath;
   panorama_review.PanoramaPrivacyReceipt? privacyReceipt;
@@ -2467,34 +2468,50 @@ class _TourEditorPageState extends State<TourEditorPage> {
     try {
       final file = await ImagePicker().pickImage(source: ImageSource.gallery);
       if (file == null || !mounted) return;
-      final name = file.name.toLowerCase();
-      if (!(name.endsWith('.jpg') || name.endsWith('.jpeg'))) {
+      if (await file.length() > 50 * 1024 * 1024) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'Panorama uploads currently support JPEG files only.',
-            ),
+            content: Text('Choose a panorama smaller than 50 MiB.'),
           ),
         );
         return;
       }
       final signature = await file
-          .openRead(0, 3)
+          .openRead(0, 12)
           .fold<List<int>>(<int>[], (bytes, chunk) => bytes..addAll(chunk));
       if (!mounted) return;
-      if (signature.length < 3 ||
-          signature[0] != 0xff ||
-          signature[1] != 0xd8 ||
-          signature[2] != 0xff) {
+      final contentType = MediaUpload.detectImageContentType(signature);
+      if (contentType == null ||
+          !const {
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/heif',
+          }.contains(contentType)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('The selected file is not a valid JPEG image.'),
+            content: Text('Choose a valid JPEG, PNG, WebP, or HEIC panorama.'),
           ),
         );
         return;
       }
+      final normalizedPath = await panorama_privacy.normalizePanoramaForUpload(
+        file.path,
+      );
+      if (!mounted) return;
+      final previousNormalizedPath = normalizedPanoramaPath;
+      final uploadFile =
+          normalizedPath == file.path
+              ? file
+              : XFile(
+                normalizedPath,
+                name: file.name.replaceFirst(RegExp(r'\.[^.]*$'), '.jpg'),
+                mimeType: 'image/jpeg',
+              );
       setState(() {
-        selectedPanorama = file;
+        selectedPanorama = uploadFile;
+        normalizedPanoramaPath =
+            normalizedPath == file.path ? null : normalizedPath;
         panoramaAssetId = MediaUpload.createAssetId();
         uploadedOriginalPath = null;
         privacyReceipt = null;
@@ -2506,12 +2523,22 @@ class _TourEditorPageState extends State<TourEditorPage> {
         panoramaProgress = 0;
         image.text = file.name;
       });
-    } catch (_) {
+      if (previousNormalizedPath != null &&
+          previousNormalizedPath != normalizedPath) {
+        try {
+          await File(previousNormalizedPath).delete();
+        } catch (_) {}
+      }
+    } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Gallery unavailable. Demo tours can use samples; online tours require a file upload.',
+            shortErrorMessage(
+              error,
+              fallback:
+                  'Could not prepare this panorama. Choose a JPEG, PNG, WebP, or HEIC 360-degree image and try again.',
+            ),
           ),
         ),
       );
@@ -2719,8 +2746,10 @@ class _TourEditorPageState extends State<TourEditorPage> {
         }
       }
       if (!mounted) return;
+      final temporaryPanoramaPath = normalizedPanoramaPath;
       setState(() {
         selectedPanorama = null;
+        normalizedPanoramaPath = null;
         panoramaAssetId = null;
         uploadedOriginalPath = null;
         privacyReceipt = null;
@@ -2731,6 +2760,11 @@ class _TourEditorPageState extends State<TourEditorPage> {
         replacedPanoramaOldPath = null;
         panoramaProgress = 0;
       });
+      if (temporaryPanoramaPath != null) {
+        try {
+          await File(temporaryPanoramaPath).delete();
+        } catch (_) {}
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -3238,7 +3272,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                   const Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Text(
-                      'Choose a full 360° JPEG panorama (2:1 aspect ratio). Preview it here, then select Detect faces and blur to prepare the reviewed version required before online publishing. Standard photos and partial panoramas are not supported.',
+                      'Choose a full 360° JPEG, PNG, WebP, or HEIC panorama (2:1 aspect ratio). PNG, WebP, and HEIC files are converted to JPEG on this device. Preview it here, then select Detect faces and blur to prepare the reviewed version required before online publishing. Standard photos and partial panoramas are not supported.',
                       style: TextStyle(color: taupe, fontSize: 11),
                     ),
                   ),
@@ -3282,7 +3316,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                   icon: const Icon(Icons.photo_outlined, size: 18),
                   label: Text(
                     selectedPanorama == null
-                        ? 'Choose 360° panorama (JPEG)'
+                        ? 'Choose 360° panorama (JPEG, PNG, WebP, HEIC)'
                         : 'Choose another file',
                   ),
                 ),
@@ -3459,12 +3493,19 @@ class _TourEditorPageState extends State<TourEditorPage> {
                       }
                       title.clear();
                       image.clear();
+                      final temporaryPanoramaPath = normalizedPanoramaPath;
                       setState(() {
                         selectedPanorama = null;
+                        normalizedPanoramaPath = null;
                         panoramaAssetId = null;
                         uploadedOriginalPath = null;
                         panoramaProgress = 0;
                       });
+                      if (temporaryPanoramaPath != null) {
+                        try {
+                          await File(temporaryPanoramaPath).delete();
+                        } catch (_) {}
+                      }
                     },
             child: Text(
               app.apiOnline

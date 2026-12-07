@@ -18,6 +18,25 @@ class UploadedMedia {
 class MediaUpload {
   MediaUpload._();
 
+  static String? detectImageContentType(List<int> header) {
+    final format = _format(header);
+    if (format != null) return format.$1;
+    if (header.length >= 12 &&
+        String.fromCharCodes(header.sublist(4, 8)) == 'ftyp' &&
+        const {
+          'heic',
+          'heif',
+          'heix',
+          'hevc',
+          'hevx',
+          'mif1',
+          'msf1',
+        }.contains(String.fromCharCodes(header.sublist(8, 12)))) {
+      return 'image/heif';
+    }
+    return null;
+  }
+
   static String createAssetId() {
     final suffix = Random.secure()
         .nextInt(1 << 32)

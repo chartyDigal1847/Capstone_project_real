@@ -58,7 +58,8 @@ class MainActivity : FlutterActivity() {
                     result.success(listDebugFixtures())
                     return@setMethodCallHandler
                 }
-                if (call.method != "process" && call.method != "applyMasks" && call.method != "cancel") {
+                if (call.method != "process" && call.method != "applyMasks" &&
+                    call.method != "normalizeToJpeg" && call.method != "cancel") {
                     result.notImplemented(); return@setMethodCallHandler
                 }
                 if (call.method == "cancel") { cancelled.set(true); result.success(null); return@setMethodCallHandler }
@@ -70,9 +71,16 @@ class MainActivity : FlutterActivity() {
                 cancelled.set(false)
                 executor.execute {
                     try {
-                        processingStage = if (call.method == "process") "preparing panorama" else "applying manual blur"
-                        val response = if (call.method == "process") processPanorama(path)
-                            else applyMasks(path, masks)
+                        processingStage = when (call.method) {
+                            "process" -> "preparing panorama"
+                            "applyMasks" -> "applying manual blur"
+                            else -> "converting panorama"
+                        }
+                        val response = when (call.method) {
+                            "process" -> processPanorama(path)
+                            "applyMasks" -> applyMasks(path, masks)
+                            else -> normalizePanoramaToJpeg(path)
+                        }
                         check(!cancelled.get()) { "Processing was cancelled." }
                         runOnUiThread { result.success(response) }
                     } catch (error: Throwable) {
@@ -118,6 +126,53 @@ class MainActivity : FlutterActivity() {
 
     private fun isDebuggableBuild(): Boolean =
         applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+
+    private fun normalizePanoramaToJpeg(path: String): String {
+        val uri = sourceUri(path)
+        val header = contentResolver.openInputStream(uri)?.use { input ->
+            ByteArray(3).also { input.read(it) }
+        } ?: error("Could not open the selected panorama.")
+        if (header[0] == 0xff.toByte() && header[1] == 0xd8.toByte() &&
+            header[2] == 0xff.toByte()) return path
+
+        val rotation = contentResolver.openInputStream(uri)?.use {
+            ExifInterface(it).rotationDegrees
+        } ?: 0
+        require(rotation == 0) {
+            "Rotated image files are not supported. Rotate and save the panorama first."
+        }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, bounds)
+        }
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) {
+            "This PNG or WebP image cannot be decoded on this device."
+        }
+        require(bounds.outWidth.toLong() >= bounds.outHeight.toLong() * 2) {
+            "Choose a full 360-degree panorama with a 2:1 aspect ratio."
+        }
+        val bitmap = decodeSampled(uri, 4096)
+        val output = File(cacheDir, "panorama-normalized-${System.nanoTime()}.jpg")
+        try {
+            require(bitmap.width >= bitmap.height * 2) {
+                "The selected image could not be converted as a 2:1 panorama."
+            }
+            FileOutputStream(output).use { stream ->
+                check(bitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream)) {
+                    "JPEG conversion did not complete."
+                }
+            }
+            require(output.isFile && output.length() in 1..(50L * 1024L * 1024L)) {
+                "The converted panorama must be no larger than 50 MiB."
+            }
+            return output.absolutePath
+        } catch (error: Throwable) {
+            output.delete()
+            throw error
+        } finally {
+            bitmap.recycle()
+        }
+    }
 
     private fun emitProgress(stage: String, current: Int, total: Int) {
         runOnUiThread { progressSink?.success(mapOf("stage" to stage, "current" to current, "total" to total)) }
@@ -293,7 +348,8 @@ class MainActivity : FlutterActivity() {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
         require(bounds.outWidth > 0 && bounds.outHeight > 0) { "The selected file is not a supported image." }
-        val sample = max(1, ceil(bounds.outWidth.toDouble() / maxWidth).toInt())
+        var sample = 1
+        while (bounds.outWidth / sample > maxWidth) sample *= 2
         val decoded = contentResolver.openInputStream(uri)?.use { input ->
             BitmapFactory.decodeStream(input, null, BitmapFactory.Options().apply {
                 inSampleSize = sample

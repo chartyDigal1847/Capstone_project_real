@@ -16,6 +16,32 @@ import 'spherical_mask.dart';
 
 void main() => runApp(const PanoramaPrototypeApp());
 
+/// Returns the original path for JPEG input and a private JPEG copy for
+/// supported non-JPEG panorama images.
+Future<String> normalizePanoramaForUpload(String path) async {
+  final header = await File(path)
+      .openRead(0, 3)
+      .fold<List<int>>(<int>[], (bytes, chunk) => bytes..addAll(chunk));
+  if (header.length >= 3 &&
+      header[0] == 0xff &&
+      header[1] == 0xd8 &&
+      header[2] == 0xff) {
+    return path;
+  }
+  if (!Platform.isAndroid) {
+    throw UnsupportedError(
+      'Converting PNG, WebP, and HEIC panoramas is currently supported on Android.',
+    );
+  }
+  final result = await const MethodChannel(
+    'locentra/panorama_privacy_prototype',
+  ).invokeMethod<String>('normalizeToJpeg', {'path': path});
+  if (result == null || result.isEmpty) {
+    throw StateError('The selected panorama could not be converted to JPEG.');
+  }
+  return result;
+}
+
 class PanoramaPrototypeApp extends StatelessWidget {
   const PanoramaPrototypeApp({super.key});
 
