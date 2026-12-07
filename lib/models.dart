@@ -278,16 +278,18 @@ class UserAccount {
     required this.role,
     this.ownedStoreIds = const [],
     this.memberStoreIds = const [],
+    this.mustChangePassword = false,
     Map<int, StoreGrant>? storeGrants,
   }) : storeGrants = storeGrants ?? {};
 
-  final int id;
+  int id;
   String name;
   final String email;
   final String password;
   AppRole role;
   List<int> ownedStoreIds;
   List<int> memberStoreIds;
+  bool mustChangePassword;
   Map<int, StoreGrant> storeGrants;
 }
 
@@ -312,7 +314,7 @@ class Store {
     this.locationUpdatedAt,
   });
 
-  final int id;
+  int id;
   int ownerId;
   String name;
   StoreType type;

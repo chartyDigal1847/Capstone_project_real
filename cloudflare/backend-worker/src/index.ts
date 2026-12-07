@@ -50,6 +50,7 @@ export interface Principal {
   authTime: number;
   appId: string;
   claims: JWTPayload;
+  passwordUpdatedAt?: number;
 }
 
 type Cache<T> = { value: T; expiresAt: number };
@@ -104,7 +105,7 @@ async function verifyFirebaseToken(token: string, projectId: string): Promise<{ 
   }
 }
 
-export function validateFirebaseAccountRecord(uid: string, authTime: number, user: unknown): void {
+export function validateFirebaseAccountRecord(uid: string, authTime: number, user: unknown, allowRevokedForPasswordConfirmation = false): void {
   if (!user || typeof user !== "object" || Array.isArray(user)) {
     console.warn("Firebase account lookup returned no user record");
     throw new ApiError(503, "Firebase account status is unavailable.");
@@ -126,10 +127,12 @@ export function validateFirebaseAccountRecord(uid: string, authTime: number, use
     });
     throw new ApiError(503, "Firebase account status is unavailable.");
   }
-  if (authTime < validSince) throw new ApiError(401, "The Firebase ID token has been revoked. Sign in again.");
+  if (authTime < validSince && !allowRevokedForPasswordConfirmation) {
+    throw new ApiError(401, "The Firebase ID token has been revoked. Sign in again.");
+  }
 }
 
-export async function verifyCurrentFirebaseAccount(token: string, uid: string, authTime: number, env: Env): Promise<void> {
+export async function verifyCurrentFirebaseAccount(token: string, uid: string, authTime: number, env: Env, allowRevokedForPasswordConfirmation = false): Promise<number | undefined> {
   if (!env.FIREBASE_WEB_API_KEY) throw new ApiError(503, "Firebase account status verification is not configured.");
   const endpoint = new URL("/v1/accounts:lookup", "https://identitytoolkit.googleapis.com");
   endpoint.searchParams.set("key", env.FIREBASE_WEB_API_KEY);
@@ -158,7 +161,10 @@ export async function verifyCurrentFirebaseAccount(token: string, uid: string, a
   catch { throw new ApiError(503, "Firebase account status is unavailable."); }
   const users = Array.isArray(body.users) ? body.users : [];
   if (!users[0]) throw new ApiError(401, "The Firebase account is disabled or unavailable.");
-  validateFirebaseAccountRecord(uid, authTime, users[0]);
+  validateFirebaseAccountRecord(uid, authTime, users[0], allowRevokedForPasswordConfirmation);
+  const record = users[0] as { passwordUpdatedAt?: unknown };
+  const updatedAt = typeof record.passwordUpdatedAt === "number" ? record.passwordUpdatedAt : Number.NaN;
+  return Number.isFinite(updatedAt) && updatedAt > 0 ? updatedAt : undefined;
 }
 
 async function appCheckKeys(): Promise<ReturnType<typeof createLocalJWKSet>> {
@@ -232,15 +238,17 @@ async function emulatorIdentityToken(token: string, env: Env): Promise<{ uid: st
   };
 }
 
-export async function authenticate(request: Request, env: Env): Promise<Principal> {
+export async function authenticate(request: Request, env: Env, allowRevokedForPasswordConfirmation = false): Promise<Principal> {
   const token = bearer(request, "Authorization");
   const identity = env.LOCAL_EMULATORS === "true"
     ? await emulatorIdentityToken(token, env)
     : await verifyFirebaseToken(token, env.FIREBASE_PROJECT_ID);
   const appCheckToken = bearer(request, "X-Firebase-AppCheck");
   const appId = env.LOCAL_EMULATORS === "true" ? "local-emulator" : await verifyAppCheck(appCheckToken, env);
-  if (env.LOCAL_EMULATORS !== "true") await verifyCurrentFirebaseAccount(token, identity.uid, identity.authTime, env);
-  return { ...identity, appId };
+  const passwordUpdatedAt = env.LOCAL_EMULATORS !== "true"
+    ? await verifyCurrentFirebaseAccount(token, identity.uid, identity.authTime, env, allowRevokedForPasswordConfirmation)
+    : undefined;
+  return { ...identity, appId, passwordUpdatedAt };
 }
 
 function stringField(value: unknown): { stringValue: string } {
@@ -304,6 +312,7 @@ async function bootstrapProfile(request: Request, env: Env, principal: Principal
             ownedStoreIds: { arrayValue: { values: [] } },
             memberStoreIds: { arrayValue: { values: [] } },
             storeGrants: { arrayValue: { values: [] } },
+            mustChangePassword: { booleanValue: false },
           },
         },
         currentDocument: { exists: false },
@@ -322,6 +331,37 @@ async function bootstrapProfile(request: Request, env: Env, principal: Principal
   throw new ApiError(503, "Profile initialization could not be completed. Retry shortly.");
 }
 
+async function markPasswordChanged(request: Request, env: Env, principal: Principal): Promise<Response> {
+  if (request.method !== "POST") return Response.json({ error: "Method not allowed." }, { status: 405, headers: { Allow: "POST" } });
+  const db = new FirestoreRest(env);
+  const profile = await db.get(`users/${principal.uid}`);
+  if (!profile) throw new ApiError(404, "Your account profile was not found.");
+  const fields = profile.fields ?? {};
+  const required = fields.mustChangePassword as { booleanValue?: unknown } | undefined;
+  if (required?.booleanValue === false) {
+    return Response.json({ ok: true, alreadyCompleted: true }, { headers: { "Cache-Control": "no-store" } });
+  }
+  if (required?.booleanValue !== true) throw new ApiError(503, "The account password-change state is unavailable.");
+  const sinceField = fields.mustChangePasswordSince as { timestampValue?: unknown } | undefined;
+  const requiredSince = typeof sinceField?.timestampValue === "string" ? Date.parse(sinceField.timestampValue) : Number.NaN;
+  if (!Number.isFinite(requiredSince) || requiredSince < 0) {
+    throw new ApiError(503, "The forced password-change boundary is unavailable. Contact an administrator.");
+  }
+  if (env.LOCAL_EMULATORS !== "true") {
+    if (!principal.passwordUpdatedAt || principal.passwordUpdatedAt <= requiredSince) {
+      throw new ApiError(409, "Firebase has not recorded a password update for this account yet.");
+    }
+  }
+  await db.commit([{
+    update: {
+      name: profile.name,
+      fields: { mustChangePassword: { booleanValue: false } },
+    },
+    updateMask: { fieldPaths: ["mustChangePassword"] },
+  }]);
+  return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     let requestPath = "";
@@ -333,8 +373,15 @@ export default {
       }
       if (url.pathname === "/healthz" && request.method === "GET") return Response.json({ ok: true });
       if (!url.pathname.startsWith("/api/v1/")) return Response.json({ error: "Route not found." }, { status: 404 });
-      const principal = await authenticate(request, env);
+      const passwordConfirmation = url.pathname === "/api/v1/auth/profile/password-changed";
+      const principal = await authenticate(request, env, passwordConfirmation);
+      const profile = await new FirestoreRest(env).get(`users/${principal.uid}`);
+      const mustChangePassword = (profile?.fields?.mustChangePassword as { booleanValue?: unknown } | undefined)?.booleanValue === true;
+      if (mustChangePassword && url.pathname !== "/api/v1/auth/profile/password-changed") {
+        throw new ApiError(403, "Change your password before using this account.");
+      }
       if (url.pathname === "/api/v1/auth/profile/bootstrap") return await bootstrapProfile(request, env, principal);
+      if (url.pathname === "/api/v1/auth/profile/password-changed") return await markPasswordChanged(request, env, principal);
       if (url.pathname === "/api/v1/account/delete") return await deleteUserAccount(request, env, principal);
       if (["/api/v1/feedback", "/api/v1/reports", "/api/v1/admin/reports/resolve"].includes(url.pathname)) {
         return await handleSubmissions(request, env, principal, url.pathname);

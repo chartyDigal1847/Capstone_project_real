@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../api.dart';
 import '../map_view.dart';
 import '../models.dart';
 import 'owner_screens.dart';
@@ -720,7 +721,7 @@ class _MapPageState extends State<MapPage> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _areaSearchError = error.toString());
+      setState(() => _areaSearchError = shortErrorMessage(error));
     } finally {
       if (mounted) setState(() => _searchingArea = false);
     }
@@ -1370,7 +1371,7 @@ class ProfilePage extends StatelessWidget {
         const Padding(
           padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
           child: InfoBanner(
-            'Photos used for product recognition are suggestions only. Store owners confirm identity, price and stock. Locentra lists participating sellers, not every vendor in the Philippines. Lawful product categories such as groceries, hardware and electronics are supported. The 2D map, route preview and owner-created 360° store tour stay inside the app. Customer location is used in the foreground only and is not stored as a movement history.',
+            'Photos used for product recognition are suggestions only. Businesses confirm identity, price and stock. Locentra lists participating sellers, not every vendor in the Philippines. Lawful product categories such as groceries, hardware and electronics are supported. The 2D map, route preview and business-created 360° store tour stay inside the app. Customer location is used in the foreground only and is not stored as a movement history.',
           ),
         ),
       ],

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../api.dart';
 import '../models.dart';
 import '../state.dart';
 import '../theme.dart';
@@ -17,70 +18,81 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final logoSize = constraints.maxHeight < 680 ? 104.0 : 148.0;
-        return Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
-              Image.asset(
-                'assets/brand/locentra-logo.png',
-                width: logoSize,
-                height: logoSize,
-                fit: BoxFit.contain,
-                semanticLabel: 'Locentra logo',
-              ),
-              const Spacer(),
-              SoftCard(
-                color: const Color(0xFF24382C),
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
-                child: const Column(
+    return ColoredBox(
+      color: Colors.white,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final logoSize = constraints.maxHeight < 680 ? 104.0 : 148.0;
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'PHILIPPINE LOCAL STORE LOCATOR',
-                      style: TextStyle(
-                        color: champagne,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.4,
+                    const SizedBox(height: 12),
+                    Image.asset(
+                      'assets/brand/locentra-logo.png',
+                      width: logoSize,
+                      height: logoSize,
+                      fit: BoxFit.contain,
+                      semanticLabel: 'Locentra logo',
+                    ),
+                    const Spacer(),
+                    SoftCard(
+                      color: const Color(0xFF24382C),
+                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
+                      child: const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'PHILIPPINE LOCAL STORE LOCATOR',
+                            style: TextStyle(
+                              color: champagne,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.4,
+                            ),
+                          ),
+                          SizedBox(height: 12),
+                          Text(
+                            'Find it nearby.\nBuy it there.',
+                            style: TextStyle(
+                              fontFamily: 'Georgia',
+                              fontSize: 34,
+                              height: 1.08,
+                              color: paper,
+                            ),
+                          ),
+                          SizedBox(height: 12),
+                          Text(
+                            'Search participating sari-sari stores, market stalls and vendors. Locentra does not take orders or deliveries.',
+                            style: TextStyle(
+                              color: Color(0xFFD8D0C4),
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    SizedBox(height: 12),
-                    Text(
-                      'Find it nearby.\nBuy it there.',
-                      style: TextStyle(
-                        fontFamily: 'Georgia',
-                        fontSize: 34,
-                        height: 1.08,
-                        color: paper,
+                    const Spacer(),
+                    PrimaryButton('Create an account', onPressed: onRegister),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: onLogin,
+                        child: const Text('Sign in'),
                       ),
-                    ),
-                    SizedBox(height: 12),
-                    Text(
-                      'Search participating sari-sari stores, market stalls and vendors. Locentra does not take orders or deliveries.',
-                      style: TextStyle(color: Color(0xFFD8D0C4), height: 1.5),
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
-              PrimaryButton('Create an account', onPressed: onRegister),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: onLogin,
-                  child: const Text('Sign in'),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -137,8 +149,9 @@ class _LoginPageState extends State<LoginPage> {
     setState(() {
       busy = false;
       error =
-          apiError?.message ??
-          'Password reset email sent. Check your inbox and spam folder.';
+          apiError == null
+              ? 'Password reset email sent.'
+              : shortErrorMessage(apiError);
     });
   }
 
@@ -278,6 +291,94 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
+class ChangeInitialPasswordPage extends StatefulWidget {
+  const ChangeInitialPasswordPage({super.key, required this.onComplete});
+  final VoidCallback onComplete;
+
+  @override
+  State<ChangeInitialPasswordPage> createState() =>
+      _ChangeInitialPasswordPageState();
+}
+
+class _ChangeInitialPasswordPageState extends State<ChangeInitialPasswordPage> {
+  final password = TextEditingController();
+  final confirmation = TextEditingController();
+  String? error;
+  var busy = false;
+
+  @override
+  void dispose() {
+    password.dispose();
+    confirmation.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+      children: [
+        const PageHeader('Set your password'),
+        const InfoBanner(
+          'This is your first sign-in. Create a new password to continue.',
+          icon: Icons.lock_reset_outlined,
+        ),
+        const SizedBox(height: 16),
+        SoftCard(
+          child: Column(
+            children: [
+              PasswordField('New password', password),
+              const SizedBox(height: 12),
+              PasswordField('Confirm new password', confirmation),
+            ],
+          ),
+        ),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(error!, style: const TextStyle(color: clay)),
+          ),
+        const SizedBox(height: 18),
+        PrimaryButton(
+          busy ? 'Saving…' : 'Save password',
+          onPressed:
+              busy
+                  ? null
+                  : () async {
+                    final next = password.text;
+                    setState(() {
+                      error =
+                          next.length < 8
+                              ? 'Use at least 8 characters.'
+                              : next != confirmation.text
+                              ? 'Passwords do not match.'
+                              : null;
+                      busy = error == null;
+                    });
+                    if (!busy) return;
+                    final message = await app.changeInitialPassword(next);
+                    if (!mounted) return;
+                    if (message != null) {
+                      setState(() {
+                        busy = false;
+                        error = message;
+                      });
+                    } else {
+                      widget.onComplete();
+                    }
+                  },
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton(
+          onPressed: busy ? null : app.logout,
+          child: const Text('Sign out'),
+        ),
+      ],
+    );
+  }
+}
+
 class RegisterPage extends StatefulWidget {
   const RegisterPage({
     super.key,
@@ -366,9 +467,8 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                   DropdownMenuItem(
                     value: AppRole.owner,
-                    child: Text('Store owner'),
+                    child: Text('Business'),
                   ),
-                  DropdownMenuItem(value: AppRole.staff, child: Text('Staff')),
                 ],
                 onChanged: (value) {
                   if (value != null) setState(() => role = value);
@@ -425,7 +525,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     if (apiError != null) {
                       setState(() {
                         busy = false;
-                        submitError = apiError.message;
+                        submitError = shortErrorMessage(apiError);
                         nameError = apiError.field('name') ?? nameError;
                         emailError = apiError.field('email') ?? emailError;
                         passwordError =

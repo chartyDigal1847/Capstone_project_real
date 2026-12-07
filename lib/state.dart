@@ -181,6 +181,7 @@ class AppState extends ChangeNotifier {
     final user = currentUser;
     if (user == null) return [];
     return stores.where((store) {
+      if (store.status != StoreStatus.approved) return false;
       if (store.ownerId == user.id) return true;
       if (user.ownedStoreIds.contains(store.id) ||
           user.memberStoreIds.contains(store.id)) {
@@ -190,13 +191,27 @@ class AppState extends ChangeNotifier {
     }).toList();
   }
 
+  List<Store> storeApplications() {
+    final user = currentUser;
+    if (user == null || user.role != AppRole.owner) return [];
+    return stores
+        .where(
+          (store) =>
+              store.ownerId == user.id &&
+              store.status != StoreStatus.approved,
+        )
+        .toList();
+  }
+
   Store? ownedStore() {
     final user = currentUser;
     if (user == null) return null;
     final managed = managedStores();
     if (managed.isNotEmpty) return managed.first;
     if (user.role == AppRole.staff) {
-      return stores.where((s) => s.id == 1).firstOrNull;
+      return stores
+          .where((s) => s.id == 1 && s.status == StoreStatus.approved)
+          .firstOrNull;
     }
     return null;
   }
@@ -214,8 +229,8 @@ class AppState extends ChangeNotifier {
       debugPrint('Firebase bootstrap failed: $error\n$stack');
       apiOnline = false;
       catalogLoadError = '$error';
-      authProfileError = 'Firebase initialization failed: $error';
-      connectionNote = 'Firebase could not be initialized';
+      authProfileError = 'No internet connection.';
+      connectionNote = 'No internet connection.';
       notifyListeners();
       return;
     }
@@ -227,7 +242,7 @@ class AppState extends ChangeNotifier {
         final data = await catalogRepo.catalog();
         _applyCatalog(data);
         catalogLoadError = null;
-        connectionNote = 'Connected to Firebase';
+        connectionNote = 'Connected';
         // Restore session from Firebase Auth persisted state if available.
         if (api.token != null) {
           try {
@@ -242,13 +257,12 @@ class AppState extends ChangeNotifier {
       } catch (e) {
         // Stay empty when Firebase is unavailable; never restore bundled data.
         catalogLoadError = '$e';
-        connectionNote = 'Firebase connected · catalog could not be loaded';
+        connectionNote = 'No internet connection.';
       }
     } else {
       apiOnline = false;
-      authProfileError = 'Firebase initialization returned no app.';
-      connectionNote =
-          'Firebase is not connected · catalog data is unavailable';
+      authProfileError = 'No internet connection.';
+      connectionNote = 'No internet connection.';
     }
     notifyListeners();
   }
@@ -338,10 +352,10 @@ class AppState extends ChangeNotifier {
         error is ApiException && error.status == 404
             ? AuthProfileStatus.unavailable
             : AuthProfileStatus.failed;
-    authProfileError =
-        error is ApiException
-            ? error.message
-            : 'Your account profile could not be verified. Check your connection and retry.';
+    authProfileError = shortErrorMessage(
+      error,
+      fallback: 'Could not verify your account.',
+    );
     debugPrint(
       '[profile-state] status=${authProfileStatus.name} '
       'errorType=${error.runtimeType}',
@@ -557,11 +571,11 @@ class AppState extends ChangeNotifier {
       }
       _catalogSnapshotInitialized = true;
       catalogLoadError = null;
-      connectionNote = 'Connected to Firebase';
+      connectionNote = 'Connected';
       notifyListeners();
     } catch (error) {
       catalogLoadError = '$error';
-      connectionNote = 'Firebase connected · catalog could not be loaded';
+      connectionNote = 'No internet connection.';
       notifyListeners();
     }
   }
@@ -605,13 +619,28 @@ class AppState extends ChangeNotifier {
   }
 
   void _applyCatalog(Map data) {
+    final ownerId = currentUser?.id;
+    final localApplications = ownerId == null
+        ? <Store>[]
+        : stores
+            .where(
+              (store) =>
+                  store.ownerId == ownerId &&
+                  store.status != StoreStatus.approved,
+            )
+            .toList();
+    final catalogStores = [
+      ...((data['stores'] as List?) ?? []).map(
+        (e) => storeFromJson(Map<String, dynamic>.from(e)),
+      ),
+    ];
+    final catalogStoreIds = catalogStores.map((store) => store.id).toSet();
     stores
       ..clear()
-      ..addAll([
-        ...((data['stores'] as List?) ?? []).map(
-          (e) => storeFromJson(Map<String, dynamic>.from(e)),
-        ),
-      ]);
+      ..addAll(catalogStores)
+      ..addAll(
+        localApplications.where((store) => !catalogStoreIds.contains(store.id)),
+      );
     vendorSessions.clear();
     for (final row in (data['stores'] as List? ?? [])) {
       final map = Map<String, dynamic>.from(row as Map);
@@ -665,10 +694,7 @@ class AppState extends ChangeNotifier {
     // "No Firebase App '[DEFAULT]'" error.
     await bootstrap();
     if (!apiOnline) {
-      return ApiException(
-        authProfileError ??
-            'Firebase is not connected. Check the Firebase configuration and try again.',
-      );
+      return ApiException(authProfileError ?? 'No internet connection.');
     }
     final generation = ++_authProfileGeneration;
     currentUser = null;
@@ -686,9 +712,7 @@ class AppState extends ChangeNotifier {
         authProfileStatus = AuthProfileStatus.signedOut;
         authProfileError = null;
         notifyListeners();
-        return ApiException(
-          'Account created. Please verify your email, then sign in to finish setting up your account.',
-        );
+        return ApiException('Account created. Verify your email.');
       }
       // Firebase Auth manages the session — token is the UID.
       final profile = userFromJson(
@@ -709,9 +733,7 @@ class AppState extends ChangeNotifier {
       notifyListeners();
       return error;
     } catch (error) {
-      final mapped = ApiException(
-        'Your account profile could not be verified. Check your connection and retry.',
-      );
+      final mapped = ApiException('Could not verify your account.');
       if (generation == _authProfileGeneration) _recordProfileFailure(error);
       lastApiError = mapped;
       return mapped;
@@ -721,10 +743,7 @@ class AppState extends ChangeNotifier {
   Future<ApiException?> resetPassword(String email) async {
     await bootstrap();
     if (!apiOnline) {
-      return ApiException(
-        authProfileError ??
-            'Firebase is not connected. Check the Firebase configuration and try again.',
-      );
+      return ApiException(authProfileError ?? 'No internet connection.');
     }
     try {
       await authRepo.resetPassword(email: email.trim());
@@ -734,11 +753,23 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  Future<String?> changeInitialPassword(String password) async {
+    try {
+      await api.post('/auth/password-change', {'password': password});
+      currentUser?.mustChangePassword = false;
+      notifyListeners();
+      return null;
+    } on ApiException catch (error) {
+      return shortErrorMessage(error);
+    } catch (_) {
+      return 'Your password could not be changed. Please try again.';
+    }
+  }
+
   Future<String?> loginWithGoogle({AppRole? role}) async {
     await bootstrap();
     if (!apiOnline) {
-      return authProfileError ??
-          'Firebase is not connected. Check the Firebase configuration and try again.';
+      return authProfileError ?? 'No internet connection.';
     }
     final generation = ++_authProfileGeneration;
     currentUser = null;
@@ -761,19 +792,17 @@ class AppState extends ChangeNotifier {
       return null;
     } on ApiException catch (error) {
       if (generation == _authProfileGeneration) _recordProfileFailure(error);
-      return error.message;
+      return shortErrorMessage(error);
     } catch (error) {
       if (generation == _authProfileGeneration) _recordProfileFailure(error);
-      return authProfileError ??
-          'Google sign-in failed. Please check your connection and try again.';
+      return authProfileError ?? 'Google sign-in failed.';
     }
   }
 
   Future<String?> login(String email, String password) async {
     await bootstrap();
     if (!apiOnline) {
-      return authProfileError ??
-          'Firebase is not connected. Check the Firebase configuration and try again.';
+      return authProfileError ?? 'No internet connection.';
     }
     final generation = ++_authProfileGeneration;
     currentUser = null;
@@ -798,11 +827,10 @@ class AppState extends ChangeNotifier {
       return null;
     } on ApiException catch (error) {
       if (generation == _authProfileGeneration) _recordProfileFailure(error);
-      return error.message;
+      return shortErrorMessage(error);
     } catch (error) {
       if (generation == _authProfileGeneration) _recordProfileFailure(error);
-      return authProfileError ??
-          'Your account profile could not be verified. Check your connection and retry.';
+      return authProfileError ?? 'Could not verify your account.';
     }
   }
 
@@ -835,7 +863,7 @@ class AppState extends ChangeNotifier {
 
   Future<String?> deleteAccount() async {
     if (!apiOnline || api.token == null) {
-      return 'Account deletion requires a connected Firebase account.';
+      return 'No internet connection.';
     }
     try {
       await api.delete('/auth/account');
@@ -846,10 +874,7 @@ class AppState extends ChangeNotifier {
       notifyListeners();
       return null;
     } catch (error) {
-      final message = error.toString();
-      return message.startsWith('[') && message.contains('] ')
-          ? message.substring(message.indexOf('] ') + 2)
-          : message;
+      return shortErrorMessage(error);
     }
   }
 
@@ -1542,7 +1567,7 @@ class AppState extends ChangeNotifier {
     );
     unawaited(() async {
       try {
-        await api.post('/stores', {
+        final result = await api.post('/stores', {
           'name': name,
           'type': type.name,
           'lat': lat,
@@ -1556,6 +1581,9 @@ class AppState extends ChangeNotifier {
           'verification_note': verificationNote,
           if (imageAssetId != null) 'image_asset_id': imageAssetId,
         });
+        if (result is Map && result['id'] is int) {
+          store.id = result['id'] as int;
+        }
         await refreshCatalog();
       } finally {
         _endWrite();
@@ -1574,10 +1602,10 @@ class AppState extends ChangeNotifier {
     final owner = currentUser;
     final store = storeById(storeId);
     if (owner == null || store == null) {
-      return 'Sign in as the store owner first.';
+      return 'Sign in as the business account first.';
     }
     if (owner.role != AppRole.owner && owner.role != AppRole.admin) {
-      return 'Only the store owner can invite staff.';
+      return 'Only the business account can invite staff.';
     }
     if (owner.role == AppRole.owner && store.ownerId != owner.id) {
       return 'You can only invite staff to your own store.';
@@ -1671,10 +1699,7 @@ class AppState extends ChangeNotifier {
     try {
       await api.delete('/stores/$storeId/staff/${member.id}');
     } catch (error) {
-      final message = error.toString();
-      return message.startsWith('[') && message.contains('] ')
-          ? message.substring(message.indexOf('] ') + 2)
-          : message;
+      return shortErrorMessage(error);
     }
     member.memberStoreIds.remove(storeId);
     member.storeGrants.remove(storeId);
@@ -1746,9 +1771,7 @@ class AppState extends ChangeNotifier {
   }
 
   String _submissionError(Object error) {
-    final message = error.toString();
-    final delimiter = message.indexOf('] ');
-    return delimiter >= 0 ? message.substring(delimiter + 2) : message;
+    return shortErrorMessage(error);
   }
 
   Future<String?> setStoreStatus(Store store, StoreStatus status) async {
@@ -1979,7 +2002,7 @@ class AppState extends ChangeNotifier {
     } catch (error) {
       tours.remove(tour);
       notifyListeners();
-      return error.toString();
+      return shortErrorMessage(error);
     }
     return null;
   }
@@ -2012,7 +2035,7 @@ class AppState extends ChangeNotifier {
       from.connections = oldFrom;
       to.connections = oldTo;
       notifyListeners();
-      return error.toString();
+      return shortErrorMessage(error);
     }
     return null;
   }
@@ -2056,10 +2079,7 @@ class AppState extends ChangeNotifier {
       tour.nodes.remove(node);
       previousNode?.connections.remove(node.id);
       notifyListeners();
-      final message = error.toString();
-      return message.startsWith('[') && message.contains('] ')
-          ? message.substring(message.indexOf('] ') + 2)
-          : message;
+      return shortErrorMessage(error);
     } finally {
       _endWrite();
     }

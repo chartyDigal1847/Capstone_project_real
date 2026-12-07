@@ -56,7 +56,7 @@ service cloud.firestore {
 
     function isValidUser(data) {
       return data.keys().hasOnly([
-          'numericId', 'name', 'email', 'role', 'ownedStoreIds', 'memberStoreIds', 'storeGrants'
+          'numericId', 'name', 'email', 'role', 'ownedStoreIds', 'memberStoreIds', 'storeGrants', 'mustChangePassword'
         ]) &&
         data.numericId is number &&
         validString(data.name, 1, 80) &&

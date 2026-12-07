@@ -41,6 +41,36 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+/// Converts technical failures into short text suitable for a snack bar or
+/// inline message. Detailed failures remain available to logs and diagnostics.
+String shortErrorMessage(
+  Object error, {
+  String fallback = 'Please try again.',
+}) {
+  final raw = error is ApiException ? error.message : error.toString();
+  final message = raw.replaceFirst(RegExp(r'^\[[^\]]+\]\s*'), '').trim();
+  final lower = message.toLowerCase();
+  if (lower.contains('socket') ||
+      lower.contains('network') ||
+      lower.contains('no internet') ||
+      lower.contains('not connected') ||
+      lower.contains('connection') ||
+      lower.contains('timed out') ||
+      lower.contains('timeout')) {
+    return 'No internet connection.';
+  }
+  if (error is ApiException) {
+    if (error.status == 401) return 'Please sign in again.';
+    if (error.status == 403) return 'Access denied.';
+    if (error.status == 404) return 'Not found.';
+    if (error.status != null && error.status! >= 500) {
+      return 'Service unavailable.';
+    }
+  }
+  if (message.isEmpty || message.length > 80) return fallback;
+  return message;
+}
+
 // ── JSON helpers ──────────────────────────────────────────────────────
 
 int asInt(dynamic value, [int fallback = 0]) {
@@ -78,6 +108,7 @@ UserAccount userFromJson(Map<String, dynamic> json) {
     role: role.first,
     ownedStoreIds: [...?(json['owned_store_ids'] as List?)?.map(asInt)],
     memberStoreIds: [...?(json['member_store_ids'] as List?)?.map(asInt)],
+    mustChangePassword: json['must_change_password'] == true,
     storeGrants: {
       for (final row in (json['store_grants'] as List? ?? []))
         asInt((row as Map)['store_id']): StoreGrant(

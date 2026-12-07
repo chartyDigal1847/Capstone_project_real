@@ -161,6 +161,7 @@ class LocentraFirebaseApi {
       'user-not-found' ||
       'wrong-password' ||
       'invalid-credential' => 'Email or password is incorrect.',
+      'requires-recent-login' => 'Sign in again before changing your password.',
       _ => error.message ?? 'Authentication failed.',
     });
   }
@@ -277,6 +278,7 @@ class LocentraFirebaseApi {
       'email': data['email'] ?? user.email ?? '',
       'role': rawRole.trim().toLowerCase(),
       'owned_store_ids': [...?(data['ownedStoreIds'] as List?)],
+      'must_change_password': data['mustChangePassword'] == true,
       'member_store_ids': [
         for (final doc in members.docs) doc.data()['storeId'],
       ],
@@ -1267,6 +1269,7 @@ class LocentraFirebaseApi {
       return _register(data);
     }
     if (path == '/auth/password-reset') return _resetPassword(data);
+    if (path == '/auth/password-change') return _changePassword(data);
     if (path == '/auth/google-sign-in') return _googleSignIn(data);
     await _requireUser();
     final uid = _auth.currentUser!.uid;
@@ -1459,7 +1462,7 @@ class LocentraFirebaseApi {
           (data['image'] as String).isNotEmpty &&
           !await _canUseOwnerProductAi()) {
         throw ApiException(
-          'Photo suggestions are available to store owners and inventory staff.',
+          'Photo suggestions are available to businesses and inventory staff.',
           status: 403,
         );
       }
@@ -1796,6 +1799,40 @@ class LocentraFirebaseApi {
       });
     }
     throw ApiException('Unsupported Firebase DELETE $path');
+  }
+
+  Future<Map<String, dynamic>> _changePassword(
+    Map<String, dynamic> data,
+  ) async {
+    await _requireUser();
+    final password = '${data['password'] ?? ''}';
+    if (password.length < 8) {
+      throw ApiException('Use at least 8 characters for your new password.');
+    }
+    try {
+      final user = _auth.currentUser!;
+      await user.updatePassword(password);
+      await user.getIdToken(true);
+      try {
+        await LocentraWorker.request('/api/v1/auth/profile/password-changed');
+      } catch (_) {
+        // A lost response or transient Worker failure must leave the account
+        // locked. Retry the idempotent confirmation once; the Worker clears
+        // the flag only after Firebase reports a newer password timestamp.
+        await user.getIdToken(true);
+        await LocentraWorker.request('/api/v1/auth/profile/password-changed');
+      }
+      return {'ok': true};
+    } on FirebaseAuthException catch (error) {
+      throw _mapAuth(error);
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException(
+        'Your password was updated, but account activation is still pending. Retry to complete the change.',
+        status: 503,
+      );
+    }
   }
 
   Future<Map<String, dynamic>> _register(Map<String, dynamic> data) async {

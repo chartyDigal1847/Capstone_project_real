@@ -98,6 +98,11 @@ class OwnerDashboard extends StatelessWidget {
     final app = AppScope.of(context);
     final store = app.ownedStore();
     if (store == null) {
+      final applications = app.storeApplications();
+      final pendingApplication = applications
+          .where((item) => item.status == StoreStatus.pending)
+          .firstOrNull;
+      final latestApplication = applications.firstOrNull;
       return ListView(
         padding: const EdgeInsets.only(bottom: 28),
         children: [
@@ -106,19 +111,23 @@ class OwnerDashboard extends StatelessWidget {
             subtitle:
                 app.role == AppRole.staff
                     ? 'Staff workspace'
-                    : 'Store owner workspace',
+                    : 'Business workspace',
             trailing: NotificationBell(onTap: onNotifications),
           ),
           const SeededDataBanner(),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: EmptyNote(
-              'Register your store to publish listings. Approval is required before customers can see it.',
+              pendingApplication != null
+                  ? '${pendingApplication.name} is awaiting approval. Your business workspace will appear once the store is approved.'
+                  : latestApplication != null
+                  ? '${latestApplication.name} is ${latestApplication.status.name}. Business tools are available after approval.'
+                  : 'Register your store to apply for a business workspace. Approval is required before store tools become available.',
               icon: Icons.storefront_outlined,
             ),
           ),
           const SizedBox(height: 16),
-          if (app.role == AppRole.owner)
+          if (app.role == AppRole.owner && pendingApplication == null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: PrimaryButton('Register a store', onPressed: onRegister),
@@ -1011,14 +1020,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                           });
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                error.toString().replaceFirst(
-                                  'Bad state: ',
-                                  '',
-                                ),
-                              ),
-                            ),
+                            SnackBar(content: Text(shortErrorMessage(error))),
                           );
                           return;
                         }
@@ -1145,7 +1147,7 @@ class _StorePinPageState extends State<StorePinPage> {
         const SizedBox(height: 8),
         if (!app.canShareLiveLocation(store))
           const InfoBanner(
-            'Only the store owner can start or stop live public sharing. Staff can update inventory and, if a session is already on, help keep the pin fresh.',
+            'Only the business account can start or stop live public sharing. Staff can update inventory and, if a session is already on, help keep the pin fresh.',
             icon: Icons.lock_outline,
           )
         else if (app.sessionFor(store)?.isActive == true)
@@ -1693,14 +1695,7 @@ class _AddProductPageState extends State<AddProductPage> {
                           setState(() => uploading = false);
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                error.toString().replaceFirst(
-                                  'Bad state: ',
-                                  '',
-                                ),
-                              ),
-                            ),
+                            SnackBar(content: Text(shortErrorMessage(error))),
                           );
                           return;
                         }
@@ -2610,11 +2605,9 @@ class _TourEditorPageState extends State<TourEditorPage> {
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(error.toString().replaceFirst('Bad state: ', '')),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(shortErrorMessage(error))));
       }
     } finally {
       if (mounted) setState(() => uploadingPanorama = false);
@@ -3285,14 +3278,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                             setState(() => uploadingPanorama = false);
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  error.toString().replaceFirst(
-                                    'Bad state: ',
-                                    '',
-                                  ),
-                                ),
-                              ),
+                              SnackBar(content: Text(shortErrorMessage(error))),
                             );
                             return;
                           }
@@ -3741,8 +3727,9 @@ class _AdminPageState extends State<AdminPage> {
   Future<Map<String, dynamic>>? _storageQuota;
 
   String _storageErrorMessage(Object error, String fallback) {
-    if (error is ApiException) return error.message;
-    return fallback;
+    if (error is ApiException)
+      return shortErrorMessage(error, fallback: fallback);
+    return shortErrorMessage(error, fallback: fallback);
   }
 
   @override

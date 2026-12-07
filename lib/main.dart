@@ -281,6 +281,11 @@ class _LocentraShellState extends State<LocentraShell> {
           });
         },
       );
+    } else if (app.currentUser?.mustChangePassword == true) {
+      showNav = false;
+      body = ChangeInitialPasswordPage(
+        onComplete: () => setState(() {}),
+      );
     } else {
       showNav = overlay == OverlayView.none;
       body = switch (overlay) {
@@ -393,8 +398,8 @@ class _LocentraShellState extends State<LocentraShell> {
                           wide
                               ? [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: .08),
-                                  blurRadius: 30,
+                                  color: Colors.black.withValues(alpha: .05),
+                                  blurRadius: 20,
                                 ),
                               ]
                               : null,
@@ -410,7 +415,7 @@ class _LocentraShellState extends State<LocentraShell> {
             bottomNavigationBar:
                 showNav
                     ? SizedBox(
-                      height: 72,
+                      height: 66,
                       child: Center(
                         child: Container(
                           width: wide ? 520 : constraints.maxWidth,
@@ -419,7 +424,7 @@ class _LocentraShellState extends State<LocentraShell> {
                             border: Border(top: BorderSide(color: line)),
                           ),
                           child: NavigationBar(
-                            height: 72,
+                            height: 66,
                             backgroundColor: paper,
                             indicatorColor: const Color(0xFFDCE6D7),
                             selectedIndex: tab,

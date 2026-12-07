@@ -186,13 +186,13 @@ class SoftCard extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: line),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 22,
-            offset: Offset(0, 10),
+            color: Color(0x0D000000),
+            blurRadius: 14,
+            offset: Offset(0, 5),
           ),
         ],
       ),
@@ -206,7 +206,7 @@ class SoftCard extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(18),
             child: body,
           ),
         );
@@ -372,7 +372,7 @@ class SeededDataBanner extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
       child: InfoBanner(
-        'Firebase is not connected. Catalog data is unavailable until the connection is restored.',
+        'No internet connection.',
         icon: Icons.cloud_off_outlined,
       ),
     );
@@ -483,7 +483,7 @@ class LabeledField extends StatelessWidget {
           maxLength: maxLength,
           decoration: InputDecoration(
             filled: true,
-            fillColor: ivory,
+            fillColor: paper,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 12,
@@ -570,7 +570,7 @@ class _PasswordFieldState extends State<PasswordField> {
           maxLines: 1,
           decoration: InputDecoration(
             filled: true,
-            fillColor: ivory,
+            fillColor: paper,
             contentPadding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -1254,8 +1254,8 @@ class PrimaryButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: leafDark,
         foregroundColor: paper,
-        minimumSize: const Size(double.infinity, 54),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+        minimumSize: const Size(double.infinity, 50),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
         textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
       ),
       child: Text(label),
@@ -1288,7 +1288,7 @@ String storeStatusLabel(StoreStatus value) => switch (value) {
 
 String roleLabel(AppRole role) => switch (role) {
   AppRole.customer => 'Customer',
-  AppRole.owner => 'Store owner',
+  AppRole.owner => 'Business',
   AppRole.staff => 'Staff',
   AppRole.admin => 'Admin',
 };
