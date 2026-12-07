@@ -22,6 +22,9 @@ class HomePage extends StatefulWidget {
     required this.onCameraSearch,
     required this.onSaved,
     required this.onNotifications,
+    this.tutorialTitleKey,
+    this.tutorialSearchKey,
+    this.tutorialCameraKey,
   });
 
   final VoidCallback onSearch;
@@ -31,6 +34,9 @@ class HomePage extends StatefulWidget {
   final VoidCallback onCameraSearch;
   final VoidCallback onSaved;
   final VoidCallback onNotifications;
+  final GlobalKey? tutorialTitleKey;
+  final GlobalKey? tutorialSearchKey;
+  final GlobalKey? tutorialCameraKey;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -65,6 +71,7 @@ class _HomePageState extends State<HomePage> {
       children: [
         PageHeader(
           'Home',
+          tutorialAnchorKey: widget.tutorialTitleKey,
           subtitle: app.searchAreaLabel,
           onSubtitleTap: widget.onLocation,
           trailing: Row(
@@ -83,6 +90,7 @@ class _HomePageState extends State<HomePage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
           child: InkWell(
+            key: widget.tutorialSearchKey,
             onTap: widget.onSearch,
             borderRadius: BorderRadius.circular(28),
             child: Container(
@@ -104,6 +112,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   IconButton(
+                    key: widget.tutorialCameraKey,
                     onPressed: widget.onCameraSearch,
                     icon: const Icon(
                       Icons.photo_camera_outlined,
@@ -360,10 +369,12 @@ class SearchPage extends StatefulWidget {
     required this.onProduct,
     required this.onStore,
     this.initialQuery = '',
+    this.tutorialAnchorKey,
   });
   final ValueChanged<CatalogProduct> onProduct;
   final ValueChanged<Store> onStore;
   final String initialQuery;
+  final GlobalKey? tutorialAnchorKey;
 
   @override
   State<SearchPage> createState() => _SearchPageState();
@@ -447,6 +458,7 @@ class _SearchPageState extends State<SearchPage> {
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
         child: TextField(
+          key: widget.tutorialAnchorKey,
           controller: controller,
           onChanged: (value) {
             setState(() {});
@@ -666,9 +678,15 @@ class _SearchPageState extends State<SearchPage> {
 }
 
 class MapPage extends StatefulWidget {
-  const MapPage({super.key, required this.onStore, this.onRoute});
+  const MapPage({
+    super.key,
+    required this.onStore,
+    this.onRoute,
+    this.tutorialAnchorKey,
+  });
   final ValueChanged<Store> onStore;
   final ValueChanged<Store>? onRoute;
+  final GlobalKey? tutorialAnchorKey;
 
   @override
   State<MapPage> createState() => _MapPageState();
@@ -803,7 +821,7 @@ class _MapPageState extends State<MapPage> {
     if (!_permissionGranted) {
       return Column(
         children: [
-          const PageHeader('Map'),
+          PageHeader('Map', tutorialAnchorKey: widget.tutorialAnchorKey),
           Expanded(
             child: Center(
               child: Padding(
@@ -866,7 +884,7 @@ class _MapPageState extends State<MapPage> {
     }
     return Column(
       children: [
-        const PageHeader('Map'),
+        PageHeader('Map', tutorialAnchorKey: widget.tutorialAnchorKey),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
           child: Column(
@@ -1084,9 +1102,15 @@ class _MapPageState extends State<MapPage> {
 }
 
 class SavedPage extends StatelessWidget {
-  const SavedPage({super.key, required this.onProduct, required this.onStore});
+  const SavedPage({
+    super.key,
+    required this.onProduct,
+    required this.onStore,
+    this.tutorialAnchorKey,
+  });
   final ValueChanged<CatalogProduct> onProduct;
   final ValueChanged<Store> onStore;
+  final GlobalKey? tutorialAnchorKey;
 
   @override
   Widget build(BuildContext context) {
@@ -1100,7 +1124,7 @@ class SavedPage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 28),
       children: [
-        const PageHeader('Saved'),
+        PageHeader('Saved', tutorialAnchorKey: tutorialAnchorKey),
         const SectionHeading('Stores'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1175,10 +1199,14 @@ class ProfilePage extends StatelessWidget {
     required this.onLogout,
     required this.onAdmin,
     required this.onFeedback,
+    required this.onRegisterStore,
+    this.tutorialAnchorKey,
   });
   final VoidCallback onLogout;
   final VoidCallback onAdmin;
   final VoidCallback onFeedback;
+  final VoidCallback onRegisterStore;
+  final GlobalKey? tutorialAnchorKey;
 
   @override
   Widget build(BuildContext context) {
@@ -1190,7 +1218,7 @@ class ProfilePage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 28),
       children: [
-        const PageHeader('Profile'),
+        PageHeader('Profile', tutorialAnchorKey: tutorialAnchorKey),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: SoftCard(
@@ -1231,6 +1259,13 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
         ),
+        if (user.roleSelectionPending) ...[
+          const SizedBox(height: 12),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            child: _InitialGoogleRolePicker(),
+          ),
+        ],
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1308,6 +1343,15 @@ class ProfilePage extends StatelessWidget {
                   subtitle: 'Failed search, wrong pin, or stale stock',
                   onTap: onFeedback,
                 ),
+                if (user.role == AppRole.customer) ...[
+                  const Divider(height: 1),
+                  MenuRow(
+                    icon: Icons.storefront_outlined,
+                    title: 'Apply as a business',
+                    subtitle: 'Owner access is granted after review approval',
+                    onTap: onRegisterStore,
+                  ),
+                ],
                 const Divider(height: 1),
                 MenuRow(
                   icon: Icons.shield_outlined,
@@ -1391,6 +1435,93 @@ class ProfilePage extends StatelessWidget {
       ],
     );
   }
+}
+
+class _InitialGoogleRolePicker extends StatefulWidget {
+  const _InitialGoogleRolePicker();
+
+  @override
+  State<_InitialGoogleRolePicker> createState() =>
+      _InitialGoogleRolePickerState();
+}
+
+class _InitialGoogleRolePickerState extends State<_InitialGoogleRolePicker> {
+  AppRole selectedRole = AppRole.customer;
+  bool saving = false;
+
+  Future<void> _save() async {
+    setState(() => saving = true);
+    final message = await AppScope.of(
+      context,
+    ).chooseInitialGoogleRole(selectedRole);
+    if (!mounted) return;
+    if (message != null) {
+      setState(() => saving = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SoftCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Choose your account role',
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Choose this once for your Google account. You can select Customer or Store owner. After saving, it cannot be changed unless you delete this account and create another one.',
+          style: TextStyle(color: taupe, fontSize: 12, height: 1.4),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Customers browse listings and save items. Store owners use business tools and submit stores for review.',
+          style: TextStyle(color: charcoal, fontSize: 12, height: 1.4),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ChoiceChip(
+              label: const Text('Customer'),
+              selected: selectedRole == AppRole.customer,
+              onSelected:
+                  saving
+                      ? null
+                      : (_) => setState(() => selectedRole = AppRole.customer),
+            ),
+            ChoiceChip(
+              label: const Text('Store owner'),
+              selected: selectedRole == AppRole.owner,
+              onSelected:
+                  saving
+                      ? null
+                      : (_) => setState(() => selectedRole = AppRole.owner),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: saving ? null : _save,
+            child:
+                saving
+                    ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                    : const Text('Save role'),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _showSecurityGuidance(BuildContext context) {

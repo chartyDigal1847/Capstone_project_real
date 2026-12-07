@@ -1327,10 +1327,12 @@ class CameraSearchPage extends StatefulWidget {
     required this.onBack,
     required this.onProduct,
     required this.onStore,
+    this.tutorialAnchorKey,
   });
   final VoidCallback onBack;
   final ValueChanged<CatalogProduct> onProduct;
   final ValueChanged<Store> onStore;
+  final GlobalKey? tutorialAnchorKey;
 
   @override
   State<CameraSearchPage> createState() => _CameraSearchPageState();
@@ -1426,7 +1428,11 @@ class _CameraSearchPageState extends State<CameraSearchPage> {
   Widget build(BuildContext context) {
     return ListView(
       children: [
-        PageHeader('Photo search', onBack: widget.onBack),
+        PageHeader(
+          'Photo search',
+          onBack: widget.onBack,
+          tutorialAnchorKey: widget.tutorialAnchorKey,
+        ),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 20),
           child: InfoBanner(

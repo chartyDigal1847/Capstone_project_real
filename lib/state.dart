@@ -685,7 +685,6 @@ class AppState extends ChangeNotifier {
     required String name,
     required String email,
     required String password,
-    required AppRole role,
   }) async {
     lastApiError = null;
     // The auth screen can be used while the initial catalog/bootstrap request
@@ -706,7 +705,6 @@ class AppState extends ChangeNotifier {
         name: name,
         email: email,
         password: password,
-        role: role,
       );
       if (data['verificationRequired'] == true) {
         authProfileStatus = AuthProfileStatus.signedOut;
@@ -766,7 +764,7 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<String?> loginWithGoogle({AppRole? role}) async {
+  Future<String?> loginWithGoogle() async {
     await bootstrap();
     if (!apiOnline) {
       return authProfileError ?? 'No internet connection.';
@@ -777,7 +775,7 @@ class AppState extends ChangeNotifier {
     authProfileError = null;
     notifyListeners();
     try {
-      final data = await authRepo.googleSignIn(role: role);
+      final data = await authRepo.googleSignIn();
       final profile = userFromJson(
         Map<String, dynamic>.from(data['user'] as Map),
       );
@@ -796,6 +794,26 @@ class AppState extends ChangeNotifier {
     } catch (error) {
       if (generation == _authProfileGeneration) _recordProfileFailure(error);
       return authProfileError ?? 'Google sign-in failed.';
+    }
+  }
+
+  Future<String?> chooseInitialGoogleRole(AppRole role) async {
+    final user = currentUser;
+    if (!apiOnline || user == null) return 'Sign in again to choose your role.';
+    if (!user.roleSelectionPending) {
+      return 'Your account role has already been chosen.';
+    }
+    if (role != AppRole.customer && role != AppRole.owner) {
+      return 'Choose Customer or Store owner.';
+    }
+    try {
+      await api.post('/auth/role-selection', {'role': role.name});
+      user.role = role;
+      user.roleSelectionPending = false;
+      notifyListeners();
+      return null;
+    } catch (error) {
+      return shortErrorMessage(error);
     }
   }
 

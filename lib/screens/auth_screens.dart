@@ -396,7 +396,6 @@ class _RegisterPageState extends State<RegisterPage> {
   final name = TextEditingController();
   final email = TextEditingController();
   final password = TextEditingController();
-  AppRole role = AppRole.customer;
   String? nameError;
   String? emailError;
   String? passwordError;
@@ -408,7 +407,7 @@ class _RegisterPageState extends State<RegisterPage> {
       busy = true;
       submitError = null;
     });
-    final message = await app.loginWithGoogle(role: role);
+    final message = await app.loginWithGoogle();
     if (!mounted) return;
     if (message != null) {
       setState(() {
@@ -456,23 +455,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   style: const TextStyle(color: clay, fontSize: 12),
                 ),
               const SizedBox(height: 12),
-              FilterMenu<AppRole>(
-                label: 'I am joining as',
-                value: role,
-                selectedLabel: roleLabel(role),
-                items: const [
-                  DropdownMenuItem(
-                    value: AppRole.customer,
-                    child: Text('Customer'),
-                  ),
-                  DropdownMenuItem(
-                    value: AppRole.owner,
-                    child: Text('Business'),
-                  ),
-                ],
-                onChanged: (value) {
-                  if (value != null) setState(() => role = value);
-                },
+              const InfoBanner(
+                'New accounts start with customer access. Owner access follows business application approval; staff access requires an invitation.',
+                icon: Icons.verified_user_outlined,
               ),
             ],
           ),
@@ -519,7 +504,6 @@ class _RegisterPageState extends State<RegisterPage> {
                       name: name.text.trim(),
                       email: email.text.trim(),
                       password: password.text,
-                      role: role,
                     );
                     if (!context.mounted) return;
                     if (apiError != null) {

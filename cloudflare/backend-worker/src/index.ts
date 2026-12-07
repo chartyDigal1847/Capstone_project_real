@@ -255,6 +255,12 @@ function stringField(value: unknown): { stringValue: string } {
   return { stringValue: typeof value === "string" ? value : "" };
 }
 
+function isGoogleSignIn(principal: Principal): boolean {
+  const firebase = principal.claims.firebase;
+  return !!firebase && typeof firebase === "object" &&
+    (firebase as Record<string, unknown>).sign_in_provider === "google.com";
+}
+
 async function numericIdForUid(uid: string): Promise<number> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(uid)));
   return new DataView(digest.buffer).getUint32(0, false) & 0x7fffffff;
@@ -271,18 +277,12 @@ async function bootstrapProfile(request: Request, env: Env, principal: Principal
   // produced so that existing Firestore documents remain valid.
   if (request.method !== "POST") return Response.json({ error: "Method not allowed." }, { status: 405, headers: { Allow: "POST" } });
   let requestedName = "";
-  let requestedRole: "customer" | "owner" | "staff" = "customer";
   try {
     const body: unknown = await request.json();
     if (body && typeof body === "object" && !Array.isArray(body)) {
       const name = (body as Record<string, unknown>).name;
-      const role = (body as Record<string, unknown>).role;
       if (typeof name === "string") requestedName = name.trim();
       if (requestedName.length > 80) throw new ApiError(400, "Profile name must be 80 characters or fewer.");
-      if (role !== undefined) {
-        if (role !== "customer" && role !== "owner" && role !== "staff") throw new ApiError(400, "A valid account type is required.");
-        requestedRole = role;
-      }
     }
   } catch (error) {
     if (error instanceof ApiError) throw error;
@@ -292,8 +292,37 @@ async function bootstrapProfile(request: Request, env: Env, principal: Principal
   const documentName = `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${principal.uid}`;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const current = await store.get(`users/${principal.uid}`);
+      let current = await store.get(`users/${principal.uid}`);
       if (current) {
+        // Accounts created before one-time role selection was introduced have
+        // no selection-state field. Offer existing customer profiles one
+        // initial choice the next time they authenticate with Google. Never
+        // reopen selection for an account with an explicit completed state.
+        const fields = current.fields ?? {};
+        const storedRole = (fields.role as { stringValue?: unknown } | undefined)?.stringValue;
+        if (
+          isGoogleSignIn(principal) &&
+          !Object.hasOwn(fields, "roleSelectionPending") &&
+          storedRole === "customer" &&
+          current.updateTime
+        ) {
+          try {
+            await store.commit([{
+              update: {
+                name: `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${principal.uid}`,
+                fields: { roleSelectionPending: { booleanValue: true } },
+              },
+              updateMask: { fieldPaths: ["roleSelectionPending"] },
+              currentDocument: { updateTime: current.updateTime },
+            }]);
+            current = await store.get(`users/${principal.uid}`) ?? current;
+          } catch (error) {
+            if (!(error instanceof FirestoreRestError && ["FAILED_PRECONDITION", "ABORTED"].includes(error.code))) {
+              throw error;
+            }
+            current = await store.get(`users/${principal.uid}`) ?? current;
+          }
+        }
         return Response.json({ ok: true, created: false, uid: principal.uid, profile: current.fields ?? {} }, { headers: { "Cache-Control": "no-store" } });
       }
       const email = typeof principal.claims.email === "string" ? principal.claims.email : "";
@@ -308,7 +337,8 @@ async function bootstrapProfile(request: Request, env: Env, principal: Principal
             numericId: { integerValue: String(await numericIdForUid(principal.uid)) },
             name: stringField(displayName),
             email: stringField(email),
-            role: stringField(requestedRole),
+            role: stringField("customer"),
+            roleSelectionPending: { booleanValue: isGoogleSignIn(principal) },
             ownedStoreIds: { arrayValue: { values: [] } },
             memberStoreIds: { arrayValue: { values: [] } },
             storeGrants: { arrayValue: { values: [] } },
@@ -318,7 +348,7 @@ async function bootstrapProfile(request: Request, env: Env, principal: Principal
         currentDocument: { exists: false },
       };
       await store.commit([write]);
-      return Response.json({ ok: true, created: true, uid: principal.uid, role: requestedRole }, { headers: { "Cache-Control": "no-store" } });
+      return Response.json({ ok: true, created: true, uid: principal.uid, role: "customer" }, { headers: { "Cache-Control": "no-store" } });
     } catch (error) {
       if (error instanceof FirestoreRestError && ["ALREADY_EXISTS", "ABORTED", "FAILED_PRECONDITION"].includes(error.code)) {
         const existing = await store.get(`users/${principal.uid}`);
@@ -329,6 +359,52 @@ async function bootstrapProfile(request: Request, env: Env, principal: Principal
     }
   }
   throw new ApiError(503, "Profile initialization could not be completed. Retry shortly.");
+}
+
+async function chooseInitialRole(request: Request, env: Env, principal: Principal): Promise<Response> {
+  if (request.method !== "POST") {
+    return Response.json({ error: "Method not allowed." }, { status: 405, headers: { Allow: "POST" } });
+  }
+  if (!isGoogleSignIn(principal)) throw new ApiError(403, "Initial role selection is available only during Google sign-in.");
+  let role: unknown;
+  try {
+    const body: unknown = await request.json();
+    role = body && typeof body === "object" && !Array.isArray(body)
+      ? (body as Record<string, unknown>).role : undefined;
+  } catch {
+    throw new ApiError(400, "The role selection request is invalid.");
+  }
+  if (role !== "customer" && role !== "owner") {
+    throw new ApiError(400, "Choose Customer or Store owner.");
+  }
+
+  const store = new FirestoreRest(env);
+  const profile = await store.get(`users/${principal.uid}`);
+  const fields = profile?.fields ?? {};
+  if ((fields.roleSelectionPending as { booleanValue?: unknown } | undefined)?.booleanValue !== true) {
+    throw new ApiError(409, "Your account role has already been chosen.");
+  }
+  if (!profile?.updateTime) throw new ApiError(409, "Your account role has already been chosen.");
+
+  try {
+    await store.commit([{
+      update: {
+        name: `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${principal.uid}`,
+        fields: {
+          role: stringField(role),
+          roleSelectionPending: { booleanValue: false },
+        },
+      },
+      updateMask: { fieldPaths: ["role", "roleSelectionPending"] },
+      currentDocument: { updateTime: profile.updateTime },
+    }]);
+  } catch (error) {
+    if (error instanceof FirestoreRestError && ["FAILED_PRECONDITION", "ABORTED"].includes(error.code)) {
+      throw new ApiError(409, "Your account role has already been chosen.");
+    }
+    throw error;
+  }
+  return Response.json({ ok: true, role, roleSelectionPending: false }, { headers: { "Cache-Control": "no-store" } });
 }
 
 async function markPasswordChanged(request: Request, env: Env, principal: Principal): Promise<Response> {
@@ -381,6 +457,7 @@ export default {
         throw new ApiError(403, "Change your password before using this account.");
       }
       if (url.pathname === "/api/v1/auth/profile/bootstrap") return await bootstrapProfile(request, env, principal);
+      if (url.pathname === "/api/v1/auth/profile/choose-role") return await chooseInitialRole(request, env, principal);
       if (url.pathname === "/api/v1/auth/profile/password-changed") return await markPasswordChanged(request, env, principal);
       if (url.pathname === "/api/v1/account/delete") return await deleteUserAccount(request, env, principal);
       if (["/api/v1/feedback", "/api/v1/reports", "/api/v1/admin/reports/resolve"].includes(url.pathname)) {

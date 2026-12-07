@@ -144,7 +144,9 @@ async function manageMembership(request: Request, env: Env, principal: Principal
   const store = documentData(storeDoc ?? null);
   if (!store) throw new ApiError(404, "Store was not found.");
   const caller = documentData(await db.get(`users/${principal.uid}`));
-  if (caller?.role !== "admin" && store.ownerUid !== principal.uid) throw new ApiError(403, "Only the store owner can manage its staff.");
+  const isAdmin = caller?.role === "admin";
+  if (!isAdmin && store.ownerUid !== principal.uid) throw new ApiError(403, "Only the store owner can manage its staff.");
+  if (!isAdmin && store.status !== "approved") throw new ApiError(412, "Staff access can be assigned after the store is approved.");
   const targetDoc = email
     ? (await db.query("users", [{ field: "email", op: "EQUAL", value: email }], 1))[0]
     : (await db.query("users", [{ field: "numericId", op: "EQUAL", value: numeric }], 1))[0];
@@ -194,6 +196,7 @@ async function listMemberships(request: Request, env: Env, principal: Principal)
   const caller = documentData(await db.get(`users/${principal.uid}`));
   if (!store || !caller) throw new ApiError(404, "Store was not found.");
   if (store.ownerUid !== principal.uid && caller.role !== "admin") throw new ApiError(403, "Only the store owner or an administrator can view staff.");
+  if (store.status !== "approved" && caller.role !== "admin") throw new ApiError(412, "Staff access is available after the store is approved.");
   const members = await db.query("storeMembers", [{ field: "storeId", op: "EQUAL", value: storeId }], 100);
   const output = [];
   for (const memberDoc of members) {

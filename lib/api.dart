@@ -109,6 +109,7 @@ UserAccount userFromJson(Map<String, dynamic> json) {
     ownedStoreIds: [...?(json['owned_store_ids'] as List?)?.map(asInt)],
     memberStoreIds: [...?(json['member_store_ids'] as List?)?.map(asInt)],
     mustChangePassword: json['must_change_password'] == true,
+    roleSelectionPending: json['role_selection_pending'] == true,
     storeGrants: {
       for (final row in (json['store_grants'] as List? ?? []))
         asInt((row as Map)['store_id']): StoreGrant(

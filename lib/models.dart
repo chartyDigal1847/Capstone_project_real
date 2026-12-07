@@ -279,6 +279,7 @@ class UserAccount {
     this.ownedStoreIds = const [],
     this.memberStoreIds = const [],
     this.mustChangePassword = false,
+    this.roleSelectionPending = false,
     Map<int, StoreGrant>? storeGrants,
   }) : storeGrants = storeGrants ?? {};
 
@@ -290,6 +291,7 @@ class UserAccount {
   List<int> ownedStoreIds;
   List<int> memberStoreIds;
   bool mustChangePassword;
+  bool roleSelectionPending;
   Map<int, StoreGrant> storeGrants;
 }
 
