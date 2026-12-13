@@ -1241,14 +1241,20 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     _radiusDebounce?.cancel();
     _radiusDebounce = Timer(const Duration(milliseconds: 350), () {
-      unawaited(
-        SharedPreferences.getInstance().then(
-          (prefs) => prefs.setDouble('nearby_radius_km', radiusKm),
-        ),
-      );
+      unawaited(_persistNearbyRadius(radiusKm));
       unawaited(refreshNearby());
       unawaited(fetchSearch(lastSearchQuery));
     });
+  }
+
+  Future<void> _persistNearbyRadius(double radius) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble('nearby_radius_km', radius);
+    } catch (_) {
+      // Search state remains usable when preferences are unavailable, such as
+      // in tests or on a platform where the preferences plugin has failed.
+    }
   }
 
   void setTypeFilter(StoreType? type) {
@@ -1307,11 +1313,7 @@ class AppState extends ChangeNotifier {
   void clearSearchFilters() {
     _radiusDebounce?.cancel();
     radiusKm = 3;
-    unawaited(
-      SharedPreferences.getInstance().then(
-        (prefs) => prefs.setDouble('nearby_radius_km', radiusKm),
-      ),
-    );
+    unawaited(_persistNearbyRadius(radiusKm));
     typeFilter = null;
     availabilityFilter = null;
     categoryFilter = null;
