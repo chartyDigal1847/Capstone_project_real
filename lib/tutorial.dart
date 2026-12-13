@@ -122,7 +122,7 @@ class _TutorialLayer extends StatelessWidget {
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    border: Border.all(color: paper, width: 2),
+                    border: Border.all(color: Colors.white, width: 2),
                     borderRadius: BorderRadius.circular(14),
                     color: Colors.white.withValues(alpha: .08),
                   ),
@@ -139,10 +139,10 @@ class _TutorialLayer extends StatelessWidget {
               child: IgnorePointer(
                 child: Transform.rotate(
                   angle: showBelow ? math.pi : 0,
-                  child: const Icon(
+                  child: Icon(
                     Icons.arrow_drop_up,
                     size: 30,
-                    color: paper,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -183,7 +183,7 @@ class _TutorialCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: paper,
+    color: appColor(context, paper),
     elevation: 12,
     borderRadius: BorderRadius.circular(22),
     child: Padding(
@@ -196,8 +196,8 @@ class _TutorialCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   step.title,
-                  style: const TextStyle(
-                    color: charcoal,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
@@ -205,7 +205,7 @@ class _TutorialCard extends StatelessWidget {
               ),
               Text(
                 '${index + 1} of $total',
-                style: const TextStyle(color: taupe, fontSize: 12),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
               ),
             ],
           ),
@@ -214,14 +214,14 @@ class _TutorialCard extends StatelessWidget {
             child: SingleChildScrollView(
               child: Text(
                 step.description,
-                style: const TextStyle(color: charcoal, height: 1.4),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, height: 1.4),
               ),
             ),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton(onPressed: onSkip, child: const Text('Skip tutorial')),
+              TextButton(onPressed: onSkip, child: Text('Skip tutorial')),
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: onNext,

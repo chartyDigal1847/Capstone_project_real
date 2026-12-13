@@ -43,12 +43,12 @@ class PageHeader extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Roboto',
             fontSize: 25,
             fontWeight: FontWeight.w700,
             height: 1.12,
-            color: charcoal,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         if (subtitle != null && subtitle!.isNotEmpty) ...[
@@ -57,7 +57,7 @@ class PageHeader extends StatelessWidget {
             subtitle!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: taupe, fontSize: 13),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
           ),
         ],
       ],
@@ -72,10 +72,10 @@ class PageHeader extends StatelessWidget {
               onPressed: onBack,
               tooltip: 'Go back from $title',
               style: IconButton.styleFrom(
-                backgroundColor: paper,
-                foregroundColor: charcoal,
+                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                foregroundColor: Theme.of(context).colorScheme.onSurface,
               ),
-              icon: const Icon(Icons.arrow_back_ios_new, size: 17),
+              icon: Icon(Icons.arrow_back_ios_new, size: 17),
             )
           else
             Container(
@@ -83,7 +83,7 @@ class PageHeader extends StatelessWidget {
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: leafDark,
+                color: Theme.of(context).colorScheme.primary,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: const [
                   BoxShadow(
@@ -93,10 +93,10 @@ class PageHeader extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Text(
+              child: Text(
                 'L',
                 style: TextStyle(
-                  color: paper,
+                  color: Theme.of(context).colorScheme.onPrimary,
                   fontFamily: 'Georgia',
                   fontSize: 21,
                 ),
@@ -120,7 +120,10 @@ class PageHeader extends StatelessWidget {
           IconButton(
             tooltip: 'Explain the buttons and features on $title',
             onPressed: () => _showFeatureHelp(context, title),
-            icon: const Icon(Icons.help_outline, color: leafDark),
+            icon: Icon(
+              Icons.help_outline,
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
         ],
       ),
@@ -134,8 +137,8 @@ class Eyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(
-      color: taupe,
+    style: TextStyle(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
       fontSize: 9,
       fontWeight: FontWeight.w700,
       letterSpacing: 1.4,
@@ -164,11 +167,11 @@ class SectionHeading extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Roboto',
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: charcoal,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
@@ -179,7 +182,7 @@ class SectionHeading extends StatelessWidget {
               message: 'Open the $title section.',
               child: Text(
                 action,
-                style: const TextStyle(color: taupe, fontSize: 11),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
               ),
             ),
           ),
@@ -195,21 +198,21 @@ class SoftCard extends StatelessWidget {
     this.padding,
     this.onTap,
     this.helpText,
-    this.color = paper,
+    this.color,
   });
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
   final String? helpText;
-  final Color color;
+  final Color? color;
   @override
   Widget build(BuildContext context) {
     final body = Container(
       padding: padding ?? const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color,
+        color: color ?? Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: line),
+        border: Border.all(color: Theme.of(context).dividerColor),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -240,21 +243,22 @@ class SoftCard extends StatelessWidget {
 }
 
 class IconWell extends StatelessWidget {
-  const IconWell(this.icon, {super.key, this.color = leafDark, this.size = 40});
+  const IconWell(this.icon, {super.key, this.color, this.size = 40});
   final IconData icon;
-  final Color color;
+  final Color? color;
   final double size;
 
   @override
   Widget build(BuildContext context) {
+    final iconColor = color ?? Theme.of(context).colorScheme.primary;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: .12),
+        color: iconColor.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(icon, color: color, size: size * .46),
+      child: Icon(icon, color: iconColor, size: size * .46),
     );
   }
 }
@@ -267,7 +271,7 @@ class MenuRow extends StatelessWidget {
     this.subtitle,
     this.onTap,
     this.trailing,
-    this.iconColor = leafDark,
+    this.iconColor,
   });
 
   final IconData icon;
@@ -275,10 +279,12 @@ class MenuRow extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onTap;
   final Widget? trailing;
-  final Color iconColor;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
+    final resolvedIconColor =
+        iconColor ?? Theme.of(context).colorScheme.primary;
     return Tooltip(
       message:
           subtitle == null || subtitle!.isEmpty ? title : '$title: $subtitle',
@@ -289,7 +295,7 @@ class MenuRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
             children: [
-              IconWell(icon, color: iconColor),
+              IconWell(icon, color: resolvedIconColor),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -297,18 +303,18 @@ class MenuRow extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
-                        color: charcoal,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     if (subtitle != null && subtitle!.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: const TextStyle(
-                          color: taupe,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 11,
                           height: 1.35,
                         ),
@@ -320,9 +326,9 @@ class MenuRow extends StatelessWidget {
               trailing ??
                   (onTap == null
                       ? const SizedBox.shrink()
-                      : const Icon(
+                      : Icon(
                         Icons.chevron_right,
-                        color: taupe,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         size: 20,
                       )),
             ],
@@ -338,27 +344,27 @@ class InfoBanner extends StatelessWidget {
     this.text, {
     super.key,
     this.icon = Icons.info_outline,
-    this.tint = sand,
+    this.tint,
   });
   final String text;
   final IconData icon;
-  final Color tint;
+  final Color? tint;
 
   @override
   Widget build(BuildContext context) {
     return SoftCard(
-      color: tint,
+      color: tint ?? Theme.of(context).colorScheme.surfaceContainerHighest,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: leafDark),
+          Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                color: charcoal,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 12,
                 height: 1.45,
               ),
@@ -396,7 +402,7 @@ class SeededDataBanner extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: app.refreshCatalog,
-                  child: const Text('Retry Firebase catalog'),
+                  child: Text('Retry Firebase catalog'),
                 ),
               ),
           ],
@@ -427,12 +433,12 @@ class EmptyNote extends StatelessWidget {
     return SoftCard(
       child: Column(
         children: [
-          IconWell(icon, size: 48, color: champagne),
+          IconWell(icon, size: 48, color: appColor(context, champagne)),
           const SizedBox(height: 12),
           Text(
             text,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: taupe, fontSize: 13, height: 1.45),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13, height: 1.45),
           ),
         ],
       ),
@@ -462,14 +468,14 @@ class DashTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconWell(icon, color: leafDark),
+          IconWell(icon),
           const Spacer(),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 14,
-              color: charcoal,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 4),
@@ -477,7 +483,7 @@ class DashTile extends StatelessWidget {
             subtitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: taupe, fontSize: 11, height: 1.3),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11, height: 1.3),
           ),
         ],
       ),
@@ -518,22 +524,25 @@ class LabeledField extends StatelessWidget {
           maxLength: maxLength,
           decoration: InputDecoration(
             filled: true,
-            fillColor: paper,
+            fillColor: Theme.of(context).colorScheme.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 12,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: line),
+              borderSide: BorderSide(color: Theme.of(context).dividerColor),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: line),
+              borderSide: BorderSide(color: Theme.of(context).dividerColor),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: leaf, width: 1.4),
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.primary,
+                width: 1.4,
+              ),
             ),
           ),
         ),
@@ -564,8 +573,8 @@ class CaptureActions extends StatelessWidget {
             message: 'Open the camera and capture a product photo.',
             child: OutlinedButton.icon(
               onPressed: onCamera,
-              icon: const Icon(Icons.photo_camera_outlined, size: 18),
-              label: const Text('Camera'),
+              icon: Icon(Icons.photo_camera_outlined, size: 18),
+              label: Text('Camera'),
             ),
           ),
         if (onGallery != null)
@@ -573,8 +582,8 @@ class CaptureActions extends StatelessWidget {
             message: 'Choose an existing photo from this device.',
             child: OutlinedButton.icon(
               onPressed: onGallery,
-              icon: const Icon(Icons.photo_outlined, size: 18),
-              label: const Text('Gallery'),
+              icon: Icon(Icons.photo_outlined, size: 18),
+              label: Text('Gallery'),
             ),
           ),
         ...extra,
@@ -611,19 +620,22 @@ class _PasswordFieldState extends State<PasswordField> {
           maxLines: 1,
           decoration: InputDecoration(
             filled: true,
-            fillColor: paper,
+            fillColor: Theme.of(context).colorScheme.surface,
             contentPadding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: line),
+              borderSide: BorderSide(color: Theme.of(context).dividerColor),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: line),
+              borderSide: BorderSide(color: Theme.of(context).dividerColor),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: leaf, width: 1.4),
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.primary,
+                width: 1.4,
+              ),
             ),
             suffixIcon: IconButton(
               onPressed: () => setState(() => _visible = !_visible),
@@ -632,7 +644,7 @@ class _PasswordFieldState extends State<PasswordField> {
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
                 size: 20,
-                color: taupe,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               tooltip:
                   _visible
@@ -680,8 +692,8 @@ class FilterMenu<T> extends StatelessWidget {
             label.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: taupe,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
@@ -693,21 +705,21 @@ class FilterMenu<T> extends StatelessWidget {
         SizedBox(
           height: 44,
           child: Material(
-            color: ivory,
+            color: Theme.of(context).colorScheme.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: line),
+              side: BorderSide(color: Theme.of(context).dividerColor),
             ),
             child: PopupMenuButton<T>(
               tooltip: 'Filter results by $label.',
               initialValue: value,
               position: PopupMenuPosition.under,
               offset: const Offset(0, 4),
-              color: paper,
+              color: Theme.of(context).colorScheme.surface,
               constraints: const BoxConstraints(maxHeight: 240, minWidth: 168),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: line),
+                side: BorderSide(color: Theme.of(context).dividerColor),
               ),
               onSelected: onChanged,
               itemBuilder:
@@ -729,18 +741,18 @@ class FilterMenu<T> extends StatelessWidget {
                         _closedLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           height: 1.2,
-                          color: charcoal,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.keyboard_arrow_down_rounded,
                       size: 20,
-                      color: taupe,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ],
                 ),
@@ -753,7 +765,11 @@ class FilterMenu<T> extends StatelessWidget {
   }
 }
 
-Widget filterOptionLabel(String text, {bool nested = false}) {
+Widget filterOptionLabel(
+  BuildContext context,
+  String text, {
+  bool nested = false,
+}) {
   return Align(
     alignment: Alignment.centerLeft,
     child: Padding(
@@ -766,32 +782,37 @@ Widget filterOptionLabel(String text, {bool nested = false}) {
           fontSize: 13,
           height: 1.2,
           fontWeight: nested ? FontWeight.w500 : FontWeight.w600,
-          color: charcoal,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
     ),
   );
 }
 
-List<DropdownMenuItem<String>> productCategoryMenuItems() {
+List<DropdownMenuItem<String>> productCategoryMenuItems(
+  BuildContext context,
+) {
   final seen = <String>{};
   return [
-    DropdownMenuItem(value: '', child: filterOptionLabel('All products')),
+    DropdownMenuItem(value: '', child: filterOptionLabel(context, 'All products')),
     for (final family in browseFamilies) ...[
       DropdownMenuItem(
         value: familyFilterValue(family.$2),
-        child: filterOptionLabel('All ${family.$1}'),
+        child: filterOptionLabel(context, 'All ${family.$1}'),
       ),
       for (final category in categoryFamilies[family.$2] ?? const <String>[])
         if (seen.add(category))
           DropdownMenuItem(
             value: category,
-            child: filterOptionLabel(category, nested: true),
+            child: filterOptionLabel(context, category, nested: true),
           ),
     ],
     for (final category in productCategories)
       if (seen.add(category))
-        DropdownMenuItem(value: category, child: filterOptionLabel(category)),
+        DropdownMenuItem(
+          value: category,
+          child: filterOptionLabel(context, category),
+        ),
   ];
 }
 
@@ -808,29 +829,24 @@ class CatalogFilters extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
         child: Column(
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Distance · ${_distanceLabel(app.radiusKm, app.distanceInMiles)}',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            Slider(
+              min: 0.5,
+              max: 25,
+              divisions: 49,
+              value: app.radiusKm.clamp(0.5, 25).toDouble(),
+              label: _distanceLabel(app.radiusKm, app.distanceInMiles),
+              onChanged: app.setRadius,
+            ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: FilterMenu<double>(
-                    label: 'Distance',
-                    value: app.radiusKm,
-                    selectedLabel: '${app.radiusKm.toStringAsFixed(0)} km',
-                    items: [
-                      for (final km in radiiKm)
-                        DropdownMenuItem(
-                          value: km,
-                          child: filterOptionLabel(
-                            '${km.toStringAsFixed(0)} km',
-                          ),
-                        ),
-                    ],
-                    onChanged: (km) {
-                      if (km != null) app.setRadius(km);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 10),
                 Expanded(
                   child: FilterMenu<String>(
                     label: 'Seller type',
@@ -839,12 +855,12 @@ class CatalogFilters extends StatelessWidget {
                     items: [
                       DropdownMenuItem(
                         value: '',
-                        child: filterOptionLabel('All types'),
+                         child: filterOptionLabel(context, 'All types'),
                       ),
                       for (final type in StoreType.values)
                         DropdownMenuItem(
                           value: type.name,
-                          child: filterOptionLabel(type.label),
+                          child: filterOptionLabel(context, type.label),
                         ),
                     ],
                     onChanged: (name) {
@@ -865,14 +881,17 @@ class CatalogFilters extends StatelessWidget {
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
               childrenPadding: EdgeInsets.zero,
-              title: const Text(
+              title: Text(
                 'More filters',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
-              subtitle: const Text(
+              subtitle: Text(
                 'Category, price, availability and attributes',
               ),
-              leading: const Icon(Icons.tune_outlined, color: leafDark),
+              leading: Icon(
+                Icons.tune_outlined,
+                color: Theme.of(context).colorScheme.primary,
+              ),
               children: [
                 if (showCategory) ...[
                   const SizedBox(height: 10),
@@ -886,7 +905,7 @@ class CatalogFilters extends StatelessWidget {
                           selectedLabel: categoryFilterLabel(
                             app.categoryFilter,
                           ),
-                          items: productCategoryMenuItems(),
+                          items: productCategoryMenuItems(context),
                           onChanged:
                               (category) => app.setCategoryFilter(
                                 category == null || category.isEmpty
@@ -905,7 +924,10 @@ class CatalogFilters extends StatelessWidget {
                             for (final sort in SearchSort.values)
                               DropdownMenuItem(
                                 value: sort,
-                                child: filterOptionLabel(searchSortLabel(sort)),
+                                child: filterOptionLabel(
+                                  context,
+                                  searchSortLabel(sort),
+                                ),
                               ),
                           ],
                           onChanged: (sort) {
@@ -995,7 +1017,7 @@ class CatalogFilters extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: TextButton.icon(
                       onPressed: app.applyPriceFilter,
-                      icon: const Icon(Icons.price_check_outlined),
+                      icon: Icon(Icons.price_check_outlined),
                       label: Text(
                         app.minPriceFilter == null && app.maxPriceFilter == null
                             ? 'Apply price range'
@@ -1008,7 +1030,7 @@ class CatalogFilters extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         app.priceFilterError,
-                        style: const TextStyle(color: clay, fontSize: 12),
+                        style: TextStyle(color: appColor(context, clay), fontSize: 12),
                       ),
                     ),
                   const SizedBox(height: 10),
@@ -1058,8 +1080,8 @@ class CatalogFilters extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: TextButton.icon(
                       onPressed: app.applySearchAttributeFilter,
-                      icon: const Icon(Icons.tune),
-                      label: const Text('Apply attribute'),
+                      icon: Icon(Icons.tune),
+                      label: Text('Apply attribute'),
                     ),
                   ),
                   if (app.radiusKm != 3 ||
@@ -1075,8 +1097,8 @@ class CatalogFilters extends StatelessWidget {
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(
                         onPressed: app.clearSearchFilters,
-                        icon: const Icon(Icons.filter_alt_off_outlined),
-                        label: const Text('Clear all filters'),
+                        icon: Icon(Icons.filter_alt_off_outlined),
+                        label: Text('Clear all filters'),
                       ),
                     ),
                 ],
@@ -1088,6 +1110,9 @@ class CatalogFilters extends StatelessWidget {
     );
   }
 }
+
+String _distanceLabel(double km, bool miles) =>
+    '${(miles ? km * 0.621371 : km).toStringAsFixed(1)} ${miles ? 'mi' : 'km'}';
 
 class Pill extends StatelessWidget {
   const Pill(this.label, {super.key, this.selected = false, this.onTap});
@@ -1103,10 +1128,15 @@ class Pill extends StatelessWidget {
         label: Text(label),
         selected: selected,
         onSelected: (_) => onTap?.call(),
-        selectedColor: charcoal,
-        labelStyle: TextStyle(color: selected ? paper : taupe, fontSize: 11),
-        backgroundColor: paper,
-        side: const BorderSide(color: line),
+        selectedColor: Theme.of(context).colorScheme.primary,
+        labelStyle: TextStyle(
+          color: selected
+              ? Theme.of(context).colorScheme.onPrimary
+              : Theme.of(context).colorScheme.onSurfaceVariant,
+          fontSize: 11,
+        ),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        side: BorderSide(color: Theme.of(context).dividerColor),
       ),
     ),
   );
@@ -1117,17 +1147,24 @@ class StatusChip extends StatelessWidget {
   final String label;
   final Color color;
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: .12),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(fontSize: 10, color: color, fontWeight: FontWeight.w700),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final resolvedColor = appColor(context, color);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: resolvedColor.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 10,
+          color: resolvedColor,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
 }
 
 class StoreImageCard extends StatelessWidget {
@@ -1183,7 +1220,7 @@ class StoreImageCard extends StatelessWidget {
                   Positioned(
                     top: 10,
                     left: 10,
-                    child: StatusChip(badge!, color: champagne),
+                    child: StatusChip(badge!, color: appColor(context, champagne)),
                   ),
                 Positioned(
                   left: 12,
@@ -1196,8 +1233,8 @@ class StoreImageCard extends StatelessWidget {
                         store.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: paper,
+                        style: TextStyle(
+                          color: Colors.white,
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
                           height: 1.2,
@@ -1208,8 +1245,8 @@ class StoreImageCard extends StatelessWidget {
                         '${store.type.label} · ${distanceKm.toStringAsFixed(1)} km',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFFE8DED0),
+                        style: TextStyle(
+                          color: const Color(0xFFE8DED0),
                           fontSize: 11,
                         ),
                       ),
@@ -1244,10 +1281,10 @@ class NetworkPhoto extends StatelessWidget {
     final fallback = Container(
       height: height,
       width: width,
-      color: sand,
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: Icon(
         url == null ? Icons.storefront_outlined : Icons.image_outlined,
-        color: taupe,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
     Widget image = fallback;
@@ -1305,11 +1342,11 @@ class PrimaryButton extends StatelessWidget {
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: leafDark,
-          foregroundColor: paper,
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
           minimumSize: const Size(double.infinity, 50),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          textStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
         ),
         child: Text(label),
       ),
@@ -1376,12 +1413,12 @@ void _showFeatureHelp(BuildContext context, String title) {
                         children: [
                           Text(
                             entry.key,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 3),
                           Text(
                             entry.value,
-                            style: const TextStyle(height: 1.4),
+                            style: TextStyle(height: 1.4),
                           ),
                         ],
                       ),
@@ -1393,7 +1430,7 @@ void _showFeatureHelp(BuildContext context, String title) {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Close'),
+              child: Text('Close'),
             ),
           ],
         ),

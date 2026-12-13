@@ -241,7 +241,7 @@ class OwnerDashboard extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         store.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Georgia',
                           fontSize: 24,
                           height: 1.1,
@@ -250,17 +250,17 @@ class OwnerDashboard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         store.type.label,
-                        style: const TextStyle(color: taupe),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                       const SizedBox(height: 10),
                       Text(
                         '${listings.length} active listings',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                        style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                       if (listings.isNotEmpty)
                         Text(
                           'Last stock update ${freshness(listings.map((l) => l.lastConfirmed).reduce((a, b) => a.isAfter(b) ? a : b))}',
-                          style: const TextStyle(color: taupe, fontSize: 12),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                         ),
                     ],
                   ),
@@ -293,13 +293,13 @@ class OwnerDashboard extends StatelessWidget {
                 icon: Icons.warning_amber_rounded,
                 label: 'Low stock',
                 value: '$lowStockCount',
-                accent: champagne,
+                accent: appColor(context, champagne),
               ),
               _OwnerMetricCard(
                 icon: Icons.remove_shopping_cart_outlined,
                 label: 'Unavailable',
                 value: '$unavailableCount',
-                accent: clay,
+                accent: appColor(context, clay),
               ),
             ],
           ),
@@ -328,20 +328,24 @@ class _OwnerMetricCard extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
-    this.accent = leafDark,
+    this.accent,
   });
 
   final IconData icon;
   final String label;
   final String value;
-  final Color accent;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) => SoftCard(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     child: Row(
       children: [
-        IconWell(icon, color: accent, size: 36),
+        IconWell(
+          icon,
+          color: accent ?? Theme.of(context).colorScheme.primary,
+          size: 36,
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -350,10 +354,10 @@ class _OwnerMetricCard extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: charcoal,
+                  color: Theme.of(context).colorScheme.onSurface,
                   height: 1,
                 ),
               ),
@@ -362,7 +366,7 @@ class _OwnerMetricCard extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 10, color: taupe),
+                style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -385,7 +389,7 @@ class NotificationBell extends StatelessWidget {
       icon: Stack(
         clipBehavior: Clip.none,
         children: [
-          const Icon(Icons.notifications_none_outlined),
+          Icon(Icons.notifications_none_outlined),
           if (count > 0)
             Positioned(
               right: -7,
@@ -394,15 +398,15 @@ class NotificationBell extends StatelessWidget {
                 constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
-                  color: clay,
+                  color: appColor(context, clay),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: ivory, width: 2),
+                  border: Border.all(color: appColor(context, ivory), width: 2),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   count > 99 ? '99+' : '$count',
-                  style: const TextStyle(
-                    color: paper,
+                  style: TextStyle(
+                  color: Colors.white,
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
                   ),
@@ -442,21 +446,21 @@ class NotificationsPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.notifications_off_outlined, color: taupe),
+                  Icon(Icons.notifications_off_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Notifications are turned off',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Allow notifications to receive updates about your store and inventory.',
-                    style: TextStyle(color: taupe),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
                     onPressed: onEnable,
-                    child: const Text('Choose notification permission'),
+                    child: Text('Choose notification permission'),
                   ),
                 ],
               ),
@@ -480,7 +484,7 @@ class NotificationsPage extends StatelessWidget {
                     app.unreadNotificationCount == 0
                         ? null
                         : app.markAllNotificationsRead,
-                child: const Text('Mark all as read'),
+                child: Text('Mark all as read'),
               ),
             ),
           ),
@@ -491,7 +495,9 @@ class NotificationsPage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
                 onTap: () => app.markNotificationRead(notification),
                 child: SoftCard(
-                  color: notification.read ? paper : const Color(0xFFEAF2E6),
+                  color: notification.read
+                      ? appColor(context, paper)
+                      : appColor(context, const Color(0xFFEAF2E6)),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -502,7 +508,7 @@ class NotificationsPage extends StatelessWidget {
                         'promotion' => Icons.local_offer_outlined,
                         'store' => Icons.storefront_outlined,
                         _ => Icons.notifications_outlined,
-                      }, color: leafDark),
+                      }, color: appColor(context, leafDark)),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -510,7 +516,7 @@ class NotificationsPage extends StatelessWidget {
                           children: [
                             Text(
                               notification.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -519,8 +525,8 @@ class NotificationsPage extends StatelessWidget {
                             const SizedBox(height: 6),
                             Text(
                               _timeLabel(notification.createdAt),
-                              style: const TextStyle(
-                                color: taupe,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 fontSize: 11,
                               ),
                             ),
@@ -532,8 +538,8 @@ class NotificationsPage extends StatelessWidget {
                           width: 8,
                           height: 8,
                           margin: const EdgeInsets.only(top: 5),
-                          decoration: const BoxDecoration(
-                            color: leaf,
+                          decoration: BoxDecoration(
+                            color: appColor(context, leaf),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -680,7 +686,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
@@ -707,7 +713,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                                   itemBuilder: (context, index) {
                                     final option = matches[index];
                                     return ListTile(
-                                      leading: const Icon(Icons.place_outlined),
+                                      leading: Icon(Icons.place_outlined),
                                       title: Text(labelOf(option)),
                                       onTap:
                                           () => Navigator.of(
@@ -816,8 +822,8 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
             children: [
               Text(
                 'STEP ${step + 1} OF 3',
-                style: const TextStyle(
-                  color: taupe,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.1,
                   fontSize: 11,
@@ -832,7 +838,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                   'Store location',
                   'Final details',
                 ][step],
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
                 ),
@@ -844,7 +850,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                   'Place the pin and describe how to find your store.',
                   'Confirm the business information for your application.',
                 ][step],
-                style: const TextStyle(color: taupe),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -865,16 +871,16 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                           uploadingPhoto
                               ? null
                               : () => _pickStorePhoto(ImageSource.camera),
-                      icon: const Icon(Icons.photo_camera_outlined),
-                      label: const Text('Take photo'),
+                      icon: Icon(Icons.photo_camera_outlined),
+                      label: Text('Take photo'),
                     ),
                     OutlinedButton.icon(
                       onPressed:
                           uploadingPhoto
                               ? null
                               : () => _pickStorePhoto(ImageSource.gallery),
-                      icon: const Icon(Icons.photo_library_outlined),
-                      label: const Text('Choose photo'),
+                      icon: Icon(Icons.photo_library_outlined),
+                      label: Text('Choose photo'),
                     ),
                   ],
                 ),
@@ -883,7 +889,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       'Selected: ${storePhoto!.name}',
-                      style: const TextStyle(color: taupe, fontSize: 12),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                     ),
                   ),
                 if (uploadingPhoto) ...[
@@ -894,7 +900,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                   const SizedBox(height: 4),
                   Text(
                     'Uploading and preparing photo ${(photoProgress * 100).round()}%',
-                    style: const TextStyle(color: taupe, fontSize: 11),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                   ),
                 ],
                 if (nameError != null)
@@ -902,7 +908,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       nameError!,
-                      style: const TextStyle(color: clay, fontSize: 12),
+                      style: TextStyle(color: appColor(context, clay), fontSize: 12),
                     ),
                   ),
                 const SizedBox(height: 12),
@@ -925,8 +931,8 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Mobile vendor'),
-                  subtitle: const Text(
+                  title: Text('Mobile vendor'),
+                  subtitle: Text(
                     'For a stall or business that moves between locations.',
                   ),
                   value: isMobile,
@@ -964,12 +970,12 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
             child: Column(
               children: [
                 if (step == 1) ...[
-                  const Align(
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'City or municipality',
                       style: TextStyle(
-                        color: taupe,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -980,7 +986,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: _selectOfflineCity,
-                      icon: const Icon(Icons.location_city_outlined),
+                      icon: Icon(Icons.location_city_outlined),
                       label: Text(
                         _selectedCity?.displayLabel ??
                             'Choose city/municipality',
@@ -993,16 +999,16 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         cityError!,
-                        style: const TextStyle(color: clay, fontSize: 12),
+                        style: TextStyle(color: appColor(context, clay), fontSize: 12),
                       ),
                     ),
                   const SizedBox(height: 10),
-                  const Align(
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'Barangay',
                       style: TextStyle(
-                        color: taupe,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1014,7 +1020,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     child: OutlinedButton.icon(
                       onPressed:
                           _selectedCity == null ? null : _selectOfflineBarangay,
-                      icon: const Icon(Icons.place_outlined),
+                      icon: Icon(Icons.place_outlined),
                       label: Text(
                         _selectedBarangay?.name ?? 'Choose barangay',
                         overflow: TextOverflow.ellipsis,
@@ -1026,7 +1032,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         barangayError!,
-                        style: const TextStyle(color: clay, fontSize: 12),
+                        style: TextStyle(color: appColor(context, clay), fontSize: 12),
                       ),
                     ),
                   const SizedBox(height: 8),
@@ -1042,15 +1048,15 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'Map pin: ${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}\nBarangay centers are approximate. Adjust the pin to the storefront.',
-                      style: const TextStyle(color: taupe, fontSize: 12),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Align(
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'Location names: Philippine Statistics Authority (PSA), PSGC Q3 2026.',
-                      style: TextStyle(color: taupe, fontSize: 10),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10),
                     ),
                   ),
                 ],
@@ -1067,7 +1073,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       '${name.text.trim()} · ${type.label}\n${address.text.trim()}, ${barangay.text.trim()}, ${city.text.trim()}${landmark.text.trim().isNotEmpty ? '\n${landmark.text.trim()}' : ''}',
-                      style: const TextStyle(color: taupe, fontSize: 12),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -1087,7 +1093,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
             alignment: Alignment.centerLeft,
             child: TextButton(
               onPressed: () => setState(() => step--),
-              child: const Text('Back'),
+              child: Text('Back'),
             ),
           ),
         if (step < 2) PrimaryButton('Continue', onPressed: _continue),
@@ -1234,12 +1240,12 @@ class _StorePinPageState extends State<StorePinPage> {
             children: [
               Text(
                 'Pin ${pinLat.toStringAsFixed(5)}, ${pinLng.toStringAsFixed(5)}',
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               Text(
                 _sessionStatus(app, store),
-                style: const TextStyle(fontSize: 12, color: taupe, height: 1.4),
+                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4),
               ),
             ],
           ),
@@ -1264,7 +1270,7 @@ class _StorePinPageState extends State<StorePinPage> {
               await app.stopVendorSession(store);
               setState(() {});
             },
-            child: const Text('Stop live sharing'),
+            child: Text('Stop live sharing'),
           )
         else
           OutlinedButton(
@@ -1272,7 +1278,7 @@ class _StorePinPageState extends State<StorePinPage> {
               await app.startVendorSession(store, lat: pinLat, lng: pinLng);
               setState(() {});
             },
-            child: const Text('Start live public location'),
+            child: Text('Start live public location'),
           ),
       ],
     );
@@ -1606,8 +1612,8 @@ class _AddProductPageState extends State<AddProductPage> {
                       }
                       await _lookup(code: barcode.text.trim());
                     },
-                    icon: const Icon(Icons.qr_code_scanner, size: 18),
-                    label: const Text('Lookup barcode'),
+                    icon: Icon(Icons.qr_code_scanner, size: 18),
+                    label: Text('Lookup barcode'),
                   ),
                 ],
               ),
@@ -1704,12 +1710,12 @@ class _AddProductPageState extends State<AddProductPage> {
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
                   childrenPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.tune_outlined, color: leafDark),
-                  title: const Text(
+                  leading: Icon(Icons.tune_outlined, color: appColor(context, leafDark)),
+                  title: Text(
                     'Advanced product details',
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Brand, package information and attributes',
                   ),
                   children: [
@@ -1725,7 +1731,7 @@ class _AddProductPageState extends State<AddProductPage> {
                   ],
                 ),
                 const Divider(height: 28),
-                const Text(
+                Text(
                   'Store-specific details',
                   style: TextStyle(fontFamily: 'Georgia', fontSize: 18),
                 ),
@@ -1894,7 +1900,7 @@ class _InventoryPageState extends State<InventoryPage> {
               width: 360,
               child:
                   rows.isEmpty
-                      ? const Text('No stock movements recorded yet.')
+                      ? Text('No stock movements recorded yet.')
                       : Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1904,7 +1910,7 @@ class _InventoryPageState extends State<InventoryPage> {
                               padding: const EdgeInsets.only(bottom: 8),
                               child: Text(
                                 '${row.kind} · ${row.quantityDelta >= 0 ? '+' : ''}${row.quantityDelta}${row.note.isEmpty ? '' : ' · ${row.note}'}',
-                                style: const TextStyle(fontSize: 13),
+                                style: TextStyle(fontSize: 13),
                               ),
                             ),
                         ],
@@ -1913,7 +1919,7 @@ class _InventoryPageState extends State<InventoryPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Close'),
+                child: Text('Close'),
               ),
             ],
           ),
@@ -1951,14 +1957,14 @@ class _InventoryPageState extends State<InventoryPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text('Cancel'),
               ),
               TextButton(
                 onPressed: () {
                   availability = Availability.unavailable;
                   Navigator.pop(context, true);
                 },
-                child: const Text('Mark unavailable'),
+                child: Text('Mark unavailable'),
               ),
               FilledButton(
                 onPressed:
@@ -1986,7 +1992,7 @@ class _InventoryPageState extends State<InventoryPage> {
                           }
                           Navigator.pop(context, true);
                         },
-                child: const Text('Save'),
+                child: Text('Save'),
               ),
             ],
           ),
@@ -2052,7 +2058,7 @@ class _InventoryPageState extends State<InventoryPage> {
           tutorialAnchorKey: widget.tutorialAnchorKey,
           trailing: TextButton(
             onPressed: widget.onAdd,
-            child: const Text('Add'),
+            child: Text('Add'),
           ),
         ),
         Padding(
@@ -2060,11 +2066,11 @@ class _InventoryPageState extends State<InventoryPage> {
           child: TextField(
             controller: query,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: 'Search listings',
               prefixIcon: Icon(Icons.search),
               filled: true,
-              fillColor: paper,
+              fillColor: appColor(context, paper),
             ),
           ),
         ),
@@ -2084,7 +2090,7 @@ class _InventoryPageState extends State<InventoryPage> {
                           children: [
                             Text(
                               product?.name ?? 'Product',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -2093,8 +2099,8 @@ class _InventoryPageState extends State<InventoryPage> {
                             ),
                             Text(
                               freshness(listing.lastConfirmed),
-                              style: const TextStyle(
-                                color: taupe,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 fontSize: 11,
                               ),
                             ),
@@ -2102,11 +2108,11 @@ class _InventoryPageState extends State<InventoryPage> {
                               children: [
                                 TextButton(
                                   onPressed: () => _edit(listing, product),
-                                  child: const Text('Edit'),
+                                  child: Text('Edit'),
                                 ),
                                 TextButton(
                                   onPressed: () => _history(listing, product),
-                                  child: const Text('History'),
+                                  child: Text('History'),
                                 ),
                                 TextButton(
                                   onPressed: () {
@@ -2121,7 +2127,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                     );
                                     setState(() {});
                                   },
-                                  child: const Text('Unavailable'),
+                                  child: Text('Unavailable'),
                                 ),
                                 TextButton(
                                   onPressed: () {
@@ -2134,7 +2140,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                     );
                                     setState(() {});
                                   },
-                                  child: const Text('Restock'),
+                                  child: Text('Restock'),
                                 ),
                                 TextButton(
                                   onPressed: () async {
@@ -2142,7 +2148,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                       context: context,
                                       builder:
                                           (context) => AlertDialog(
-                                            title: const Text(
+                                            title: Text(
                                               'Archive listing?',
                                             ),
                                             content: Text(
@@ -2155,7 +2161,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                                       context,
                                                       false,
                                                     ),
-                                                child: const Text('Cancel'),
+                                                child: Text('Cancel'),
                                               ),
                                               FilledButton(
                                                 onPressed:
@@ -2163,7 +2169,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                                       context,
                                                       true,
                                                     ),
-                                                child: const Text('Archive'),
+                                                child: Text('Archive'),
                                               ),
                                             ],
                                           ),
@@ -2172,7 +2178,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                     app.archiveListing(listing);
                                     setState(() {});
                                   },
-                                  child: const Text('Archive'),
+                                  child: Text('Archive'),
                                 ),
                               ],
                             ),
@@ -2251,12 +2257,12 @@ class _PromotionsPageState extends State<PromotionsPage> {
                 children: [
                   Text(
                     p.title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${p.offer} · ${p.status.name}${p.sponsored ? ' · sponsored' : ''}',
-                    style: const TextStyle(color: taupe, fontSize: 12),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                   ),
                 ],
               ),
@@ -2271,20 +2277,20 @@ class _PromotionsPageState extends State<PromotionsPage> {
               if (titleError != null)
                 Text(
                   titleError!,
-                  style: const TextStyle(color: clay, fontSize: 12),
+                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
                 ),
               const SizedBox(height: 8),
               LabeledField('Offer details', offer),
               if (offerError != null)
                 Text(
                   offerError!,
-                  style: const TextStyle(color: clay, fontSize: 12),
+                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
                 ),
               const SizedBox(height: 8),
               LabeledField('Duration (days)', days),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Request sponsored placement'),
+                title: Text('Request sponsored placement'),
                 value: sponsored,
                 onChanged: (v) => setState(() => sponsored = v),
               ),
@@ -2303,11 +2309,11 @@ class _PromotionsPageState extends State<PromotionsPage> {
                   const SizedBox(height: 6),
                   Text(
                     title.text.trim(),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   Text(
                     '${store.name} · ${offer.text.trim()}',
-                    style: const TextStyle(color: taupe, fontSize: 12),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                   ),
                 ],
               ),
@@ -2447,18 +2453,18 @@ class _TourEditorPageState extends State<TourEditorPage> {
         context: context,
         builder:
             (dialogContext) => AlertDialog(
-              title: const Text('Edit published tour?'),
-              content: const Text(
+              title: Text('Edit published tour?'),
+              content: Text(
                 'Changing this panorama briefly returns the tour to draft. It will publish automatically after the new panorama is verified.',
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Cancel'),
+                  child: Text('Cancel'),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('Continue'),
+                  child: Text('Continue'),
                 ),
               ],
             ),
@@ -2468,7 +2474,9 @@ class _TourEditorPageState extends State<TourEditorPage> {
     try {
       final file = await ImagePicker().pickImage(source: ImageSource.gallery);
       if (file == null || !mounted) return;
-      if (await file.length() > 50 * 1024 * 1024) {
+      final fileLength = await file.length();
+      if (!mounted) return;
+      if (fileLength > 50 * 1024 * 1024) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Choose a panorama smaller than 50 MiB.'),
@@ -2597,18 +2605,18 @@ class _TourEditorPageState extends State<TourEditorPage> {
         context: context,
         builder:
             (dialogContext) => AlertDialog(
-              title: const Text('Update the live tour?'),
-              content: const Text(
+              title: Text('Update the live tour?'),
+              content: Text(
                 'The tour briefly returns to draft while this viewpoint uploads, then publishes automatically when ready.',
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Cancel'),
+                  child: Text('Cancel'),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('Continue'),
+                  child: Text('Continue'),
                 ),
               ],
             ),
@@ -2765,6 +2773,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
           await File(temporaryPanoramaPath).delete();
         } catch (_) {}
       }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -2869,7 +2878,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
       context: context,
       builder:
           (dialogContext) => AlertDialog(
-            title: const Text('Remove this viewpoint?'),
+            title: Text('Remove this viewpoint?'),
             content: Text(
               tour.status == TourStatus.published
                   ? 'This removes “${node.title}” and its panorama. The tour will publish automatically again if another viewpoint remains.'
@@ -2878,11 +2887,11 @@ class _TourEditorPageState extends State<TourEditorPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel'),
+                child: Text('Cancel'),
               ),
               FilledButton.tonal(
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Remove viewpoint'),
+                child: Text('Remove viewpoint'),
               ),
             ],
           ),
@@ -2981,7 +2990,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Close'),
+                  child: Text('Close'),
                 ),
               ],
             ),
@@ -3033,7 +3042,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
               children: [
                 Text(
                   tour.title,
-                  style: const TextStyle(fontFamily: 'Georgia', fontSize: 22),
+                  style: TextStyle(fontFamily: 'Georgia', fontSize: 22),
                 ),
                 const SizedBox(height: 6),
                 StatusChip('Status: ${tour.status.name}'),
@@ -3055,13 +3064,13 @@ class _TourEditorPageState extends State<TourEditorPage> {
                         children: [
                           Text(
                             n.title,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           Text(
                             n.connections.isEmpty
                                 ? 'Not connected yet'
                                 : 'Connected to ${n.connections.map((id) => tour.nodes.firstWhere((o) => o.id == id).title).join(', ')}',
-                            style: const TextStyle(color: taupe, fontSize: 11),
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                           ),
                           const SizedBox(height: 6),
                           StatusChip(
@@ -3082,41 +3091,41 @@ class _TourEditorPageState extends State<TourEditorPage> {
                                 : 'Choose blur option',
                             color:
                                 n.publishedWithoutFaceBlur
-                                    ? champagne
+                                    ? appColor(context, champagne)
                                     : n.canPublish && !app.apiOnline
-                                    ? leaf
-                                    : champagne,
+                                    ? appColor(context, leaf)
+                                    : appColor(context, champagne),
                           ),
                           if (n.originalRetained)
-                            const Text(
+                            Text(
                               'Original retained privately',
-                              style: TextStyle(color: taupe, fontSize: 11),
+                              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                             ),
                           if (n.manualBlur)
                             Text(
                               'Manual blur regions: ${n.blurRegions.length}',
-                              style: const TextStyle(
-                                color: taupe,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 fontSize: 11,
                               ),
                             ),
                           const SizedBox(height: 8),
                           if (n.privacyStatus == PrivacyStatus.failed)
-                            const Text(
+                            Text(
                               'No public preview. Failed processing never publishes the original.',
-                              style: TextStyle(color: taupe, fontSize: 11),
+                              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                             )
                           else if (app.apiOnline &&
                               n.privacyStatus == PrivacyStatus.ready &&
                               n.image.trim().isEmpty)
-                            const Text(
+                            Text(
                               'Verified in R2 · ready to publish',
-                              style: TextStyle(color: taupe, fontSize: 11),
+                              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                             )
                           else if (n.image.trim().isEmpty)
-                            const Text(
+                            Text(
                               'Choose a panorama to create a preview.',
-                              style: TextStyle(color: taupe, fontSize: 11),
+                              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                             )
                           else
                             NetworkPhoto(n.image, height: 72, width: 120),
@@ -3132,7 +3141,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                               await app.processTourNode(tour, n);
                               if (mounted) setState(() {});
                             },
-                            child: const Text('Process'),
+                            child: Text('Process'),
                           )
                         else if (app.apiOnline &&
                             n.privacyStatus != PrivacyStatus.ready)
@@ -3142,8 +3151,8 @@ class _TourEditorPageState extends State<TourEditorPage> {
                               uploadingPanorama
                                   ? 'Uploading and verifying…'
                                   : 'Not verified yet. Retry from the upload panel.',
-                              style: const TextStyle(
-                                color: taupe,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 fontSize: 10,
                               ),
                             ),
@@ -3159,7 +3168,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                               setState(() {});
                             }
                           },
-                          child: const Text('Add blur region'),
+                          child: Text('Add blur region'),
                         ),
                         if (!n.ownerReviewed)
                           TextButton(
@@ -3173,7 +3182,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                                 setState(() {});
                               }
                             },
-                            child: const Text('Review'),
+                            child: Text('Review'),
                           ),
                         TextButton(
                           onPressed: () => setState(() => connectFrom = n),
@@ -3190,16 +3199,16 @@ class _TourEditorPageState extends State<TourEditorPage> {
                                       replaceNodeId: n.id,
                                       tour: tour,
                                     ),
-                            icon: const Icon(Icons.swap_horiz),
-                            label: const Text('Change panorama'),
+                            icon: Icon(Icons.swap_horiz),
+                            label: Text('Change panorama'),
                           ),
                           TextButton.icon(
                             onPressed:
                                 uploadingPanorama || app.writeBusy
                                     ? null
                                     : () => _removeTourPanorama(tour, n),
-                            icon: const Icon(Icons.delete_outline),
-                            label: const Text('Remove viewpoint'),
+                            icon: Icon(Icons.delete_outline),
+                            label: Text('Remove viewpoint'),
                           ),
                           TextButton(
                             onPressed:
@@ -3208,7 +3217,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                                   n.id,
                                   'original',
                                 ),
-                            child: const Text('View private original'),
+                            child: Text('View private original'),
                           ),
                           TextButton(
                             onPressed:
@@ -3217,7 +3226,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                                   n.id,
                                   'derivative',
                                 ),
-                            child: const Text('View private derivative'),
+                            child: Text('View private derivative'),
                           ),
                         ],
                       ],
@@ -3269,11 +3278,11 @@ class _TourEditorPageState extends State<TourEditorPage> {
                 LabeledField('Viewpoint title', title),
                 const SizedBox(height: 12),
                 if (app.apiOnline)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Text(
                       'Choose a full 360° JPEG, PNG, WebP, or HEIC panorama (2:1 aspect ratio). PNG, WebP, and HEIC files are converted to JPEG on this device. Preview it here, then select Detect faces and blur to prepare the reviewed version required before online publishing. Standard photos and partial panoramas are not supported.',
-                      style: TextStyle(color: taupe, fontSize: 11),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                     ),
                   ),
                 if (!app.apiOnline) ...[
@@ -3313,7 +3322,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                             replaceNodeId: replacePanoramaNodeId,
                             tour: tour,
                           ),
-                  icon: const Icon(Icons.photo_outlined, size: 18),
+                  icon: Icon(Icons.photo_outlined, size: 18),
                   label: Text(
                     selectedPanorama == null
                         ? 'Choose 360° panorama (JPEG, PNG, WebP, HEIC)'
@@ -3350,15 +3359,15 @@ class _TourEditorPageState extends State<TourEditorPage> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Drag to look around. Previewing does not change or upload the original.',
-                    style: TextStyle(color: taupe, fontSize: 12),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                   ),
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
                     onPressed:
                         uploadingPanorama ? null : _processAndReviewPanorama,
-                    icon: const Icon(Icons.face_retouching_natural_outlined),
+                    icon: Icon(Icons.face_retouching_natural_outlined),
                     label: Text(
                       privacyReceipt == null
                           ? 'Optional: detect faces and blur'
@@ -3369,14 +3378,14 @@ class _TourEditorPageState extends State<TourEditorPage> {
                     TextButton.icon(
                       onPressed:
                           uploadingPanorama ? null : _useOriginalPanorama,
-                      icon: const Icon(Icons.visibility_outlined),
-                      label: const Text('Use original without blur'),
+                      icon: Icon(Icons.visibility_outlined),
+                      label: Text('Use original without blur'),
                     ),
                   Text(
                     privacyReceipt == null
                         ? 'Ready to upload without blur. People may be identifiable in the public tour.'
                         : 'Face blur is applied. Review the result before uploading.',
-                    style: const TextStyle(color: taupe, fontSize: 11),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                   ),
                 ],
                 if (uploadingPanorama) ...[
@@ -3387,7 +3396,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                   const SizedBox(height: 4),
                   Text(
                     'Secure panorama upload ${(panoramaProgress * 100).round()}%',
-                    style: const TextStyle(color: taupe, fontSize: 11),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                   ),
                 ],
                 if (app.apiOnline && uploadedOriginalPath == null)
@@ -3398,7 +3407,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                           recoveringPanorama || uploadingPanorama
                               ? null
                               : () => _recoverUploadedPanorama(tour),
-                      icon: const Icon(Icons.restore_outlined),
+                      icon: Icon(Icons.restore_outlined),
                       label: Text(
                         recoveringPanorama
                             ? 'Checking uploads…'
@@ -3407,9 +3416,9 @@ class _TourEditorPageState extends State<TourEditorPage> {
                     ),
                   ),
                 if (app.apiOnline && uploadedOriginalPath != null)
-                  const Text(
+                  Text(
                     'Validated upload recovered. Upload it to finish saving the viewpoint.',
-                    style: TextStyle(color: taupe, fontSize: 11),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                   ),
               ],
             ),
@@ -3548,7 +3557,7 @@ class _TourEditorPageState extends State<TourEditorPage> {
                           dimension: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                        : const Icon(Icons.refresh),
+                        : Icon(Icons.refresh),
                 label: Text(
                   _panoramaUploadReady
                       ? 'Refresh storage status'
@@ -3666,7 +3675,7 @@ class _StaffPageState extends State<StaffPage> {
                 Text('Could not load staff: $staffLoadError'),
                 TextButton(
                   onPressed: () => _loadStaff(app, store.id),
-                  child: const Text('Retry'),
+                  child: Text('Retry'),
                 ),
               ],
             ),
@@ -3698,14 +3707,14 @@ class _StaffPageState extends State<StaffPage> {
                                 children: [
                                   Text(
                                     staff[i].name,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                   Text(
                                     staff[i].email,
-                                    style: const TextStyle(
-                                      color: taupe,
+                                    style: TextStyle(
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                                       fontSize: 12,
                                     ),
                                   ),
@@ -3715,7 +3724,7 @@ class _StaffPageState extends State<StaffPage> {
                             IconButton(
                               tooltip:
                                   'Revoke this staff member’s access to the store.',
-                              icon: const Icon(Icons.person_remove_outlined),
+                              icon: Icon(Icons.person_remove_outlined),
                               onPressed:
                                   canInvite
                                       ? () async {
@@ -3725,7 +3734,7 @@ class _StaffPageState extends State<StaffPage> {
                                           context: context,
                                           builder:
                                               (context) => AlertDialog(
-                                                title: const Text(
+                                                title: Text(
                                                   'Remove staff access?',
                                                 ),
                                                 content: Text(
@@ -3738,7 +3747,7 @@ class _StaffPageState extends State<StaffPage> {
                                                           context,
                                                           false,
                                                         ),
-                                                    child: const Text('Cancel'),
+                                                    child: Text('Cancel'),
                                                   ),
                                                   FilledButton(
                                                     onPressed:
@@ -3746,7 +3755,7 @@ class _StaffPageState extends State<StaffPage> {
                                                           context,
                                                           true,
                                                         ),
-                                                    child: const Text('Remove'),
+                                                    child: Text('Remove'),
                                                   ),
                                                 ],
                                               ),
@@ -3773,7 +3782,7 @@ class _StaffPageState extends State<StaffPage> {
                         ),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text(
+                          title: Text(
                             'Inventory',
                             style: TextStyle(fontSize: 14),
                           ),
@@ -3792,7 +3801,7 @@ class _StaffPageState extends State<StaffPage> {
                         ),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text(
+                          title: Text(
                             'Promotions',
                             style: TextStyle(fontSize: 14),
                           ),
@@ -3812,7 +3821,7 @@ class _StaffPageState extends State<StaffPage> {
                         ),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text(
+                          title: Text(
                             'Live location',
                             style: TextStyle(fontSize: 14),
                           ),
@@ -3845,23 +3854,23 @@ class _StaffPageState extends State<StaffPage> {
                 if (emailError != null)
                   Text(
                     emailError!,
-                    style: const TextStyle(color: clay, fontSize: 12),
+                    style: TextStyle(color: appColor(context, clay), fontSize: 12),
                   ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Inventory'),
+                  title: Text('Inventory'),
                   value: inventory,
                   onChanged: (v) => setState(() => inventory = v),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Promotions'),
+                  title: Text('Promotions'),
                   value: promotions,
                   onChanged: (v) => setState(() => promotions = v),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Live location'),
+                  title: Text('Live location'),
                   value: location,
                   onChanged: (v) => setState(() => location = v),
                 ),
@@ -3870,7 +3879,7 @@ class _StaffPageState extends State<StaffPage> {
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       message!,
-                      style: const TextStyle(color: clay, fontSize: 12),
+                      style: TextStyle(color: appColor(context, clay), fontSize: 12),
                     ),
                   ),
               ],
@@ -3957,7 +3966,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
           trailing: IconButton(
             tooltip: 'Refresh activity logs.',
             onPressed: _loading ? null : _refresh,
-            icon: const Icon(Icons.refresh),
+            icon: Icon(Icons.refresh),
           ),
         ),
         const Padding(
@@ -3985,8 +3994,8 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text(
               '${entries.length} recent activities',
-              style: const TextStyle(
-                color: taupe,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -4009,7 +4018,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const IconWell(Icons.history, color: leafDark),
+                    IconWell(Icons.history, color: appColor(context, leafDark)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -4017,7 +4026,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                         children: [
                           Text(
                             entry.action,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
                             ),
@@ -4025,7 +4034,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                           const SizedBox(height: 4),
                           Text(
                             '$actor · $when',
-                            style: const TextStyle(color: taupe, fontSize: 11),
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                           ),
                         ],
                       ),
@@ -4137,11 +4146,11 @@ class _AdminPageState extends State<AdminPage> {
             children: [
               Text(
                 promo.title,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(fontWeight: FontWeight.w700),
               ),
               Text(
                 '${promo.offer} · ${promo.status.name}',
-                style: const TextStyle(color: taupe, fontSize: 12),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
               ),
               Row(
                 children: [
@@ -4151,7 +4160,7 @@ class _AdminPageState extends State<AdminPage> {
                           promo,
                           PromotionStatus.approved,
                         ),
-                    child: const Text('Approve'),
+                    child: Text('Approve'),
                   ),
                   TextButton(
                     onPressed:
@@ -4159,7 +4168,7 @@ class _AdminPageState extends State<AdminPage> {
                           promo,
                           PromotionStatus.rejected,
                         ),
-                    child: const Text('Reject'),
+                    child: Text('Reject'),
                   ),
                 ],
               ),
@@ -4254,10 +4263,10 @@ class _AdminPageState extends State<AdminPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Storage usage is unavailable.'),
+                      Text('Storage usage is unavailable.'),
                       TextButton(
                         onPressed: _refreshStorageQuota,
-                        child: const Text('Retry'),
+                        child: Text('Retry'),
                       ),
                     ],
                   ),
@@ -4334,7 +4343,7 @@ class _AdminPageState extends State<AdminPage> {
                       ),
                     if (orphanSamples.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Orphaned objects need review',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
@@ -4348,12 +4357,12 @@ class _AdminPageState extends State<AdminPage> {
                                     key,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 11),
+                                    style: TextStyle(fontSize: 11),
                                   ),
                                 ),
                                 TextButton(
                                   onPressed: () => _deleteStorageOrphan(key),
-                                  child: const Text('Delete'),
+                                  child: Text('Delete'),
                                 ),
                               ],
                             ),
@@ -4361,7 +4370,7 @@ class _AdminPageState extends State<AdminPage> {
                     ],
                     if (activity.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Recent activity',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
@@ -4370,7 +4379,7 @@ class _AdminPageState extends State<AdminPage> {
                           .map(
                             (entry) => Text(
                               '${entry['action'] ?? 'storage event'} · ${entry['createdAt'] ?? ''}',
-                              style: const TextStyle(fontSize: 12),
+                              style: TextStyle(fontSize: 12),
                             ),
                           ),
                     ],
@@ -4378,11 +4387,11 @@ class _AdminPageState extends State<AdminPage> {
                       children: [
                         TextButton(
                           onPressed: _refreshStorageQuota,
-                          child: const Text('Refresh'),
+                          child: Text('Refresh'),
                         ),
                         TextButton(
                           onPressed: _runStorageReconciliation,
-                          child: const Text('Reconcile now'),
+                          child: Text('Reconcile now'),
                         ),
                       ],
                     ),
@@ -4402,7 +4411,7 @@ class _AdminPageState extends State<AdminPage> {
                   child: SoftCard(
                     child: Text(
                       entry.action,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -4424,22 +4433,22 @@ class _AdminPageState extends State<AdminPage> {
                       Expanded(
                         child: Text(
                           store.name,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
                       StatusChip(
                         storeStatusLabel(store.status),
                         color:
                             store.status == StoreStatus.approved
-                                ? leaf
-                                : champagne,
+                                ? appColor(context, leaf)
+                                : appColor(context, champagne),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
                     store.type.label,
-                    style: const TextStyle(color: taupe, fontSize: 12),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   if (store.status == StoreStatus.pending)
@@ -4457,7 +4466,7 @@ class _AdminPageState extends State<AdminPage> {
                               ).showSnackBar(SnackBar(content: Text(error)));
                             }
                           },
-                          child: const Text('Approve'),
+                          child: Text('Approve'),
                         ),
                         TextButton(
                           onPressed: () async {
@@ -4471,7 +4480,7 @@ class _AdminPageState extends State<AdminPage> {
                               ).showSnackBar(SnackBar(content: Text(error)));
                             }
                           },
-                          child: const Text('Decline'),
+                          child: Text('Decline'),
                         ),
                       ],
                     )
@@ -4488,7 +4497,7 @@ class _AdminPageState extends State<AdminPage> {
                           ).showSnackBar(SnackBar(content: Text(error)));
                         }
                       },
-                      child: const Text('Suspend'),
+                      child: Text('Suspend'),
                     ),
                 ],
               ),
@@ -4511,13 +4520,13 @@ class _AdminPageState extends State<AdminPage> {
                   children: [
                     Text(
                       item.topic,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       item.body,
-                      style: const TextStyle(
-                        color: taupe,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -4537,13 +4546,13 @@ class _AdminPageState extends State<AdminPage> {
                 children: [
                   Text(
                     report.target,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     report.reason,
-                    style: const TextStyle(
-                      color: taupe,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontSize: 12,
                       height: 1.4,
                     ),
@@ -4555,7 +4564,7 @@ class _AdminPageState extends State<AdminPage> {
                             ? const StatusChip('Resolved')
                             : TextButton(
                               onPressed: () => app.resolveReport(report),
-                              child: const Text('Resolve'),
+                              child: Text('Resolve'),
                             ),
                   ),
                 ],
@@ -4595,21 +4604,21 @@ class _R2StorageBarChart extends StatelessWidget {
             label: 'Used',
             value: usedBytes,
             scale: scale,
-            color: leafDark,
+            color: appColor(context, leafDark),
             formatBytes: formatBytes,
           ),
           _R2StorageBar(
             label: 'Reserved',
             value: reservedBytes,
             scale: scale,
-            color: champagne,
+            color: appColor(context, champagne),
             formatBytes: formatBytes,
           ),
           _R2StorageBar(
             label: 'Available',
             value: availableBytes,
             scale: scale,
-            color: leaf.withValues(alpha: 0.45),
+            color: appColor(context, leaf).withValues(alpha: 0.45),
             formatBytes: formatBytes,
           ),
         ],
@@ -4646,7 +4655,7 @@ class _R2StorageBar extends StatelessWidget {
             formatBytes(value),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 10, color: taupe),
+            style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 6),
           SizedBox(
@@ -4666,7 +4675,7 @@ class _R2StorageBar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 7),
-          Text(label, style: const TextStyle(fontSize: 11, color: taupe)),
+          Text(label, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ],
       ),
     );
@@ -4693,13 +4702,13 @@ class _AdminQueueCount extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 19, color: leafDark),
+          Icon(icon, size: 19, color: appColor(context, leafDark)),
           const SizedBox(height: 10),
           Text(
             '$count',
-            style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 23, fontWeight: FontWeight.w700),
           ),
-          Text(label, style: const TextStyle(fontSize: 11, color: taupe)),
+          Text(label, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ],
       ),
     ),

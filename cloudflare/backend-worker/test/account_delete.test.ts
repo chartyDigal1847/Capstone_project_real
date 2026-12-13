@@ -38,7 +38,7 @@ describe("account deletion media cleanup", () => {
       MEDIA_BUCKET: {} as R2Bucket,
       FIREBASE_PROJECT_ID: "demo-localspot",
       FIREBASE_PROJECT_NUMBER: "1",
-      FIRESTORE_EMULATOR_URL: "http://firestore.test",
+      FIRESTORE_EMULATOR_URL: "http://127.0.0.1:8080",
       LOCAL_EMULATORS: "true",
     });
 

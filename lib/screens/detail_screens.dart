@@ -119,7 +119,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               child: IconButton.filledTonal(
                 onPressed: widget.onBack,
                 tooltip: 'Back to the previous screen.',
-                icon: const Icon(Icons.arrow_back),
+                icon: Icon(Icons.arrow_back),
               ),
             ),
             Positioned(
@@ -149,7 +149,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     const SizedBox(height: 6),
                     Text(
                       widget.product.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Georgia',
                         fontSize: 28,
                         height: 1.1,
@@ -158,25 +158,25 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     if (widget.product.brand.isNotEmpty)
                       Text(
                         widget.product.brand,
-                        style: const TextStyle(color: taupe),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     Text(
                       widget.product.packageSize,
-                      style: const TextStyle(fontSize: 13),
+                      style: TextStyle(fontSize: 13),
                     ),
                     if (widget.product.attributes.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       for (final entry in widget.product.attributes.entries)
                         Text(
                           '${entry.key}: ${entry.value}',
-                          style: const TextStyle(fontSize: 12, color: taupe),
+                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                     ],
                     const SizedBox(height: 10),
                     Text(
                       'Also searched as: ${widget.product.aliases.join(', ')}',
-                      style: const TextStyle(
-                        color: taupe,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 11,
                         height: 1.4,
                       ),
@@ -201,7 +201,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     ),
                   if (!_loading && app.apiOnline)
                     IconButton(
-                      icon: const Icon(Icons.refresh, size: 20),
+                      icon: Icon(Icons.refresh, size: 20),
                       tooltip: 'Refresh sellers',
                       onPressed: _loadRemote,
                     ),
@@ -234,14 +234,14 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                               children: [
                                 Text(
                                   hit.store.name,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 Text(
                                   '${hit.store.type.label} · ${hit.distanceKm.toStringAsFixed(1)} km',
-                                  style: const TextStyle(
-                                    color: taupe,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                     fontSize: 11,
                                   ),
                                 ),
@@ -250,15 +250,15 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                                 ),
                                 Text(
                                   freshness(hit.listing.lastConfirmed),
-                                  style: const TextStyle(
-                                    color: taupe,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                     fontSize: 11,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_right, color: taupe),
+                          Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ],
                       ),
                     ),
@@ -311,7 +311,7 @@ class StoreDetailPage extends StatelessWidget {
               child: IconButton.filledTonal(
                 onPressed: onBack,
                 tooltip: 'Back to the previous screen.',
-                icon: const Icon(Icons.arrow_back),
+                icon: Icon(Icons.arrow_back),
               ),
             ),
             Positioned(
@@ -341,7 +341,7 @@ class StoreDetailPage extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       store.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Georgia',
                         fontSize: 28,
                         height: 1.1,
@@ -349,20 +349,20 @@ class StoreDetailPage extends StatelessWidget {
                     ),
                     Text(
                       store.type.label,
-                      style: const TextStyle(color: taupe),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 10),
                     Text('${store.address}, ${store.barangay}, ${store.city}'),
                     Text(
                       'Landmark: ${store.landmark}',
-                      style: const TextStyle(fontSize: 12, color: taupe),
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
-                    Text(store.schedule, style: const TextStyle(fontSize: 12)),
+                    Text(store.schedule, style: TextStyle(fontSize: 12)),
                     if (store.isMobile) ...[
                       const SizedBox(height: 8),
                       Text(
                         _vendorLocationCopy(store),
-                        style: const TextStyle(fontSize: 11, color: taupe),
+                        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ],
@@ -396,7 +396,7 @@ class StoreDetailPage extends StatelessWidget {
                 ),
               TextButton(
                 onPressed: onReport,
-                child: const Text('Report a problem with this listing'),
+                child: Text('Report a problem with this listing'),
               ),
               const SizedBox(height: 10),
               // ── Active promotions ──────────────────────────────────
@@ -417,7 +417,7 @@ class StoreDetailPage extends StatelessWidget {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Promotions',
                         style: TextStyle(fontFamily: 'Georgia', fontSize: 22),
                       ),
@@ -426,12 +426,12 @@ class StoreDetailPage extends StatelessWidget {
                         (p) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: SoftCard(
-                            color: sand,
+                            color: appColor(context, sand),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.campaign_outlined,
-                                  color: leafDark,
+                                  color: appColor(context, leafDark),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -444,24 +444,24 @@ class StoreDetailPage extends StatelessWidget {
                                           Expanded(
                                             child: Text(
                                               p.title,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontWeight: FontWeight.w700,
                                               ),
                                             ),
                                           ),
                                           if (p.sponsored)
-                                            const StatusChip(
+                                            StatusChip(
                                               'Sponsored',
-                                              color: champagne,
+                                              color: appColor(context, champagne),
                                             ),
                                         ],
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
                                         p.offer,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
-                                          color: charcoal,
+                                          color: Theme.of(context).colorScheme.onSurface,
                                         ),
                                       ),
                                     ],
@@ -477,7 +477,7 @@ class StoreDetailPage extends StatelessWidget {
                   );
                 },
               ),
-              const Text(
+              Text(
                 'Sold here',
                 style: TextStyle(fontFamily: 'Georgia', fontSize: 22),
               ),
@@ -515,19 +515,19 @@ class StoreDetailPage extends StatelessWidget {
                               children: [
                                 Text(
                                   product.name,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 Text(
                                   '${peso(listing.price)} / ${listing.unit}',
-                                  style: const TextStyle(fontSize: 13),
+                                  style: TextStyle(fontSize: 13),
                                 ),
                                 Text(
                                   '${availabilityLabel(listing.availability)} · ${freshness(listing.lastConfirmed)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: taupe,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -692,7 +692,7 @@ class _TourViewerPageState extends State<TourViewerPage> {
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.threesixty,
                                           color: Colors.white54,
                                           size: 48,
@@ -701,13 +701,13 @@ class _TourViewerPageState extends State<TourViewerPage> {
                                         Text(
                                           _mediaError!,
                                           textAlign: TextAlign.center,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: Colors.white70,
                                             fontSize: 13,
                                           ),
                                         ),
                                         const SizedBox(height: 8),
-                                        const Text(
+                                        Text(
                                           'Tap to retry',
                                           style: TextStyle(
                                             color: Colors.white38,
@@ -819,11 +819,11 @@ class _TourViewerPageState extends State<TourViewerPage> {
                       children: [
                         Text(
                           node.title,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        const Text(
+                        Text(
                           'Drag to look around · tap an arrow to move to a connected viewpoint',
-                          style: TextStyle(fontSize: 11, color: taupe),
+                          style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -914,7 +914,7 @@ class _TourPreviewCardState extends State<_TourPreviewCard> {
         button: true,
         label: 'Interactive 360 degree store tour preview. Tap to explore.',
         child: Material(
-          color: charcoal,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(18),
           clipBehavior: Clip.antiAlias,
           child: GestureDetector(
@@ -1016,7 +1016,7 @@ class _TourPreviewCardState extends State<_TourPreviewCard> {
                       hasPreview
                           ? 'Drag to look around · Tap to explore'
                           : 'Tap to explore the store tour',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1034,7 +1034,7 @@ class _TourPreviewCardState extends State<_TourPreviewCard> {
                         backgroundColor: Colors.black.withValues(alpha: .62),
                         foregroundColor: Colors.white,
                       ),
-                      icon: const Icon(Icons.arrow_forward_rounded),
+                      icon: Icon(Icons.arrow_forward_rounded),
                     ),
                   ),
                 ],
@@ -1187,13 +1187,13 @@ class _RoutePreviewPageState extends State<RoutePreviewPage> {
           child: SoftCard(
             child:
                 loading
-                    ? const Text('Drawing the route on the Locentra map…')
+                    ? Text('Drawing the route on the Locentra map…')
                     : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           widget.store.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 16,
                           ),
@@ -1204,17 +1204,17 @@ class _RoutePreviewPageState extends State<RoutePreviewPage> {
                           ),
                           Text(
                             'Road route from ${preview!.provider}. Turn-by-turn voice guidance is not included.',
-                            style: const TextStyle(color: taupe, fontSize: 11),
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                           ),
                         ],
                         if (error != null)
-                          Text(error!, style: const TextStyle(color: clay)),
+                          Text(error!, style: TextStyle(color: appColor(context, clay))),
                         const SizedBox(height: 8),
                         Text(
                           navigating
                               ? 'Following your position on the Locentra map. Turn-by-turn voice guidance is a later enhancement.'
                               : 'Stay inside Locentra to preview this route.',
-                          style: const TextStyle(color: taupe, fontSize: 11),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                         ),
                       ],
                     ),
@@ -1244,7 +1244,7 @@ class _RoutePreviewPageState extends State<RoutePreviewPage> {
             );
             launchUrl(uri, mode: LaunchMode.externalApplication);
           },
-          child: const Text('Optional: open in an external map app'),
+          child: Text('Optional: open in an external map app'),
         ),
       ],
     );
@@ -1301,12 +1301,12 @@ class LocationPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
           child: OutlinedButton(
             onPressed: app.useApproximateLocation,
-            child: const Text('Use approximate location'),
+            child: Text('Use approximate location'),
           ),
         ),
         TextButton(
           onPressed: app.denyLocation,
-          child: const Text('Keep using a manual area'),
+          child: Text('Keep using a manual area'),
         ),
       ],
     );
@@ -1342,7 +1342,7 @@ class _ReportPageState extends State<ReportPage> {
         SoftCard(
           child: Text(
             widget.target,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
           ),
         ),
         const SizedBox(height: 12),
@@ -1624,11 +1624,11 @@ class _CameraSearchPageState extends State<CameraSearchPage> {
                     children: [
                       Text(
                         hit.product.name,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       Text(
                         '${hit.store.name} · ${peso(hit.listing.price)} / ${hit.listing.unit} · ${hit.distanceKm.toStringAsFixed(1)} km',
-                        style: const TextStyle(color: taupe, fontSize: 12),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                       ),
                     ],
                   ),

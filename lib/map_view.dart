@@ -92,9 +92,12 @@ class LocalMapView extends StatelessWidget {
               onLocateUser: onLocateUser,
               mapboxUnavailable: mapboxUnavailable,
             );
-    return SizedBox(
-      height: height,
-      child: ClipRRect(borderRadius: BorderRadius.circular(18), child: child),
+    return Theme(
+      data: locentraTheme(),
+      child: SizedBox(
+        height: height,
+        child: ClipRRect(borderRadius: BorderRadius.circular(18), child: child),
+      ),
     );
   }
 }

@@ -42,6 +42,15 @@ describe("backend worker foundation", () => {
     expect(response.status).toBe(401);
   });
 
+  it("rejects oversized API bodies before authentication or parsing", async () => {
+    const response = await worker.fetch(new Request("http://127.0.0.1/api/v1/auth/profile/bootstrap", {
+      method: "POST",
+      body: "x".repeat(1024 * 1024 + 1),
+    }), env);
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: "The request body is too large." });
+  });
+
   it("refuses emulator configuration on public hosts", async () => {
     const response = await worker.fetch(new Request("https://locentra-backend-local.example.workers.dev/healthz"), env);
     expect(response.status).toBe(503);

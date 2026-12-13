@@ -1,5 +1,6 @@
 import { importPKCS8, SignJWT } from "jose";
 import type { Env } from "./index.js";
+import { isPrivateEmulatorHost } from "./r2_gateway_client.js";
 
 const DATASTORE_SCOPE = "https://www.googleapis.com/auth/datastore";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -85,9 +86,17 @@ export class FirestoreRest {
   get projectId(): string { return this.env.FIREBASE_PROJECT_ID; }
 
   constructor(private readonly env: Env) {
-    const base = env.FIRESTORE_EMULATOR_URL
-      ? env.FIRESTORE_EMULATOR_URL.replace(/\/$/, "")
-      : "https://firestore.googleapis.com";
+    let base = "https://firestore.googleapis.com";
+    if (env.FIRESTORE_EMULATOR_URL) {
+      if (env.LOCAL_EMULATORS !== "true") throw new Error("Firestore emulator configuration is not allowed outside local emulator mode.");
+      let emulator: URL;
+      try { emulator = new URL(env.FIRESTORE_EMULATOR_URL); }
+      catch { throw new Error("Firestore emulator configuration is invalid."); }
+      if (emulator.protocol !== "http:" || emulator.username || emulator.password || emulator.pathname !== "/" || emulator.search || emulator.hash || !isPrivateEmulatorHost(emulator.hostname)) {
+        throw new Error("Firestore emulator configuration is invalid.");
+      }
+      base = emulator.origin;
+    }
     this.root = `${base}/v1/projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID)}/databases/(default)/documents`;
   }
 

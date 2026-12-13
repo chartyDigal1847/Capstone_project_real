@@ -267,7 +267,7 @@ async function main() {
       document.fields.status?.stringValue === "active" &&
       document.fields.geohash?.stringValue >= geoPrefix &&
       document.fields.geohash?.stringValue < `${geoPrefix}~`), "Every returned listing must satisfy the status and geohash bounds");
-    expectStatus(await read(`vendorSessions/${activeSession}`), 200, "Public active vendor location");
+    expectStatus(await read(`vendorSessions/${activeSession}`), 403, "Direct active vendor location read denied");
     expectStatus(await read(`vendorSessions/${endedSession}`), 403, "Ended vendor location");
     expectStatus(await read(`vendorSessions/${expiredSession}`), 403, "Expired vendor location");
     expectStatus(await read(`tours/${draftTour}`, owner.idToken), 200, "Owner draft tour");

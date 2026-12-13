@@ -29,6 +29,7 @@ export { ApiError } from "./errors.js";
 const FIREBASE_CERT_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
 const APP_CHECK_JWKS_URL = "https://firebaseappcheck.googleapis.com/v1/jwks";
 const FIREBASE_UID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+const MAX_API_BODY_BYTES = 1024 * 1024;
 
 export interface Env {
   MEDIA_BUCKET: R2Bucket;
@@ -62,6 +63,61 @@ function errorResponse(error: unknown): Response {
   const message = error instanceof ApiError ? error.message : "The request could not be completed.";
   if (!(error instanceof ApiError)) console.error("Backend request failed", { kind: error instanceof Error ? error.name : "unknown" });
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+}
+
+function withApiSecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", "no-store");
+  headers.set("X-Content-Type-Options", "nosniff");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+function validateEmulatorUrl(raw: string | undefined, label: string): void {
+  if (!raw) throw new ApiError(503, `${label} emulator configuration is invalid.`);
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "http:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash || !isPrivateEmulatorHost(url.hostname)) {
+      throw new Error("non-private emulator URL");
+    }
+  } catch {
+    throw new ApiError(503, `${label} emulator configuration is invalid.`);
+  }
+}
+
+async function boundApiRequest(request: Request): Promise<Request> {
+  if (!["POST", "PUT", "PATCH"].includes(request.method)) return request;
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength !== null && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > MAX_API_BODY_BYTES)) {
+    throw new ApiError(413, "The request body is too large.");
+  }
+  if (!request.body || declaredLength !== null) return request;
+  const reader = request.body.getReader();
+  let total = 0;
+  const chunks: Uint8Array[] = [];
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_API_BODY_BYTES) {
+        await reader.cancel();
+        throw new ApiError(413, "The request body is too large.");
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(400, "The request body could not be read.");
+  } finally {
+    reader.releaseLock();
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new Request(request, { body });
 }
 
 function bearer(request: Request, header: string): string {
@@ -112,8 +168,7 @@ export function validateFirebaseAccountRecord(uid: string, authTime: number, use
   }
   const record = user as { localId?: unknown; disabled?: unknown; validSince?: unknown };
   if (record.localId !== uid) throw new ApiError(401, "The Firebase account is unavailable.");
-  // Firebase Auth omits this optional field for enabled accounts.
-  if (record.disabled !== undefined && typeof record.disabled !== "boolean") {
+  if (typeof record.disabled !== "boolean") {
     throw new ApiError(503, "Firebase account status is unavailable.");
   }
   if (record.disabled) throw new ApiError(401, "The Firebase account is disabled or unavailable.");
@@ -127,7 +182,7 @@ export function validateFirebaseAccountRecord(uid: string, authTime: number, use
     });
     throw new ApiError(503, "Firebase account status is unavailable.");
   }
-  if (authTime < validSince && !allowRevokedForPasswordConfirmation) {
+  if (authTime <= validSince && !allowRevokedForPasswordConfirmation) {
     throw new ApiError(401, "The Firebase ID token has been revoked. Sign in again.");
   }
 }
@@ -204,6 +259,15 @@ export async function verifyAppCheck(token: string, env: Env): Promise<string> {
 
 async function emulatorIdentityToken(token: string, env: Env): Promise<{ uid: string; authTime: number; claims: JWTPayload }> {
   if (env.FIREBASE_PROJECT_ID !== "demo-localspot" || !env.FIREBASE_AUTH_EMULATOR_URL) throw new ApiError(503, "Auth emulator configuration is invalid.");
+  validateEmulatorUrl(env.FIREBASE_AUTH_EMULATOR_URL, "Auth");
+  try {
+    const [encodedHeader, encodedPayload, encodedSignature] = token.split(".");
+    if (!encodedHeader || !encodedPayload || !encodedSignature) throw new Error("invalid token envelope");
+    const header = JSON.parse(atob(encodedHeader.replace(/-/g, "+").replace(/_/g, "/"))) as { alg?: unknown };
+    if (header.alg !== "RS256") throw new Error("invalid token algorithm");
+  } catch {
+    throw new ApiError(401, "The Firebase emulator ID token is invalid or expired.");
+  }
   const endpoint = new URL("/identitytoolkit.googleapis.com/v1/accounts:lookup?key=emulator", env.FIREBASE_AUTH_EMULATOR_URL);
   let response: Response;
   try {
@@ -449,6 +513,11 @@ export default {
       }
       if (url.pathname === "/healthz" && request.method === "GET") return Response.json({ ok: true });
       if (!url.pathname.startsWith("/api/v1/")) return Response.json({ error: "Route not found." }, { status: 404 });
+      if (env.LOCAL_EMULATORS === "true") {
+        validateEmulatorUrl(env.FIREBASE_AUTH_EMULATOR_URL, "Auth");
+        if (env.FIRESTORE_EMULATOR_URL) validateEmulatorUrl(env.FIRESTORE_EMULATOR_URL, "Firestore");
+      }
+      request = await boundApiRequest(request);
       const passwordConfirmation = url.pathname === "/api/v1/auth/profile/password-changed";
       const principal = await authenticate(request, env, passwordConfirmation);
       const profile = await new FirestoreRest(env).get(`users/${principal.uid}`);
@@ -456,42 +525,35 @@ export default {
       if (mustChangePassword && url.pathname !== "/api/v1/auth/profile/password-changed") {
         throw new ApiError(403, "Change your password before using this account.");
       }
-      if (url.pathname === "/api/v1/auth/profile/bootstrap") return await bootstrapProfile(request, env, principal);
-      if (url.pathname === "/api/v1/auth/profile/choose-role") return await chooseInitialRole(request, env, principal);
-      if (url.pathname === "/api/v1/auth/profile/password-changed") return await markPasswordChanged(request, env, principal);
-      if (url.pathname === "/api/v1/account/delete") return await deleteUserAccount(request, env, principal);
-      if (["/api/v1/feedback", "/api/v1/reports", "/api/v1/admin/reports/resolve"].includes(url.pathname)) {
-        return await handleSubmissions(request, env, principal, url.pathname);
-      }
-      if (url.pathname.startsWith("/api/v1/vendor-locations/")) {
-        return await handleVendorLocations(request, env, principal, url.pathname);
-      }
-      if (url.pathname === "/api/v1/promotions" || url.pathname === "/api/v1/admin/promotions/review") {
-        return await handlePromotions(request, env, principal, url.pathname);
-      }
-      if (["/api/v1/listings", "/api/v1/listings/update", "/api/v1/listings/archive", "/api/v1/listings/movements"].includes(url.pathname)) {
-        return await handleListings(request, env, principal, url.pathname);
-      }
-      if (url.pathname.startsWith("/api/v1/stores/") || url.pathname.startsWith("/api/v1/admin/stores/")) {
-        return await handleStores(request, env, principal, url.pathname);
-      }
-      if (url.pathname === "/api/v1/tours/manage") return await handleTours(request, env, principal);
-      if (url.pathname === "/api/v1/admin/storage/orphans/delete") return await handleStorageOrphanDelete(request, env, principal);
-      if (url.pathname === "/api/v1/admin/storage/reconcile") return await handleStorageReconciliation(request, env, principal);
-      if (url.pathname === "/api/v1/storage/availability") return await handleStorageAvailability(request, env);
-      if (url.pathname === "/api/v1/media/reservations") return await reserveMediaUpload(request, env, principal);
-      if (url.pathname === "/api/v1/media/finalize") return await finalizeMediaUpload(request, env, principal);
-      if (url.pathname === "/api/v1/media/private-access") return await getPrivateMediaAccess(request, env, principal);
-      if (url.pathname === "/api/v1/media/delete") return await deleteMediaAsset(request, env, principal);
-      if (url.pathname === "/api/v1/admin/media/cleanup-reservations") return await cleanupAbandonedMediaReservations(request, env, principal);
-      if (url.pathname === "/api/v1/media/panorama-derivative/reservations") return await reservePanoramaDerivativeUpload(request, env, principal);
-      if (url.pathname === "/api/v1/media/panorama-derivative/finalize") return await finalizePanoramaDerivativeUpload(request, env, principal);
-      if (url.pathname === "/api/v1/tours/panorama/review") return await recordTourPanoramaReview(request, env, principal);
-      if (url.pathname === "/api/v1/tours/panorama/private-access") return await getPanoramaPrivateMediaAccess(request, env, principal);
-      if (url.pathname === "/api/v1/tours/panorama/publish") return await publishStoreTour(request, env, principal);
-      if (url.pathname === "/api/v1/tours/panorama/published-access") return await getPublishedTourPanoramaAccess(request, env, principal);
-      if (url.pathname.startsWith("/api/v1/admin/storage/")) return await handleStorageAdmin(request, env, principal, url.pathname);
-      return Response.json({ error: "Route is not yet migrated.", uid: principal.uid }, { status: 501, headers: { "Cache-Control": "no-store" } });
+      const response = await (async () => {
+        if (url.pathname === "/api/v1/auth/profile/bootstrap") return bootstrapProfile(request, env, principal);
+        if (url.pathname === "/api/v1/auth/profile/choose-role") return chooseInitialRole(request, env, principal);
+        if (url.pathname === "/api/v1/auth/profile/password-changed") return markPasswordChanged(request, env, principal);
+        if (url.pathname === "/api/v1/account/delete") return deleteUserAccount(request, env, principal);
+        if (["/api/v1/feedback", "/api/v1/reports", "/api/v1/admin/reports/resolve"].includes(url.pathname)) return handleSubmissions(request, env, principal, url.pathname);
+        if (url.pathname.startsWith("/api/v1/vendor-locations/")) return handleVendorLocations(request, env, principal, url.pathname);
+        if (url.pathname === "/api/v1/promotions" || url.pathname === "/api/v1/admin/promotions/review") return handlePromotions(request, env, principal, url.pathname);
+        if (["/api/v1/listings", "/api/v1/listings/update", "/api/v1/listings/archive", "/api/v1/listings/movements"].includes(url.pathname)) return handleListings(request, env, principal, url.pathname);
+        if (url.pathname.startsWith("/api/v1/stores/") || url.pathname.startsWith("/api/v1/admin/stores/")) return handleStores(request, env, principal, url.pathname);
+        if (url.pathname === "/api/v1/tours/manage") return handleTours(request, env, principal);
+        if (url.pathname === "/api/v1/admin/storage/orphans/delete") return handleStorageOrphanDelete(request, env, principal);
+        if (url.pathname === "/api/v1/admin/storage/reconcile") return handleStorageReconciliation(request, env, principal);
+        if (url.pathname === "/api/v1/storage/availability") return handleStorageAvailability(request, env);
+        if (url.pathname === "/api/v1/media/reservations") return reserveMediaUpload(request, env, principal);
+        if (url.pathname === "/api/v1/media/finalize") return finalizeMediaUpload(request, env, principal);
+        if (url.pathname === "/api/v1/media/private-access") return getPrivateMediaAccess(request, env, principal);
+        if (url.pathname === "/api/v1/media/delete") return deleteMediaAsset(request, env, principal);
+        if (url.pathname === "/api/v1/admin/media/cleanup-reservations") return cleanupAbandonedMediaReservations(request, env, principal);
+        if (url.pathname === "/api/v1/media/panorama-derivative/reservations") return reservePanoramaDerivativeUpload(request, env, principal);
+        if (url.pathname === "/api/v1/media/panorama-derivative/finalize") return finalizePanoramaDerivativeUpload(request, env, principal);
+        if (url.pathname === "/api/v1/tours/panorama/review") return recordTourPanoramaReview(request, env, principal);
+        if (url.pathname === "/api/v1/tours/panorama/private-access") return getPanoramaPrivateMediaAccess(request, env, principal);
+        if (url.pathname === "/api/v1/tours/panorama/publish") return publishStoreTour(request, env, principal);
+        if (url.pathname === "/api/v1/tours/panorama/published-access") return getPublishedTourPanoramaAccess(request, env, principal);
+        if (url.pathname.startsWith("/api/v1/admin/storage/")) return handleStorageAdmin(request, env, principal, url.pathname);
+        return Response.json({ error: "Route is not yet migrated.", uid: principal.uid }, { status: 501 });
+      })();
+      return withApiSecurityHeaders(await response);
     } catch (error) {
       console.error("API request failed", {
         path: requestPath,

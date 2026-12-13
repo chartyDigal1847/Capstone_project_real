@@ -56,7 +56,8 @@ service cloud.firestore {
 
     function isValidUser(data) {
       return data.keys().hasOnly([
-          'numericId', 'name', 'email', 'role', 'ownedStoreIds', 'memberStoreIds', 'storeGrants', 'mustChangePassword'
+          'numericId', 'name', 'email', 'role', 'ownedStoreIds', 'memberStoreIds', 'storeGrants',
+          'mustChangePassword', 'mustChangePasswordSince', 'roleSelectionPending'
         ]) &&
         data.numericId is number &&
         validString(data.name, 1, 80) &&
@@ -64,7 +65,10 @@ service cloud.firestore {
         validRole(data.role) &&
         data.ownedStoreIds is list && data.ownedStoreIds.size() <= 20 &&
         data.memberStoreIds is list && data.memberStoreIds.size() <= 20 &&
-        data.storeGrants is list && data.storeGrants.size() <= 20;
+        data.storeGrants is list && data.storeGrants.size() <= 20 &&
+        (!data.keys().hasAny(['mustChangePassword']) || data.mustChangePassword is bool) &&
+        (!data.keys().hasAny(['mustChangePasswordSince']) || data.mustChangePasswordSince is timestamp) &&
+        (!data.keys().hasAny(['roleSelectionPending']) || data.roleSelectionPending is bool);
     }
 
     function ownsStoreNumeric(storeNumericId) {
@@ -163,14 +167,11 @@ service cloud.firestore {
     }
 
     match /vendorSessions/{id} {
-      // Public collection listing goes through an App Check callable so expiry
-      // is evaluated at server time. Direct document reads expose only active
-      // coordinates or the caller's own session.
+      // Public active-location reads go through the App Check-protected Worker,
+      // which returns only the coordinates and approved-store fields needed by
+      // the map. Direct reads would expose owner and session-control metadata.
       allow get: if isAdmin() ||
-        (isAuthenticated() && resource.data.startedByUid == request.auth.uid) ||
-        (resource.data.ended_at == null &&
-          resource.data.expiresAt is timestamp &&
-          resource.data.expiresAt > request.time);
+        (isAuthenticated() && resource.data.startedByUid == request.auth.uid);
       allow list: if isAdmin();
       // Session lifecycle and authorization are enforced by the trusted backend.
       allow create, update, delete: if false;

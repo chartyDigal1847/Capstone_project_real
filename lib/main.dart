@@ -33,12 +33,15 @@ class LocentraRoot extends StatefulWidget {
 
 class _LocentraRootState extends State<LocentraRoot> {
   late final AppState state;
+  late final ValueNotifier<ThemeMode> _themeMode;
   Timer? _catalogRefreshTimer;
 
   @override
   void initState() {
     super.initState();
     state = AppState();
+    _themeMode = ValueNotifier(_themeModeFor(state.darkMode));
+    state.addListener(_syncThemeMode);
     // Demo/widget-test roots are intentionally offline and must never initialize
     // a Firebase project. The production app entry point passes false and
     // requires explicit emulator configuration in debug builds.
@@ -51,24 +54,41 @@ class _LocentraRootState extends State<LocentraRoot> {
   @override
   void dispose() {
     _catalogRefreshTimer?.cancel();
+    state.removeListener(_syncThemeMode);
+    _themeMode.dispose();
     state.dispose();
     super.dispose();
   }
 
+  ThemeMode _themeModeFor(bool darkMode) =>
+      darkMode ? ThemeMode.dark : ThemeMode.light;
+
+  void _syncThemeMode() {
+    final nextMode = _themeModeFor(state.darkMode);
+    if (_themeMode.value != nextMode) _themeMode.value = nextMode;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AppScope(
-      notifier: state,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'Locentra',
-        theme: locentraTheme(),
-        builder: (context, child) {
-          // ignore: deprecated_member_use
-          return MaterialUiCompatibilityBridge(child: child!);
-        },
-        home: const LocentraShell(),
-      ),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: _themeMode,
+      child: const LocentraShell(),
+      builder:
+          (context, themeMode, shell) => AppScope(
+            notifier: state,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              title: 'Locentra',
+              theme: locentraTheme(),
+              darkTheme: locentraDarkTheme(),
+              themeMode: themeMode,
+              builder: (context, child) {
+                // ignore: deprecated_member_use
+                return MaterialUiCompatibilityBridge(child: child!);
+              },
+              home: shell!,
+            ),
+          ),
     );
   }
 }
@@ -337,18 +357,18 @@ class _LocentraShellState extends State<LocentraShell> {
       barrierDismissible: false,
       builder:
           (dialogContext) => AlertDialog(
-            title: const Text('Allow notifications?'),
-            content: const Text(
+            title: Text('Allow notifications?'),
+            content: Text(
               'Receive updates about your store, inventory, and account activity. You can change this choice later from Notifications.',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: const Text('Not now'),
+                child: Text('Not now'),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: const Text('Allow notifications'),
+                child: Text('Allow notifications'),
               ),
             ],
           ),
@@ -597,7 +617,7 @@ class _LocentraShellState extends State<LocentraShell> {
                   width: wide ? 520 : constraints.maxWidth,
                   child: Container(
                     decoration: BoxDecoration(
-                      color: ivory,
+                      color: Theme.of(context).scaffoldBackgroundColor,
                       boxShadow:
                           wide
                               ? [
@@ -609,7 +629,7 @@ class _LocentraShellState extends State<LocentraShell> {
                               : null,
                     ),
                     child: Material(
-                      color: ivory,
+                      color: Theme.of(context).scaffoldBackgroundColor,
                       child: SafeArea(bottom: !showNav, child: body),
                     ),
                   ),
@@ -623,14 +643,14 @@ class _LocentraShellState extends State<LocentraShell> {
                       child: Center(
                         child: Container(
                           width: wide ? 520 : constraints.maxWidth,
-                          decoration: const BoxDecoration(
-                            color: paper,
-                            border: Border(top: BorderSide(color: line)),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surface,
+                            border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
                           ),
                           child: NavigationBar(
                             height: 66,
-                            backgroundColor: paper,
-                            indicatorColor: const Color(0xFFDCE6D7),
+                            backgroundColor: Theme.of(context).colorScheme.surface,
+                            indicatorColor: Theme.of(context).colorScheme.secondaryContainer,
                             selectedIndex: tab,
                             onDestinationSelected: _selectTab,
                             destinations: destinations,
@@ -954,9 +974,9 @@ class _AccountProfileGate extends StatelessWidget {
               const SizedBox(height: 18),
               FilledButton.tonal(
                 onPressed: onRetry,
-                child: const Text('Retry'),
+                child: Text('Retry'),
               ),
-              TextButton(onPressed: onSignOut, child: const Text('Sign out')),
+              TextButton(onPressed: onSignOut, child: Text('Sign out')),
             ],
           ],
         ),

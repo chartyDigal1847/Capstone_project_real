@@ -19,7 +19,7 @@ class WelcomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Colors.white,
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final logoSize = constraints.maxHeight < 680 ? 104.0 : 148.0;
@@ -43,13 +43,13 @@ class WelcomePage extends StatelessWidget {
                     SoftCard(
                       color: const Color(0xFF24382C),
                       padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
-                      child: const Column(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'PHILIPPINE LOCAL STORE LOCATOR',
                             style: TextStyle(
-                              color: champagne,
+                              color: appColor(context, champagne),
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1.4,
@@ -62,7 +62,7 @@ class WelcomePage extends StatelessWidget {
                               fontFamily: 'Georgia',
                               fontSize: 34,
                               height: 1.08,
-                              color: paper,
+                              color: Colors.white,
                             ),
                           ),
                           SizedBox(height: 12),
@@ -180,14 +180,14 @@ class _LoginPageState extends State<LoginPage> {
               if (emailError != null)
                 Text(
                   emailError!,
-                  style: const TextStyle(color: clay, fontSize: 12),
+                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
                 ),
               const SizedBox(height: 12),
               PasswordField('Password', password),
               if (passwordError != null)
                 Text(
                   passwordError!,
-                  style: const TextStyle(color: clay, fontSize: 12),
+                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
                 ),
               Align(
                 alignment: Alignment.centerRight,
@@ -202,7 +202,7 @@ class _LoginPageState extends State<LoginPage> {
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text(error!, style: const TextStyle(color: clay)),
+            child: Text(error!, style: TextStyle(color: appColor(context, clay))),
           ),
         const SizedBox(height: 18),
         PrimaryButton(
@@ -337,7 +337,7 @@ class _ChangeInitialPasswordPageState extends State<ChangeInitialPasswordPage> {
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text(error!, style: const TextStyle(color: clay)),
+            child: Text(error!, style: TextStyle(color: appColor(context, clay))),
           ),
         const SizedBox(height: 18),
         PrimaryButton(
@@ -434,7 +434,7 @@ class _RegisterPageState extends State<RegisterPage> {
               if (nameError != null)
                 Text(
                   nameError!,
-                  style: const TextStyle(color: clay, fontSize: 12),
+                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
                 ),
               const SizedBox(height: 12),
               LabeledField(
@@ -445,14 +445,14 @@ class _RegisterPageState extends State<RegisterPage> {
               if (emailError != null)
                 Text(
                   emailError!,
-                  style: const TextStyle(color: clay, fontSize: 12),
+                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
                 ),
               const SizedBox(height: 12),
               PasswordField('Password', password),
               if (passwordError != null)
                 Text(
                   passwordError!,
-                  style: const TextStyle(color: clay, fontSize: 12),
+                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
                 ),
               const SizedBox(height: 12),
               const InfoBanner(
@@ -469,7 +469,7 @@ class _RegisterPageState extends State<RegisterPage> {
             child: Text(
               submitError!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: clay, fontSize: 13),
+              style: TextStyle(color: appColor(context, clay), fontSize: 13),
             ),
           ),
           const SizedBox(height: 12),

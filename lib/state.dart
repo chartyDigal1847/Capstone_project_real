@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
 import 'firebase/bootstrap.dart';
@@ -66,11 +67,14 @@ class AppState extends ChangeNotifier {
   String locationNote =
       'Foreground location is off. Pick an area on the map or allow location when you open Map.';
   double radiusKm = 3;
+  bool darkMode = false;
+  bool distanceInMiles = false;
   DateTime? _lastCatalogRefreshAt;
   DateTime? _lastVendorPingAt;
   double? _lastCatalogLat;
   double? _lastCatalogLng;
   StreamSubscription<Position>? _positionSub;
+  Timer? _radiusDebounce;
   int _locationHolders = 0;
   final vendorSessions = <int, VendorSession>{};
   RoutePreview? lastRoute;
@@ -220,6 +224,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _bootstrap() async {
+    unawaited(_loadDisplayPreferences());
     // Initialise Firebase (reads firebase_options.dart).
     bool firebaseReady;
     try {
@@ -264,6 +269,31 @@ class AppState extends ChangeNotifier {
       connectionNote = 'No internet connection.';
     }
     notifyListeners();
+  }
+
+  Future<void> _loadDisplayPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    darkMode = prefs.getBool('dark_mode') ?? false;
+    radiusKm = (prefs.getDouble('nearby_radius_km') ?? radiusKm)
+        .clamp(0.5, 25.0);
+    distanceInMiles = prefs.getBool('distance_in_miles') ?? false;
+    notifyListeners();
+  }
+
+  void setDarkMode(bool enabled) {
+    darkMode = enabled;
+    notifyListeners();
+    unawaited(SharedPreferences.getInstance().then(
+      (prefs) => prefs.setBool('dark_mode', enabled),
+    ));
+  }
+
+  void setDistanceUnit(bool miles) {
+    distanceInMiles = miles;
+    notifyListeners();
+    unawaited(SharedPreferences.getInstance().then(
+      (prefs) => prefs.setBool('distance_in_miles', miles),
+    ));
   }
 
   void _clearLocalData() {
@@ -1201,10 +1231,16 @@ class AppState extends ChangeNotifier {
   }
 
   void setRadius(double km) {
-    radiusKm = km;
+    radiusKm = km.clamp(0.5, 25.0);
     notifyListeners();
-    unawaited(refreshNearby());
-    unawaited(fetchSearch(lastSearchQuery));
+    _radiusDebounce?.cancel();
+    _radiusDebounce = Timer(const Duration(milliseconds: 350), () {
+      unawaited(SharedPreferences.getInstance().then(
+        (prefs) => prefs.setDouble('nearby_radius_km', radiusKm),
+      ));
+      unawaited(refreshNearby());
+      unawaited(fetchSearch(lastSearchQuery));
+    });
   }
 
   void setTypeFilter(StoreType? type) {
@@ -1261,7 +1297,11 @@ class AppState extends ChangeNotifier {
   }
 
   void clearSearchFilters() {
+    _radiusDebounce?.cancel();
     radiusKm = 3;
+    unawaited(SharedPreferences.getInstance().then(
+      (prefs) => prefs.setDouble('nearby_radius_km', radiusKm),
+    ));
     typeFilter = null;
     availabilityFilter = null;
     categoryFilter = null;
@@ -2849,6 +2889,13 @@ class AppState extends ChangeNotifier {
   }
 
   double _rad(double d) => d * pi / 180;
+
+  @override
+  void dispose() {
+    _radiusDebounce?.cancel();
+    unawaited(stopLocationUpdates());
+    super.dispose();
+  }
 }
 
 class RecognitionSuggestion {
