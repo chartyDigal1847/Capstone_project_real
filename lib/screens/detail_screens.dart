@@ -158,7 +158,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     if (widget.product.brand.isNotEmpty)
                       Text(
                         widget.product.brand,
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     Text(
                       widget.product.packageSize,
@@ -169,7 +171,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       for (final entry in widget.product.attributes.entries)
                         Text(
                           '${entry.key}: ${entry.value}',
-                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
                         ),
                     ],
                     const SizedBox(height: 10),
@@ -234,14 +240,15 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                               children: [
                                 Text(
                                   hit.store.name,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: TextStyle(fontWeight: FontWeight.w700),
                                 ),
                                 Text(
                                   '${hit.store.type.label} · ${hit.distanceKm.toStringAsFixed(1)} km',
                                   style: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    color:
+                                        Theme.of(
+                                          context,
+                                        ).colorScheme.onSurfaceVariant,
                                     fontSize: 11,
                                   ),
                                 ),
@@ -251,14 +258,21 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                                 Text(
                                   freshness(hit.listing.lastConfirmed),
                                   style: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    color:
+                                        Theme.of(
+                                          context,
+                                        ).colorScheme.onSurfaceVariant,
                                     fontSize: 11,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          Icon(
+                            Icons.chevron_right,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
                         ],
                       ),
                     ),
@@ -349,20 +363,28 @@ class StoreDetailPage extends StatelessWidget {
                     ),
                     Text(
                       store.type.label,
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Text('${store.address}, ${store.barangay}, ${store.city}'),
                     Text(
                       'Landmark: ${store.landmark}',
-                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     Text(store.schedule, style: TextStyle(fontSize: 12)),
                     if (store.isMobile) ...[
                       const SizedBox(height: 8),
                       Text(
                         _vendorLocationCopy(store),
-                        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ],
@@ -452,7 +474,10 @@ class StoreDetailPage extends StatelessWidget {
                                           if (p.sponsored)
                                             StatusChip(
                                               'Sponsored',
-                                              color: appColor(context, champagne),
+                                              color: appColor(
+                                                context,
+                                                champagne,
+                                              ),
                                             ),
                                         ],
                                       ),
@@ -461,7 +486,10 @@ class StoreDetailPage extends StatelessWidget {
                                         p.offer,
                                         style: TextStyle(
                                           fontSize: 12,
-                                          color: Theme.of(context).colorScheme.onSurface,
+                                          color:
+                                              Theme.of(
+                                                context,
+                                              ).colorScheme.onSurface,
                                         ),
                                       ),
                                     ],
@@ -515,9 +543,7 @@ class StoreDetailPage extends StatelessWidget {
                               children: [
                                 Text(
                                   product.name,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: TextStyle(fontWeight: FontWeight.w700),
                                 ),
                                 Text(
                                   '${peso(listing.price)} / ${listing.unit}',
@@ -527,7 +553,10 @@ class StoreDetailPage extends StatelessWidget {
                                   '${availabilityLabel(listing.availability)} · ${freshness(listing.lastConfirmed)}',
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    color:
+                                        Theme.of(
+                                          context,
+                                        ).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -823,7 +852,11 @@ class _TourViewerPageState extends State<TourViewerPage> {
                         ),
                         Text(
                           'Drag to look around · tap an arrow to move to a connected viewpoint',
-                          style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
@@ -1204,17 +1237,30 @@ class _RoutePreviewPageState extends State<RoutePreviewPage> {
                           ),
                           Text(
                             'Road route from ${preview!.provider}. Turn-by-turn voice guidance is not included.',
-                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                            style: TextStyle(
+                              color:
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                              fontSize: 11,
+                            ),
                           ),
                         ],
                         if (error != null)
-                          Text(error!, style: TextStyle(color: appColor(context, clay))),
+                          Text(
+                            error!,
+                            style: TextStyle(color: appColor(context, clay)),
+                          ),
                         const SizedBox(height: 8),
                         Text(
                           navigating
                               ? 'Following your position on the Locentra map. Turn-by-turn voice guidance is a later enhancement.'
                               : 'Stay inside Locentra to preview this route.',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                          style: TextStyle(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontSize: 11,
+                          ),
                         ),
                       ],
                     ),
@@ -1628,7 +1674,10 @@ class _CameraSearchPageState extends State<CameraSearchPage> {
                       ),
                       Text(
                         '${hit.store.name} · ${peso(hit.listing.price)} / ${hit.listing.unit} · ${hit.distanceKm.toStringAsFixed(1)} km',
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),

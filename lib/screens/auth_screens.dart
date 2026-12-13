@@ -180,14 +180,20 @@ class _LoginPageState extends State<LoginPage> {
               if (emailError != null)
                 Text(
                   emailError!,
-                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                  style: TextStyle(
+                    color: appColor(context, clay),
+                    fontSize: 12,
+                  ),
                 ),
               const SizedBox(height: 12),
               PasswordField('Password', password),
               if (passwordError != null)
                 Text(
                   passwordError!,
-                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                  style: TextStyle(
+                    color: appColor(context, clay),
+                    fontSize: 12,
+                  ),
                 ),
               Align(
                 alignment: Alignment.centerRight,
@@ -202,7 +208,10 @@ class _LoginPageState extends State<LoginPage> {
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text(error!, style: TextStyle(color: appColor(context, clay))),
+            child: Text(
+              error!,
+              style: TextStyle(color: appColor(context, clay)),
+            ),
           ),
         const SizedBox(height: 18),
         PrimaryButton(
@@ -337,7 +346,10 @@ class _ChangeInitialPasswordPageState extends State<ChangeInitialPasswordPage> {
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text(error!, style: TextStyle(color: appColor(context, clay))),
+            child: Text(
+              error!,
+              style: TextStyle(color: appColor(context, clay)),
+            ),
           ),
         const SizedBox(height: 18),
         PrimaryButton(
@@ -434,7 +446,10 @@ class _RegisterPageState extends State<RegisterPage> {
               if (nameError != null)
                 Text(
                   nameError!,
-                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                  style: TextStyle(
+                    color: appColor(context, clay),
+                    fontSize: 12,
+                  ),
                 ),
               const SizedBox(height: 12),
               LabeledField(
@@ -445,14 +460,20 @@ class _RegisterPageState extends State<RegisterPage> {
               if (emailError != null)
                 Text(
                   emailError!,
-                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                  style: TextStyle(
+                    color: appColor(context, clay),
+                    fontSize: 12,
+                  ),
                 ),
               const SizedBox(height: 12),
               PasswordField('Password', password),
               if (passwordError != null)
                 Text(
                   passwordError!,
-                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                  style: TextStyle(
+                    color: appColor(context, clay),
+                    fontSize: 12,
+                  ),
                 ),
               const SizedBox(height: 12),
               const InfoBanner(

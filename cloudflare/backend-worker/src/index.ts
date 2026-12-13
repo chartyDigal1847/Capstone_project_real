@@ -261,10 +261,13 @@ async function emulatorIdentityToken(token: string, env: Env): Promise<{ uid: st
   if (env.FIREBASE_PROJECT_ID !== "demo-localspot" || !env.FIREBASE_AUTH_EMULATOR_URL) throw new ApiError(503, "Auth emulator configuration is invalid.");
   validateEmulatorUrl(env.FIREBASE_AUTH_EMULATOR_URL, "Auth");
   try {
-    const [encodedHeader, encodedPayload, encodedSignature] = token.split(".");
-    if (!encodedHeader || !encodedPayload || !encodedSignature) throw new Error("invalid token envelope");
+    const segments = token.split(".");
+    const [encodedHeader, encodedPayload, encodedSignature] = segments;
+    if (segments.length !== 3 || !encodedHeader || !encodedPayload || encodedSignature !== "") {
+      throw new Error("invalid token envelope");
+    }
     const header = JSON.parse(atob(encodedHeader.replace(/-/g, "+").replace(/_/g, "/"))) as { alg?: unknown };
-    if (header.alg !== "RS256") throw new Error("invalid token algorithm");
+    if (header.alg !== "none") throw new Error("invalid token algorithm");
   } catch {
     throw new ApiError(401, "The Firebase emulator ID token is invalid or expired.");
   }

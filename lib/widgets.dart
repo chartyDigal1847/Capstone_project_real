@@ -57,7 +57,10 @@ class PageHeader extends StatelessWidget {
             subtitle!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 13,
+            ),
           ),
         ],
       ],
@@ -72,7 +75,8 @@ class PageHeader extends StatelessWidget {
               onPressed: onBack,
               tooltip: 'Go back from $title',
               style: IconButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                backgroundColor:
+                    Theme.of(context).colorScheme.surfaceContainerHighest,
                 foregroundColor: Theme.of(context).colorScheme.onSurface,
               ),
               icon: Icon(Icons.arrow_back_ios_new, size: 17),
@@ -182,7 +186,10 @@ class SectionHeading extends StatelessWidget {
               message: 'Open the $title section.',
               child: Text(
                 action,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 11,
+                ),
               ),
             ),
           ),
@@ -438,7 +445,11 @@ class EmptyNote extends StatelessWidget {
           Text(
             text,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13, height: 1.45),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 13,
+              height: 1.45,
+            ),
           ),
         ],
       ),
@@ -483,7 +494,11 @@ class DashTile extends StatelessWidget {
             subtitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11, height: 1.3),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 11,
+              height: 1.3,
+            ),
           ),
         ],
       ),
@@ -789,12 +804,13 @@ Widget filterOptionLabel(
   );
 }
 
-List<DropdownMenuItem<String>> productCategoryMenuItems(
-  BuildContext context,
-) {
+List<DropdownMenuItem<String>> productCategoryMenuItems(BuildContext context) {
   final seen = <String>{};
   return [
-    DropdownMenuItem(value: '', child: filterOptionLabel(context, 'All products')),
+    DropdownMenuItem(
+      value: '',
+      child: filterOptionLabel(context, 'All products'),
+    ),
     for (final family in browseFamilies) ...[
       DropdownMenuItem(
         value: familyFilterValue(family.$2),
@@ -855,7 +871,7 @@ class CatalogFilters extends StatelessWidget {
                     items: [
                       DropdownMenuItem(
                         value: '',
-                         child: filterOptionLabel(context, 'All types'),
+                        child: filterOptionLabel(context, 'All types'),
                       ),
                       for (final type in StoreType.values)
                         DropdownMenuItem(
@@ -885,9 +901,7 @@ class CatalogFilters extends StatelessWidget {
                 'More filters',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
-              subtitle: Text(
-                'Category, price, availability and attributes',
-              ),
+              subtitle: Text('Category, price, availability and attributes'),
               leading: Icon(
                 Icons.tune_outlined,
                 color: Theme.of(context).colorScheme.primary,
@@ -1030,7 +1044,10 @@ class CatalogFilters extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         app.priceFilterError,
-                        style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                        style: TextStyle(
+                          color: appColor(context, clay),
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   const SizedBox(height: 10),
@@ -1130,9 +1147,10 @@ class Pill extends StatelessWidget {
         onSelected: (_) => onTap?.call(),
         selectedColor: Theme.of(context).colorScheme.primary,
         labelStyle: TextStyle(
-          color: selected
-              ? Theme.of(context).colorScheme.onPrimary
-              : Theme.of(context).colorScheme.onSurfaceVariant,
+          color:
+              selected
+                  ? Theme.of(context).colorScheme.onPrimary
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
           fontSize: 11,
         ),
         backgroundColor: Theme.of(context).colorScheme.surface,
@@ -1220,7 +1238,10 @@ class StoreImageCard extends StatelessWidget {
                   Positioned(
                     top: 10,
                     left: 10,
-                    child: StatusChip(badge!, color: appColor(context, champagne)),
+                    child: StatusChip(
+                      badge!,
+                      color: appColor(context, champagne),
+                    ),
                   ),
                 Positioned(
                   left: 12,
@@ -1416,10 +1437,7 @@ void _showFeatureHelp(BuildContext context, String title) {
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 3),
-                          Text(
-                            entry.value,
-                            style: TextStyle(height: 1.4),
-                          ),
+                          Text(entry.value, style: TextStyle(height: 1.4)),
                         ],
                       ),
                     ),

@@ -205,7 +205,10 @@ class _TutorialCard extends StatelessWidget {
               ),
               Text(
                 '${index + 1} of $total',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                ),
               ),
             ],
           ),
@@ -214,7 +217,10 @@ class _TutorialCard extends StatelessWidget {
             child: SingleChildScrollView(
               child: Text(
                 step.description,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, height: 1.4),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                  height: 1.4,
+                ),
               ),
             ),
           ),

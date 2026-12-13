@@ -274,8 +274,10 @@ class AppState extends ChangeNotifier {
   Future<void> _loadDisplayPreferences() async {
     final prefs = await SharedPreferences.getInstance();
     darkMode = prefs.getBool('dark_mode') ?? false;
-    radiusKm = (prefs.getDouble('nearby_radius_km') ?? radiusKm)
-        .clamp(0.5, 25.0);
+    radiusKm = (prefs.getDouble('nearby_radius_km') ?? radiusKm).clamp(
+      0.5,
+      25.0,
+    );
     distanceInMiles = prefs.getBool('distance_in_miles') ?? false;
     notifyListeners();
   }
@@ -283,17 +285,21 @@ class AppState extends ChangeNotifier {
   void setDarkMode(bool enabled) {
     darkMode = enabled;
     notifyListeners();
-    unawaited(SharedPreferences.getInstance().then(
-      (prefs) => prefs.setBool('dark_mode', enabled),
-    ));
+    unawaited(
+      SharedPreferences.getInstance().then(
+        (prefs) => prefs.setBool('dark_mode', enabled),
+      ),
+    );
   }
 
   void setDistanceUnit(bool miles) {
     distanceInMiles = miles;
     notifyListeners();
-    unawaited(SharedPreferences.getInstance().then(
-      (prefs) => prefs.setBool('distance_in_miles', miles),
-    ));
+    unawaited(
+      SharedPreferences.getInstance().then(
+        (prefs) => prefs.setBool('distance_in_miles', miles),
+      ),
+    );
   }
 
   void _clearLocalData() {
@@ -1235,9 +1241,11 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     _radiusDebounce?.cancel();
     _radiusDebounce = Timer(const Duration(milliseconds: 350), () {
-      unawaited(SharedPreferences.getInstance().then(
-        (prefs) => prefs.setDouble('nearby_radius_km', radiusKm),
-      ));
+      unawaited(
+        SharedPreferences.getInstance().then(
+          (prefs) => prefs.setDouble('nearby_radius_km', radiusKm),
+        ),
+      );
       unawaited(refreshNearby());
       unawaited(fetchSearch(lastSearchQuery));
     });
@@ -1299,9 +1307,11 @@ class AppState extends ChangeNotifier {
   void clearSearchFilters() {
     _radiusDebounce?.cancel();
     radiusKm = 3;
-    unawaited(SharedPreferences.getInstance().then(
-      (prefs) => prefs.setDouble('nearby_radius_km', radiusKm),
-    ));
+    unawaited(
+      SharedPreferences.getInstance().then(
+        (prefs) => prefs.setDouble('nearby_radius_km', radiusKm),
+      ),
+    );
     typeFilter = null;
     availabilityFilter = null;
     categoryFilter = null;

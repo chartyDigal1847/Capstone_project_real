@@ -250,7 +250,9 @@ class OwnerDashboard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         store.type.label,
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 10),
                       Text(
@@ -260,7 +262,11 @@ class OwnerDashboard extends StatelessWidget {
                       if (listings.isNotEmpty)
                         Text(
                           'Last stock update ${freshness(listings.map((l) => l.lastConfirmed).reduce((a, b) => a.isAfter(b) ? a : b))}',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                          style: TextStyle(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontSize: 12,
+                          ),
                         ),
                     ],
                   ),
@@ -366,7 +372,10 @@ class _OwnerMetricCard extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -406,7 +415,7 @@ class NotificationBell extends StatelessWidget {
                 child: Text(
                   count > 99 ? '99+' : '$count',
                   style: TextStyle(
-                  color: Colors.white,
+                    color: Colors.white,
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
                   ),
@@ -446,7 +455,10 @@ class NotificationsPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.notifications_off_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  Icon(
+                    Icons.notifications_off_outlined,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     'Notifications are turned off',
@@ -455,7 +467,9 @@ class NotificationsPage extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     'Allow notifications to receive updates about your store and inventory.',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
@@ -495,9 +509,10 @@ class NotificationsPage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
                 onTap: () => app.markNotificationRead(notification),
                 child: SoftCard(
-                  color: notification.read
-                      ? appColor(context, paper)
-                      : appColor(context, const Color(0xFFEAF2E6)),
+                  color:
+                      notification.read
+                          ? appColor(context, paper)
+                          : appColor(context, const Color(0xFFEAF2E6)),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -516,9 +531,7 @@ class NotificationsPage extends StatelessWidget {
                           children: [
                             Text(
                               notification.title,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: TextStyle(fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 4),
                             Text(notification.body),
@@ -526,7 +539,10 @@ class NotificationsPage extends StatelessWidget {
                             Text(
                               _timeLabel(notification.createdAt),
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
                                 fontSize: 11,
                               ),
                             ),
@@ -838,10 +854,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                   'Store location',
                   'Final details',
                 ][step],
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 4),
               Text(
@@ -850,7 +863,9 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                   'Place the pin and describe how to find your store.',
                   'Confirm the business information for your application.',
                 ][step],
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -889,7 +904,10 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       'Selected: ${storePhoto!.name}',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 if (uploadingPhoto) ...[
@@ -900,7 +918,10 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                   const SizedBox(height: 4),
                   Text(
                     'Uploading and preparing photo ${(photoProgress * 100).round()}%',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 11,
+                    ),
                   ),
                 ],
                 if (nameError != null)
@@ -908,7 +929,10 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       nameError!,
-                      style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                      style: TextStyle(
+                        color: appColor(context, clay),
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 const SizedBox(height: 12),
@@ -999,7 +1023,10 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         cityError!,
-                        style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                        style: TextStyle(
+                          color: appColor(context, clay),
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   const SizedBox(height: 10),
@@ -1032,7 +1059,10 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         barangayError!,
-                        style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                        style: TextStyle(
+                          color: appColor(context, clay),
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   const SizedBox(height: 8),
@@ -1048,7 +1078,10 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'Map pin: ${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}\nBarangay centers are approximate. Adjust the pin to the storefront.',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -1056,7 +1089,10 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'Location names: Philippine Statistics Authority (PSA), PSGC Q3 2026.',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                 ],
@@ -1073,7 +1109,10 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       '${name.text.trim()} · ${type.label}\n${address.text.trim()}, ${barangay.text.trim()}, ${city.text.trim()}${landmark.text.trim().isNotEmpty ? '\n${landmark.text.trim()}' : ''}',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -1245,7 +1284,11 @@ class _StorePinPageState extends State<StorePinPage> {
               const SizedBox(height: 6),
               Text(
                 _sessionStatus(app, store),
-                style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
               ),
             ],
           ),
@@ -1710,14 +1753,15 @@ class _AddProductPageState extends State<AddProductPage> {
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
                   childrenPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.tune_outlined, color: appColor(context, leafDark)),
+                  leading: Icon(
+                    Icons.tune_outlined,
+                    color: appColor(context, leafDark),
+                  ),
                   title: Text(
                     'Advanced product details',
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                   ),
-                  subtitle: Text(
-                    'Brand, package information and attributes',
-                  ),
+                  subtitle: Text('Brand, package information and attributes'),
                   children: [
                     LabeledField('Brand (optional)', brand),
                     const SizedBox(height: 12),
@@ -2056,10 +2100,7 @@ class _InventoryPageState extends State<InventoryPage> {
           'Inventory',
           onBack: widget.onBack,
           tutorialAnchorKey: widget.tutorialAnchorKey,
-          trailing: TextButton(
-            onPressed: widget.onAdd,
-            child: Text('Add'),
-          ),
+          trailing: TextButton(onPressed: widget.onAdd, child: Text('Add')),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
@@ -2090,9 +2131,7 @@ class _InventoryPageState extends State<InventoryPage> {
                           children: [
                             Text(
                               product?.name ?? 'Product',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: TextStyle(fontWeight: FontWeight.w700),
                             ),
                             Text(
                               '${peso(listing.price)} / ${listing.unit} · qty ${listing.quantity} · ${availabilityLabel(listing.availability)}',
@@ -2100,7 +2139,10 @@ class _InventoryPageState extends State<InventoryPage> {
                             Text(
                               freshness(listing.lastConfirmed),
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
                                 fontSize: 11,
                               ),
                             ),
@@ -2148,9 +2190,7 @@ class _InventoryPageState extends State<InventoryPage> {
                                       context: context,
                                       builder:
                                           (context) => AlertDialog(
-                                            title: Text(
-                                              'Archive listing?',
-                                            ),
+                                            title: Text('Archive listing?'),
                                             content: Text(
                                               'Customers will stop seeing ${product?.name ?? 'this item'} at this store.',
                                             ),
@@ -2255,14 +2295,14 @@ class _PromotionsPageState extends State<PromotionsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    p.title,
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
+                  Text(p.title, style: TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text(
                     '${p.offer} · ${p.status.name}${p.sponsored ? ' · sponsored' : ''}',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -2277,14 +2317,20 @@ class _PromotionsPageState extends State<PromotionsPage> {
               if (titleError != null)
                 Text(
                   titleError!,
-                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                  style: TextStyle(
+                    color: appColor(context, clay),
+                    fontSize: 12,
+                  ),
                 ),
               const SizedBox(height: 8),
               LabeledField('Offer details', offer),
               if (offerError != null)
                 Text(
                   offerError!,
-                  style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                  style: TextStyle(
+                    color: appColor(context, clay),
+                    fontSize: 12,
+                  ),
                 ),
               const SizedBox(height: 8),
               LabeledField('Duration (days)', days),
@@ -2313,7 +2359,10 @@ class _PromotionsPageState extends State<PromotionsPage> {
                   ),
                   Text(
                     '${store.name} · ${offer.text.trim()}',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -3070,7 +3119,13 @@ class _TourEditorPageState extends State<TourEditorPage> {
                             n.connections.isEmpty
                                 ? 'Not connected yet'
                                 : 'Connected to ${n.connections.map((id) => tour.nodes.firstWhere((o) => o.id == id).title).join(', ')}',
-                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                            style: TextStyle(
+                              color:
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                              fontSize: 11,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           StatusChip(
@@ -3099,13 +3154,22 @@ class _TourEditorPageState extends State<TourEditorPage> {
                           if (n.originalRetained)
                             Text(
                               'Original retained privately',
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                              style: TextStyle(
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                fontSize: 11,
+                              ),
                             ),
                           if (n.manualBlur)
                             Text(
                               'Manual blur regions: ${n.blurRegions.length}',
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
                                 fontSize: 11,
                               ),
                             ),
@@ -3113,19 +3177,37 @@ class _TourEditorPageState extends State<TourEditorPage> {
                           if (n.privacyStatus == PrivacyStatus.failed)
                             Text(
                               'No public preview. Failed processing never publishes the original.',
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                              style: TextStyle(
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                fontSize: 11,
+                              ),
                             )
                           else if (app.apiOnline &&
                               n.privacyStatus == PrivacyStatus.ready &&
                               n.image.trim().isEmpty)
                             Text(
                               'Verified in R2 · ready to publish',
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                              style: TextStyle(
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                fontSize: 11,
+                              ),
                             )
                           else if (n.image.trim().isEmpty)
                             Text(
                               'Choose a panorama to create a preview.',
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                              style: TextStyle(
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                fontSize: 11,
+                              ),
                             )
                           else
                             NetworkPhoto(n.image, height: 72, width: 120),
@@ -3152,7 +3234,10 @@ class _TourEditorPageState extends State<TourEditorPage> {
                                   ? 'Uploading and verifying…'
                                   : 'Not verified yet. Retry from the upload panel.',
                               style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
                                 fontSize: 10,
                               ),
                             ),
@@ -3282,7 +3367,10 @@ class _TourEditorPageState extends State<TourEditorPage> {
                     padding: EdgeInsets.only(top: 6),
                     child: Text(
                       'Choose a full 360° JPEG, PNG, WebP, or HEIC panorama (2:1 aspect ratio). PNG, WebP, and HEIC files are converted to JPEG on this device. Preview it here, then select Detect faces and blur to prepare the reviewed version required before online publishing. Standard photos and partial panoramas are not supported.',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 if (!app.apiOnline) ...[
@@ -3361,7 +3449,10 @@ class _TourEditorPageState extends State<TourEditorPage> {
                   const SizedBox(height: 4),
                   Text(
                     'Drag to look around. Previewing does not change or upload the original.',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
@@ -3385,7 +3476,10 @@ class _TourEditorPageState extends State<TourEditorPage> {
                     privacyReceipt == null
                         ? 'Ready to upload without blur. People may be identifiable in the public tour.'
                         : 'Face blur is applied. Review the result before uploading.',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 11,
+                    ),
                   ),
                 ],
                 if (uploadingPanorama) ...[
@@ -3396,7 +3490,10 @@ class _TourEditorPageState extends State<TourEditorPage> {
                   const SizedBox(height: 4),
                   Text(
                     'Secure panorama upload ${(panoramaProgress * 100).round()}%',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 11,
+                    ),
                   ),
                 ],
                 if (app.apiOnline && uploadedOriginalPath == null)
@@ -3418,7 +3515,10 @@ class _TourEditorPageState extends State<TourEditorPage> {
                 if (app.apiOnline && uploadedOriginalPath != null)
                   Text(
                     'Validated upload recovered. Upload it to finish saving the viewpoint.',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 11,
+                    ),
                   ),
               ],
             ),
@@ -3714,7 +3814,10 @@ class _StaffPageState extends State<StaffPage> {
                                   Text(
                                     staff[i].email,
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                      color:
+                                          Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
                                       fontSize: 12,
                                     ),
                                   ),
@@ -3854,7 +3957,10 @@ class _StaffPageState extends State<StaffPage> {
                 if (emailError != null)
                   Text(
                     emailError!,
-                    style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                    style: TextStyle(
+                      color: appColor(context, clay),
+                      fontSize: 12,
+                    ),
                   ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -3879,7 +3985,10 @@ class _StaffPageState extends State<StaffPage> {
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       message!,
-                      style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                      style: TextStyle(
+                        color: appColor(context, clay),
+                        fontSize: 12,
+                      ),
                     ),
                   ),
               ],
@@ -4034,7 +4143,13 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                           const SizedBox(height: 4),
                           Text(
                             '$actor · $when',
-                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                            style: TextStyle(
+                              color:
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                              fontSize: 11,
+                            ),
                           ),
                         ],
                       ),
@@ -4144,13 +4259,13 @@ class _AdminPageState extends State<AdminPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                promo.title,
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
+              Text(promo.title, style: TextStyle(fontWeight: FontWeight.w700)),
               Text(
                 '${promo.offer} · ${promo.status.name}',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                ),
               ),
               Row(
                 children: [
@@ -4448,7 +4563,10 @@ class _AdminPageState extends State<AdminPage> {
                   const SizedBox(height: 4),
                   Text(
                     store.type.label,
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   if (store.status == StoreStatus.pending)
@@ -4655,7 +4773,10 @@ class _R2StorageBar extends StatelessWidget {
             formatBytes(value),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: TextStyle(
+              fontSize: 10,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 6),
           SizedBox(
@@ -4675,7 +4796,13 @@ class _R2StorageBar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 7),
-          Text(label, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );
@@ -4708,7 +4835,13 @@ class _AdminQueueCount extends StatelessWidget {
             '$count',
             style: TextStyle(fontSize: 23, fontWeight: FontWeight.w700),
           ),
-          Text(label, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     ),

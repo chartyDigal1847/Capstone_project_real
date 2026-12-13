@@ -645,12 +645,20 @@ class _LocentraShellState extends State<LocentraShell> {
                           width: wide ? 520 : constraints.maxWidth,
                           decoration: BoxDecoration(
                             color: Theme.of(context).colorScheme.surface,
-                            border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+                            border: Border(
+                              top: BorderSide(
+                                color: Theme.of(context).dividerColor,
+                              ),
+                            ),
                           ),
                           child: NavigationBar(
                             height: 66,
-                            backgroundColor: Theme.of(context).colorScheme.surface,
-                            indicatorColor: Theme.of(context).colorScheme.secondaryContainer,
+                            backgroundColor:
+                                Theme.of(context).colorScheme.surface,
+                            indicatorColor:
+                                Theme.of(
+                                  context,
+                                ).colorScheme.secondaryContainer,
                             selectedIndex: tab,
                             onDestinationSelected: _selectTab,
                             destinations: destinations,
@@ -972,10 +980,7 @@ class _AccountProfileGate extends StatelessWidget {
             ],
             if (!loading) ...[
               const SizedBox(height: 18),
-              FilledButton.tonal(
-                onPressed: onRetry,
-                child: Text('Retry'),
-              ),
+              FilledButton.tonal(onPressed: onRetry, child: Text('Retry')),
               TextButton(onPressed: onSignOut, child: Text('Sign out')),
             ],
           ],

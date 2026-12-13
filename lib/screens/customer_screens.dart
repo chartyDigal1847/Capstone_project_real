@@ -84,7 +84,10 @@ class _HomePageState extends State<HomePage> {
               IconButton(
                 onPressed: widget.onSaved,
                 tooltip: 'Open your saved products and stores.',
-                icon: Icon(Icons.favorite_border, color: Theme.of(context).colorScheme.onSurface),
+                icon: Icon(
+                  Icons.favorite_border,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ],
           ),
@@ -108,7 +111,10 @@ class _HomePageState extends State<HomePage> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.search, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    Icon(
+                      Icons.search,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -310,14 +316,20 @@ class _HomePageState extends State<HomePage> {
                               Text(
                                 '${store.type.label} · ${_distanceText(app, app.distanceKm(app.searchLat, app.searchLng, store.lat, store.lng))}',
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  color:
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
                                   fontSize: 11,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        Icon(
+                          Icons.chevron_right,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ],
                     ),
                   ),
@@ -352,7 +364,10 @@ class _HomePageState extends State<HomePage> {
                                   Text(
                                     '${peso(listing.price)} / ${listing.unit} · ${availabilityLabel(listing.availability)}',
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                      color:
+                                          Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
                                       fontSize: 11,
                                     ),
                                   ),
@@ -474,7 +489,10 @@ class _SearchPageState extends State<SearchPage> {
               Expanded(
                 child: Text(
                   app.searchNote,
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
                 ),
               ),
               TextButton(
@@ -505,7 +523,10 @@ class _SearchPageState extends State<SearchPage> {
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             hintText: 'Name, brand, category, or local term',
-            prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            prefixIcon: Icon(
+              Icons.search,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             suffixIcon:
                 controller.text.isEmpty
                     ? null
@@ -535,7 +556,10 @@ class _SearchPageState extends State<SearchPage> {
                 Expanded(
                   child: Text(
                     app.aiSearchNote,
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 11,
+                    ),
                   ),
                 )
               else
@@ -644,10 +668,7 @@ class _SearchPageState extends State<SearchPage> {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
               child: Text(
                 storeQuery.isEmpty ? 'Nearby stores' : 'Matching stores nearby',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -668,7 +689,10 @@ class _SearchPageState extends State<SearchPage> {
                     onTap: () => widget.onStore(store),
                     child: Row(
                       children: [
-                        IconWell(Icons.storefront_outlined, color: appColor(context, leafDark)),
+                        IconWell(
+                          Icons.storefront_outlined,
+                          color: appColor(context, leafDark),
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -676,15 +700,16 @@ class _SearchPageState extends State<SearchPage> {
                             children: [
                               Text(
                                 store.name,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                style: TextStyle(fontWeight: FontWeight.w700),
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 '${store.type.label} · ${store.city}${store.barangay.isEmpty ? '' : ', ${store.barangay}'}',
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  color:
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
                                   fontSize: 11,
                                 ),
                               ),
@@ -695,7 +720,10 @@ class _SearchPageState extends State<SearchPage> {
                             ],
                           ),
                         ),
-                        Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        Icon(
+                          Icons.chevron_right,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ],
                     ),
                   ),
@@ -710,10 +738,7 @@ class _SearchPageState extends State<SearchPage> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
               child: Text(
                 'Product listings',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -737,9 +762,7 @@ class _SearchPageState extends State<SearchPage> {
                             children: [
                               Text(
                                 hit.product.name,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                style: TextStyle(fontWeight: FontWeight.w700),
                               ),
                               const SizedBox(height: 4),
                               StatusChip(
@@ -752,7 +775,10 @@ class _SearchPageState extends State<SearchPage> {
                               Text(
                                 hit.store.name,
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  color:
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
                                   fontSize: 11,
                                 ),
                               ),
@@ -764,7 +790,10 @@ class _SearchPageState extends State<SearchPage> {
                                 '${availabilityLabel(hit.listing.availability)} · ${freshness(hit.listing.lastConfirmed)}',
                                 style: TextStyle(
                                   fontSize: 10,
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  color:
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -1047,7 +1076,10 @@ class _MapPageState extends State<MapPage> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(color: appColor(context, leafDark), width: 1.5),
+                    borderSide: BorderSide(
+                      color: appColor(context, leafDark),
+                      width: 1.5,
+                    ),
                   ),
                 ),
               ),
@@ -1058,7 +1090,10 @@ class _MapPageState extends State<MapPage> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       _areaSearchError!,
-                      style: TextStyle(color: appColor(context, clay), fontSize: 12),
+                      style: TextStyle(
+                        color: appColor(context, clay),
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ),
@@ -1128,7 +1163,10 @@ class _MapPageState extends State<MapPage> {
                   child: IconButton(
                     tooltip: 'Center the map on your current location.',
                     onPressed: () => _goToMyLocation(app),
-                    icon: Icon(Icons.my_location, color: appColor(context, leafDark)),
+                    icon: Icon(
+                      Icons.my_location,
+                      color: appColor(context, leafDark),
+                    ),
                   ),
                 ),
               ),
@@ -1156,19 +1194,24 @@ class _MapPageState extends State<MapPage> {
                       ),
                       Text(
                         '${selected!.type.label} · ${selected!.landmark}',
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
                       ),
                       if (selected!.isMobile)
                         Text(
                           selected!.locationMode == LocationMode.live
                               ? 'Live public location'
                               : 'Regular selling area',
-                          style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       const SizedBox(height: 8),
-                      Text(
-                        'Tap for catalog, tour and in-app route preview',
-                      ),
+                      Text('Tap for catalog, tour and in-app route preview'),
                       if (widget.onRoute != null)
                         TextButton(
                           onPressed: () => widget.onRoute!(selected!),
@@ -1187,9 +1230,10 @@ class _MapPageState extends State<MapPage> {
                       children: [
                         IconWell(
                           Icons.place_outlined,
-                          color: store.id == selected?.id
-                              ? appColor(context, clay)
-                              : appColor(context, leafDark),
+                          color:
+                              store.id == selected?.id
+                                  ? appColor(context, clay)
+                                  : appColor(context, leafDark),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -1206,14 +1250,20 @@ class _MapPageState extends State<MapPage> {
                               Text(
                                 '${store.type.label} · ${_distanceText(app, app.distanceKm(app.searchLat, app.searchLng, store.lat, store.lng))}',
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  color:
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
                                   fontSize: 11,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        Icon(
+                          Icons.chevron_right,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ],
                     ),
                   ),
@@ -1306,7 +1356,13 @@ class SavedPage extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                Icon(
+                                  Icons.chevron_right,
+                                  color:
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
+                                ),
                               ],
                             ),
                           ),
@@ -1378,7 +1434,10 @@ class ProfilePage extends StatelessWidget {
                       ),
                       Text(
                         '${user.email} · ${roleLabel(user.role)}',
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -1395,9 +1454,16 @@ class ProfilePage extends StatelessWidget {
             child: Column(
               children: [
                 SwitchListTile.adaptive(
-                  secondary: Icon(app.darkMode ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-                    color: Theme.of(context).colorScheme.primary),
-                  title: Text('Dark mode', style: TextStyle(fontWeight: FontWeight.w700)),
+                  secondary: Icon(
+                    app.darkMode
+                        ? Icons.dark_mode_outlined
+                        : Icons.light_mode_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: Text(
+                    'Dark mode',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                   subtitle: Text('Use a darker color theme throughout the app'),
                   value: app.darkMode,
                   onChanged: app.setDarkMode,
@@ -1407,9 +1473,19 @@ class ProfilePage extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                   child: Row(
                     children: [
-                      Expanded(child: Text('Nearby store distance', style: Theme.of(context).textTheme.titleMedium)),
-                      Text('${(app.radiusKm * (app.distanceInMiles ? 0.621371 : 1)).toStringAsFixed(1)} ${app.distanceInMiles ? 'mi' : 'km'}',
-                        style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
+                      Expanded(
+                        child: Text(
+                          'Nearby store distance',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      Text(
+                        '${(app.radiusKm * (app.distanceInMiles ? 0.621371 : 1)).toStringAsFixed(1)} ${app.distanceInMiles ? 'mi' : 'km'}',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1418,11 +1494,15 @@ class ProfilePage extends StatelessWidget {
                   max: 25,
                   divisions: 49,
                   value: app.radiusKm.clamp(0.5, 25),
-                  label: '${(app.radiusKm * (app.distanceInMiles ? 0.621371 : 1)).toStringAsFixed(1)} ${app.distanceInMiles ? 'mi' : 'km'}',
+                  label:
+                      '${(app.radiusKm * (app.distanceInMiles ? 0.621371 : 1)).toStringAsFixed(1)} ${app.distanceInMiles ? 'mi' : 'km'}',
                   onChanged: app.setRadius,
                 ),
                 SwitchListTile.adaptive(
-                  secondary: Icon(Icons.straighten, color: Theme.of(context).colorScheme.primary),
+                  secondary: Icon(
+                    Icons.straighten,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   title: Text('Show distance in miles'),
                   subtitle: Text('Off shows kilometers'),
                   value: app.distanceInMiles,
@@ -1432,8 +1512,10 @@ class ProfilePage extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Stores within this distance of ${app.searchAreaLabel} will appear in nearby results.',
-                      style: Theme.of(context).textTheme.bodySmall),
+                    child: Text(
+                      'Stores within this distance of ${app.searchAreaLabel} will appear in nearby results.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ),
                 ),
               ],
@@ -1500,11 +1582,17 @@ class ProfilePage extends StatelessWidget {
                                                     r.resolved
                                                         ? StatusChip(
                                                           'Resolved',
-                                                          color: appColor(context, leaf),
+                                                          color: appColor(
+                                                            context,
+                                                            leaf,
+                                                          ),
                                                         )
                                                         : StatusChip(
                                                           'Pending',
-                                                          color: appColor(context, champagne),
+                                                          color: appColor(
+                                                            context,
+                                                            champagne,
+                                                          ),
                                                         ),
                                               ),
                                           ],
@@ -1670,12 +1758,20 @@ class _InitialGoogleRolePickerState extends State<_InitialGoogleRolePicker> {
         const SizedBox(height: 4),
         Text(
           'Choose this once for your Google account. You can select Customer or Store owner. After saving, it cannot be changed unless you delete this account and create another one.',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, height: 1.4),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontSize: 12,
+            height: 1.4,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
           'Customers browse listings and save items. Store owners use business tools and submit stores for review.',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, height: 1.4),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontSize: 12,
+            height: 1.4,
+          ),
         ),
         const SizedBox(height: 12),
         Wrap(
