@@ -173,8 +173,6 @@ class AppState extends ChangeNotifier {
   }
 
   int _nextProduct = 30;
-  int _nextListing = 40;
-  int _nextPromo = 10;
 
   bool get signedIn => currentUser != null || (apiOnline && api.token != null);
   bool get profileVerified =>
@@ -1603,7 +1601,7 @@ class AppState extends ChangeNotifier {
     }());
   }
 
-  Store registerStore({
+  Future<String?> registerStore({
     required String name,
     required StoreType type,
     required double lat,
@@ -1616,56 +1614,61 @@ class AppState extends ChangeNotifier {
     required bool isMobile,
     required String verificationNote,
     String? imageAssetId,
-  }) {
+  }) async {
+    final owner = currentUser;
+    if (owner == null) {
+      return 'Sign in to submit a store application.';
+    }
     _beginWrite();
-    final store = Store(
-      id: 0,
-      ownerId: currentUser!.id,
-      name: name,
-      type: type,
-      status: StoreStatus.pending,
-      lat: lat,
-      lng: lng,
-      barangay: barangay,
-      city: city,
-      address: address,
-      landmark: landmark,
-      schedule: schedule,
-      isMobile: isMobile,
-      verificationNote: verificationNote,
-    );
-    stores.add(store);
-    notifyListeners();
-    addNotification(
-      title: 'Store application submitted',
-      body: '$name is waiting for review before customers can see it.',
-      kind: 'store',
-    );
-    unawaited(() async {
-      try {
-        final result = await api.post('/stores', {
-          'name': name,
-          'type': type.name,
-          'lat': lat,
-          'lng': lng,
-          'barangay': barangay,
-          'city': city,
-          'address': address,
-          'landmark': landmark,
-          'schedule': schedule,
-          'is_mobile': isMobile,
-          'verification_note': verificationNote,
-          if (imageAssetId != null) 'image_asset_id': imageAssetId,
-        });
-        if (result is Map && result['id'] is int) {
-          store.id = result['id'] as int;
-        }
-        await refreshCatalog();
-      } finally {
-        _endWrite();
+    try {
+      final result = await api.post('/stores', {
+        'name': name,
+        'type': type.name,
+        'lat': lat,
+        'lng': lng,
+        'barangay': barangay,
+        'city': city,
+        'address': address,
+        'landmark': landmark,
+        'schedule': schedule,
+        'is_mobile': isMobile,
+        'verification_note': verificationNote,
+        if (imageAssetId != null) 'image_asset_id': imageAssetId,
+      });
+      if (result is! Map || result['id'] is! int) {
+        throw const FormatException('The application response was invalid.');
       }
-    }());
-    return store;
+      final store = Store(
+        id: result['id'] as int,
+        ownerId: owner.id,
+        name: name,
+        type: type,
+        status: StoreStatus.pending,
+        lat: lat,
+        lng: lng,
+        barangay: barangay,
+        city: city,
+        address: address,
+        landmark: landmark,
+        schedule: schedule,
+        isMobile: isMobile,
+        verificationNote: verificationNote,
+      );
+      stores.removeWhere((item) => item.id == store.id);
+      stores.add(store);
+      await refreshCatalog();
+      addNotification(
+        title: 'Store application submitted',
+        body: '$name is waiting for review before customers can see it.',
+        kind: 'store',
+      );
+      notifyListeners();
+      return null;
+    } catch (error) {
+      return _submissionError(error);
+    } finally {
+      _endWrite();
+    }
   }
 
   Future<String?> inviteStaff({
@@ -1789,24 +1792,88 @@ class AppState extends ChangeNotifier {
   List<UserAccount> staffForStore(int storeId) =>
       users.where((user) => user.memberStoreIds.contains(storeId)).toList();
 
-  void updateStore(Store store) {
-    notifyListeners();
-    unawaited(
-      api.patch('/stores/${store.id}', {
-        'lat': store.lat,
-        'lng': store.lng,
-        'landmark': store.landmark,
-        'schedule': store.schedule,
-        'is_mobile': store.isMobile,
-      }),
-    );
+  bool canEditStoreDetails(Store store) {
+    final user = currentUser;
+    return user != null &&
+        (user.role == AppRole.admin || store.ownerId == user.id);
   }
 
-  void updateStorePin(Store store, double lat, double lng) {
-    store.lat = lat;
-    store.lng = lng;
-    updateStore(store);
+  Future<String?> updateStore(
+    Store store, {
+    double? lat,
+    double? lng,
+    String? name,
+    String? barangay,
+    String? city,
+    String? address,
+    String? landmark,
+    String? schedule,
+  }) async {
+    final user = currentUser;
+    if (user == null) return 'Sign in to update this store.';
+    final detailsChanged =
+        name != null ||
+        barangay != null ||
+        city != null ||
+        address != null ||
+        landmark != null ||
+        schedule != null;
+    final isOwnerOrAdmin = canEditStoreDetails(store);
+    if (!isOwnerOrAdmin &&
+        (detailsChanged || user.storeGrants[store.id]?.location != true)) {
+      return 'This account does not have permission to update this store.';
+    }
+    _beginWrite();
+    try {
+      await api.patch('/stores/${store.id}', {
+        if (lat != null) 'lat': lat,
+        if (lng != null) 'lng': lng,
+        if (isOwnerOrAdmin && name != null) 'name': name,
+        if (isOwnerOrAdmin && barangay != null) 'barangay': barangay,
+        if (isOwnerOrAdmin && city != null) 'city': city,
+        if (isOwnerOrAdmin && address != null) 'address': address,
+        if (isOwnerOrAdmin && landmark != null) 'landmark': landmark,
+        if (isOwnerOrAdmin && schedule != null) 'schedule': schedule,
+      });
+      if (lat != null) store.lat = lat;
+      if (lng != null) store.lng = lng;
+      if (isOwnerOrAdmin && name != null) store.name = name;
+      if (isOwnerOrAdmin && barangay != null) store.barangay = barangay;
+      if (isOwnerOrAdmin && city != null) store.city = city;
+      if (isOwnerOrAdmin && address != null) store.address = address;
+      if (isOwnerOrAdmin && landmark != null) store.landmark = landmark;
+      if (isOwnerOrAdmin && schedule != null) store.schedule = schedule;
+      await refreshCatalog();
+      notifyListeners();
+      return null;
+    } catch (error) {
+      return _submissionError(error);
+    } finally {
+      _endWrite();
+    }
   }
+
+  Future<String?> updateStorePin(
+    Store store,
+    double lat,
+    double lng, {
+    String? name,
+    String? barangay,
+    String? city,
+    String? address,
+    String? landmark,
+    String? schedule,
+  }) => updateStore(
+    store,
+    lat: lat,
+    lng: lng,
+    name: name,
+    barangay: barangay,
+    city: city,
+    address: address,
+    landmark: landmark,
+    schedule: schedule,
+  );
 
   Future<String?> addFeedback({
     required String topic,
@@ -1891,7 +1958,7 @@ class AppState extends ChangeNotifier {
     return product;
   }
 
-  StoreListing addListing({
+  Future<String?> addListing({
     required int storeId,
     int? productId,
     required String name,
@@ -1906,159 +1973,176 @@ class AppState extends ChangeNotifier {
     Map<String, String> attributes = const {},
     String? imageUrl,
     String? imageAssetId,
-  }) {
+  }) async {
     _beginWrite();
-    final resolvedId =
-        productId ??
-        createProduct(
-          name: name,
-          category: category,
-          brand: brand,
-          packageSize: packageSize,
-          aliases: [name.toLowerCase()],
-          barcode: barcode,
-          image: imageUrl ?? '',
-          attributes: attributes,
-        ).id;
-    final listing = StoreListing(
-      id: _nextListing++,
-      storeId: storeId,
-      productId: resolvedId,
-      price: price,
-      unit: unit,
-      quantity: quantity,
-      availability: availability,
-      lastConfirmed: DateTime.now(),
-    );
-    listings.add(listing);
-    _recordMovement(
-      listing,
-      kind: 'add',
-      delta: quantity,
-      note: 'Owner confirmed listing',
-    );
-    notifyListeners();
-    addNotification(
-      title: 'Product added',
-      body: '$name was added to your store inventory.',
-      kind: 'inventory',
-    );
-    unawaited(() async {
-      try {
-        await api.post('/stores/$storeId/products', {
-          if (productId != null) 'product_id': productId,
-          'name': name,
-          'category': category,
-          'brand': brand,
-          'package_size': packageSize,
-          'barcode': barcode,
-          'price': price,
-          'unit': unit,
-          'quantity': quantity,
-          'availability': availabilityApi(availability),
-          'attributes': attributes,
-          if (imageAssetId != null) 'image_asset_id': imageAssetId,
-        });
-        await refreshCatalog();
-      } finally {
-        _endWrite();
+    try {
+      final result = await api.post('/stores/$storeId/products', {
+        if (productId != null) 'product_id': productId,
+        'name': name,
+        'category': category,
+        'brand': brand,
+        'package_size': packageSize,
+        'barcode': barcode,
+        'price': price,
+        'unit': unit,
+        'quantity': quantity,
+        'availability': availabilityApi(availability),
+        'attributes': attributes,
+        if (imageAssetId != null) 'image_asset_id': imageAssetId,
+      });
+      if (result is! Map || result['id'] is! int || result['productId'] is! int) {
+        throw const FormatException('The listing response was invalid.');
       }
-    }());
-    return listing;
+      final resolvedId = result['productId'] as int;
+      if (productId == null) {
+        products.add(
+          CatalogProduct(
+            id: resolvedId,
+            name: name,
+            category: category,
+            brand: brand,
+            packageSize: packageSize,
+            aliases: [name.toLowerCase()],
+            barcode: barcode,
+            image: imageUrl ?? '',
+            attributes: attributes,
+          ),
+        );
+      }
+      final listing = StoreListing(
+        id: result['id'] as int,
+        storeId: storeId,
+        productId: resolvedId,
+        price: price,
+        unit: unit,
+        quantity: quantity,
+        availability: availability,
+        lastConfirmed: DateTime.now(),
+      );
+      listings.add(listing);
+      _recordMovement(
+        listing,
+        kind: 'add',
+        delta: quantity,
+        note: 'Owner confirmed listing',
+      );
+      addNotification(
+        title: 'Product added',
+        body: '$name was added to your store inventory.',
+        kind: 'inventory',
+      );
+      await refreshCatalog();
+      notifyListeners();
+      return null;
+    } catch (error) {
+      return _submissionError(error);
+    } finally {
+      _endWrite();
+    }
   }
 
-  void updateListing(
+  Future<String?> updateListing(
     StoreListing listing, {
+    double? price,
+    String? unit,
+    int? quantity,
+    Availability? availability,
+    ListingStatus? status,
     int? quantityDelta,
     String note = 'Stock update',
-  }) {
+  }) async {
+    final nextPrice = price ?? listing.price;
+    final nextUnit = unit ?? listing.unit;
+    final nextQuantity = quantity ?? listing.quantity;
+    final nextAvailability = availability ?? listing.availability;
+    final nextStatus = status ?? listing.status;
     _beginWrite();
-    listing.lastConfirmed = DateTime.now();
-    _recordMovement(
-      listing,
-      kind: listing.status == ListingStatus.archived ? 'archive' : 'adjust',
-      delta: quantityDelta ?? 0,
-      note: note,
-    );
-    notifyListeners();
-    addNotification(
-      title: 'Inventory updated',
-      body: 'The listing details and stock were updated.',
-      kind: 'inventory',
-    );
-    unawaited(() async {
-      try {
-        await api.patch('/store-products/${listing.id}', {
-          'price': listing.price,
-          'unit': listing.unit,
-          'quantity': listing.quantity,
-          'availability': availabilityApi(listing.availability),
-          'status': listing.status.name,
-        });
-      } catch (_) {
-        // The optimistic local mutation may have been rejected by the server.
-        // Reload authoritative data so a failed write cannot leave stale
-        // prices, quantities, or statuses visible in the owner UI.
-        try {
-          await refreshCatalog();
-        } catch (_) {}
-      } finally {
-        _endWrite();
-      }
-    }());
+    try {
+      await api.patch('/store-products/${listing.id}', {
+        'price': nextPrice,
+        'unit': nextUnit,
+        'quantity': nextQuantity,
+        'availability': availabilityApi(nextAvailability),
+        'status': nextStatus.name,
+      });
+      listing.price = nextPrice;
+      listing.unit = nextUnit;
+      listing.quantity = nextQuantity;
+      listing.availability = nextAvailability;
+      listing.status = nextStatus;
+      listing.lastConfirmed = DateTime.now();
+      _recordMovement(
+        listing,
+        kind: nextStatus == ListingStatus.archived ? 'archive' : 'adjust',
+        delta: quantityDelta ?? 0,
+        note: note,
+      );
+      addNotification(
+        title: 'Inventory updated',
+        body: 'The listing details and stock were updated.',
+        kind: 'inventory',
+      );
+      await refreshCatalog();
+      notifyListeners();
+      return null;
+    } catch (error) {
+      return _submissionError(error);
+    } finally {
+      _endWrite();
+    }
   }
 
-  void archiveListing(StoreListing listing) {
-    listing.status = ListingStatus.archived;
-    listing.availability = Availability.unavailable;
-    updateListing(listing);
-  }
+  Future<String?> archiveListing(StoreListing listing) => updateListing(
+    listing,
+    status: ListingStatus.archived,
+    availability: Availability.unavailable,
+    quantity: 0,
+    note: 'Archived listing',
+  );
 
-  Promotion addPromotion({
+  Future<String?> addPromotion({
     required int storeId,
     required String title,
     required String offer,
     required bool sponsored,
     int days = 14,
-  }) {
+  }) async {
     _beginWrite();
     final starts = DateTime.now();
     final ends = starts.add(Duration(days: days < 1 ? 14 : days));
-    final promo = Promotion(
-      id: _nextPromo++,
-      storeId: storeId,
-      title: title,
-      offer: offer,
-      startsAt: starts,
-      endsAt: ends,
-      sponsored: sponsored,
-      status: PromotionStatus.pending,
-    );
-    promotions.add(promo);
-    notifyListeners();
-    unawaited(() async {
-      try {
-        await api.post('/stores/$storeId/promotions', {
-          'title': title,
-          'offer': offer,
-          'sponsored': sponsored,
-          'starts_at': starts.toIso8601String(),
-          'ends_at': ends.toIso8601String(),
-        });
-        await refreshCatalog();
-      } finally {
-        _endWrite();
-      }
-    }());
-    return promo;
+    try {
+      await api.post('/stores/$storeId/promotions', {
+        'title': title,
+        'offer': offer,
+        'sponsored': sponsored,
+        'starts_at': starts.toIso8601String(),
+        'ends_at': ends.toIso8601String(),
+      });
+      await refreshCatalog();
+      return null;
+    } catch (error) {
+      return _submissionError(error);
+    } finally {
+      _endWrite();
+    }
   }
 
-  void setPromotionStatus(Promotion promo, PromotionStatus status) {
-    promo.status = status;
-    notifyListeners();
-    unawaited(
-      api.patch('/admin/promotions/${promo.id}', {'status': status.name}),
-    );
+  Future<String?> setPromotionStatus(
+    Promotion promo,
+    PromotionStatus status,
+  ) async {
+    _beginWrite();
+    try {
+      await api.patch('/admin/promotions/${promo.id}', {'status': status.name});
+      promo.status = status;
+      await refreshCatalog();
+      notifyListeners();
+      return null;
+    } catch (error) {
+      return _submissionError(error);
+    } finally {
+      _endWrite();
+    }
   }
 
   Future<String?> addTour(int storeId, String title) async {

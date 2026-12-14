@@ -1180,7 +1180,7 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                       }
                       if (!context.mounted) return;
                       setState(() => uploadingPhoto = false);
-                      app.registerStore(
+                      final error = await app.registerStore(
                         name: name.text.trim(),
                         type: type,
                         lat: lat,
@@ -1194,6 +1194,14 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                         verificationNote: '',
                         imageAssetId: imageAssetId,
                       );
+                      if (!context.mounted) return;
+                      setState(() => submitting = false);
+                      if (error != null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(error)),
+                        );
+                        return;
+                      }
                       widget.onBack();
                     },
           ),
@@ -1211,10 +1219,49 @@ class StorePinPage extends StatefulWidget {
 }
 
 class _StorePinPageState extends State<StorePinPage> {
+  final name = TextEditingController();
+  final barangay = TextEditingController();
+  final city = TextEditingController();
+  final address = TextEditingController();
+  final landmark = TextEditingController();
+  final schedule = TextEditingController();
   double? lat;
   double? lng;
   double? mapCenterLat;
   double? mapCenterLng;
+  int? detailsStoreId;
+  bool saving = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final app = AppScope.of(context);
+    final store =
+        app.managedStores().where((item) => item.isMobile).firstOrNull ??
+        app.ownedStore();
+    if (store != null && detailsStoreId != store.id) {
+      detailsStoreId = store.id;
+      name.text = store.name;
+      barangay.text = store.barangay;
+      city.text = store.city;
+      address.text = store.address;
+      landmark.text = store.landmark;
+      schedule.text = store.schedule;
+      lat = store.lat;
+      lng = store.lng;
+    }
+  }
+
+  @override
+  void dispose() {
+    name.dispose();
+    barangay.dispose();
+    city.dispose();
+    address.dispose();
+    landmark.dispose();
+    schedule.dispose();
+    super.dispose();
+  }
 
   Future<void> _useMyLocation(AppState app) async {
     final point = await _readOwnerMapLocation(context, app);
@@ -1250,11 +1297,42 @@ class _StorePinPageState extends State<StorePinPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       children: [
-        PageHeader('Vendor location', onBack: widget.onBack),
+        PageHeader('Store profile & location', onBack: widget.onBack),
         const InfoBanner(
-          'Drag the map to position your pin, or use My location to recenter. Fixed pins stay in place; live sharing always requires an explicit session.',
+          'Update the customer-facing store details and place the map pin. Live sharing always requires an explicit session.',
           icon: Icons.share_location_outlined,
         ),
+        const SizedBox(height: 12),
+        if (app.canEditStoreDetails(store))
+          SoftCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SectionHeading('Store details'),
+                LabeledField('Store name', name, maxLength: 80),
+                const SizedBox(height: 8),
+                LabeledField('Barangay', barangay, maxLength: 80),
+                const SizedBox(height: 8),
+                LabeledField('City or municipality', city, maxLength: 80),
+                const SizedBox(height: 8),
+                LabeledField('Street address', address, maxLength: 160),
+                const SizedBox(height: 8),
+                LabeledField(
+                  'Landmark or directions',
+                  landmark,
+                  maxLines: 2,
+                  maxLength: 160,
+                ),
+                const SizedBox(height: 8),
+                LabeledField('Operating hours', schedule, maxLength: 120),
+              ],
+            ),
+          )
+        else
+          const InfoBanner(
+            'This staff account can update the store pin only. Store profile details are owner-managed.',
+            icon: Icons.lock_outline,
+          ),
         const SizedBox(height: 12),
         LocalMapView(
           stores: [store],
@@ -1295,11 +1373,49 @@ class _StorePinPageState extends State<StorePinPage> {
         ),
         const SizedBox(height: 16),
         PrimaryButton(
-          'Publish this regular pin',
-          onPressed: () {
-            app.updateStorePin(store, pinLat, pinLng);
-            widget.onBack();
-          },
+          saving
+              ? 'Saving store details…'
+              : app.canEditStoreDetails(store)
+              ? 'Save store details and pin'
+              : 'Save store pin',
+          onPressed: saving || app.writeBusy
+              ? null
+              : () async {
+                  if (app.canEditStoreDetails(store) &&
+                      name.text.trim().isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Enter a store name.'),
+                      ),
+                    );
+                    return;
+                  }
+                  setState(() => saving = true);
+                  final canEditDetails = app.canEditStoreDetails(store);
+                  final error = await app.updateStorePin(
+                    store,
+                    pinLat,
+                    pinLng,
+                    name: canEditDetails ? name.text.trim() : null,
+                    barangay: canEditDetails ? barangay.text.trim() : null,
+                    city: canEditDetails ? city.text.trim() : null,
+                    address: canEditDetails ? address.text.trim() : null,
+                    landmark: canEditDetails ? landmark.text.trim() : null,
+                    schedule: canEditDetails ? schedule.text.trim() : null,
+                  );
+                  if (!context.mounted) return;
+                  setState(() => saving = false);
+                  if (error != null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(error)),
+                    );
+                    return;
+                  }
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Store details saved.')),
+                  );
+                  widget.onBack();
+                },
         ),
         const SizedBox(height: 8),
         if (!app.canShareLiveLocation(store))
@@ -1444,6 +1560,7 @@ class _AddProductPageState extends State<AddProductPage> {
   bool manual = false;
   bool loading = false;
   bool uploading = false;
+  bool savingListing = false;
   double uploadProgress = 0;
   XFile? selectedPhoto;
   String? photoLabel;
@@ -1815,9 +1932,11 @@ class _AddProductPageState extends State<AddProductPage> {
           PrimaryButton(
             uploading
                 ? 'Uploading photo ${(uploadProgress * 100).round()}% · processing'
+                : savingListing
+                ? 'Saving listing…'
                 : 'Confirm and publish listing',
             onPressed:
-                app.writeBusy || uploading
+                app.writeBusy || uploading || savingListing
                     ? null
                     : () async {
                       final parsed = double.tryParse(price.text);
@@ -1873,7 +1992,8 @@ class _AddProductPageState extends State<AddProductPage> {
                         if (!mounted) return;
                         setState(() => uploading = false);
                       }
-                      app.addListing(
+                      setState(() => savingListing = true);
+                      final error = await app.addListing(
                         storeId: store.id,
                         productId: selected?.id,
                         name: name.text.trim(),
@@ -1897,6 +2017,17 @@ class _AddProductPageState extends State<AddProductPage> {
                         },
                         imageUrl: imageUrl,
                         imageAssetId: imageAssetId,
+                      );
+                      if (!context.mounted) return;
+                      setState(() => savingListing = false);
+                      if (error != null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Could not save listing: $error')),
+                        );
+                        return;
+                      }
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Listing saved to inventory.')),
                       );
                       widget.onBack?.call();
                     },
@@ -2044,24 +2175,35 @@ class _InventoryPageState extends State<InventoryPage> {
     if (saved != true) return;
     final parsedPrice = double.tryParse(price.text);
     final parsedQuantity = int.tryParse(qty.text);
+    var nextPrice = listing.price;
+    if (parsedPrice != null &&
+        parsedPrice.isFinite &&
+        parsedPrice >= 0 &&
+        parsedPrice <= 1000000) {
+      nextPrice = parsedPrice;
+    }
+    var nextUnit = unit.text.trim().isEmpty ? listing.unit : unit.text.trim();
+    var nextQuantity = parsedQuantity ?? listing.quantity;
     if (availability == Availability.unavailable) {
       // Marking an item unavailable does not require editing its price/unit.
-      if (parsedPrice != null &&
-          parsedPrice.isFinite &&
-          parsedPrice >= 0 &&
-          parsedPrice <= 1000000) {
-        listing.price = parsedPrice;
-      }
-      if (unit.text.trim().isNotEmpty) listing.unit = unit.text.trim();
-      listing.quantity = 0;
-    } else {
-      listing.price = parsedPrice!;
-      listing.unit = unit.text.trim();
-      listing.quantity = parsedQuantity!;
+      nextQuantity = 0;
     }
-    listing.availability = availability;
-    if (availability == Availability.unavailable) listing.quantity = 0;
-    app.updateListing(listing);
+    final error = await app.updateListing(
+      listing,
+      price: nextPrice,
+      unit: nextUnit,
+      quantity: nextQuantity,
+      availability: availability,
+      quantityDelta: nextQuantity - listing.quantity,
+      note: 'Owner edited listing',
+    );
+    if (!mounted) return;
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save listing: $error')),
+      );
+      return;
+    }
     setState(() {});
   }
 
@@ -2157,31 +2299,68 @@ class _InventoryPageState extends State<InventoryPage> {
                                   child: Text('History'),
                                 ),
                                 TextButton(
-                                  onPressed: () {
-                                    final previous = listing.quantity;
-                                    listing.availability =
-                                        Availability.unavailable;
-                                    listing.quantity = 0;
-                                    app.updateListing(
-                                      listing,
-                                      quantityDelta: -previous,
-                                      note: 'Marked unavailable',
-                                    );
-                                    setState(() {});
-                                  },
+                                  onPressed:
+                                      app.writeBusy
+                                          ? null
+                                          : () async {
+                                              final previous =
+                                                  listing.quantity;
+                                              final error =
+                                                  await app.updateListing(
+                                                    listing,
+                                                    quantity: 0,
+                                                    availability:
+                                                        Availability.unavailable,
+                                                    quantityDelta: -previous,
+                                                    note: 'Marked unavailable',
+                                                  );
+                                              if (!context.mounted) return;
+                                              if (error != null) {
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      'Could not update inventory: $error',
+                                                    ),
+                                                  ),
+                                                );
+                                                return;
+                                              }
+                                              setState(() {});
+                                            },
                                   child: Text('Unavailable'),
                                 ),
                                 TextButton(
-                                  onPressed: () {
-                                    listing.quantity += 5;
-                                    listing.availability = Availability.inStock;
-                                    app.updateListing(
-                                      listing,
-                                      quantityDelta: 5,
-                                      note: 'Restock',
-                                    );
-                                    setState(() {});
-                                  },
+                                  onPressed:
+                                      app.writeBusy
+                                          ? null
+                                          : () async {
+                                              final error =
+                                                  await app.updateListing(
+                                                    listing,
+                                                    quantity:
+                                                        listing.quantity + 5,
+                                                    availability:
+                                                        Availability.inStock,
+                                                    quantityDelta: 5,
+                                                    note: 'Restock',
+                                                  );
+                                              if (!context.mounted) return;
+                                              if (error != null) {
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      'Could not restock listing: $error',
+                                                    ),
+                                                  ),
+                                                );
+                                                return;
+                                              }
+                                              setState(() {});
+                                            },
                                   child: Text('Restock'),
                                 ),
                                 TextButton(
@@ -2215,7 +2394,22 @@ class _InventoryPageState extends State<InventoryPage> {
                                           ),
                                     );
                                     if (ok != true) return;
-                                    app.archiveListing(listing);
+                                    final error = await app.archiveListing(
+                                      listing,
+                                    );
+                                    if (!context.mounted) return;
+                                    if (error != null) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Could not archive listing: $error',
+                                          ),
+                                        ),
+                                      );
+                                      return;
+                                    }
                                     setState(() {});
                                   },
                                   child: Text('Archive'),
@@ -2382,7 +2576,7 @@ class _PromotionsPageState extends State<PromotionsPage> {
             onPressed:
                 submitting || app.writeBusy
                     ? null
-                    : () {
+                    : () async {
                       setState(() {
                         titleError =
                             title.text.trim().isEmpty
@@ -2395,16 +2589,28 @@ class _PromotionsPageState extends State<PromotionsPage> {
                       });
                       if (titleError != null || offerError != null) return;
                       setState(() => submitting = true);
-                      app.addPromotion(
+                      final error = await app.addPromotion(
                         storeId: store.id,
                         title: title.text.trim(),
                         offer: offer.text.trim(),
                         sponsored: sponsored,
                         days: int.tryParse(days.text) ?? 14,
                       );
+                      if (!context.mounted) return;
+                      setState(() => submitting = false);
+                      if (error != null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Could not submit promotion: $error')),
+                        );
+                        return;
+                      }
                       title.clear();
                       offer.clear();
-                      setState(() => submitting = false);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Promotion submitted for review.'),
+                        ),
+                      );
                     },
           ),
       ],
@@ -4270,19 +4476,41 @@ class _AdminPageState extends State<AdminPage> {
               Row(
                 children: [
                   TextButton(
-                    onPressed:
-                        () => app.setPromotionStatus(
-                          promo,
-                          PromotionStatus.approved,
-                        ),
+                    onPressed: app.writeBusy
+                        ? null
+                        : () async {
+                            final error = await app.setPromotionStatus(
+                              promo,
+                              PromotionStatus.approved,
+                            );
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  error ?? 'Promotion approved.',
+                                ),
+                              ),
+                            );
+                          },
                     child: Text('Approve'),
                   ),
                   TextButton(
-                    onPressed:
-                        () => app.setPromotionStatus(
-                          promo,
-                          PromotionStatus.rejected,
-                        ),
+                    onPressed: app.writeBusy
+                        ? null
+                        : () async {
+                            final error = await app.setPromotionStatus(
+                              promo,
+                              PromotionStatus.rejected,
+                            );
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  error ?? 'Promotion rejected.',
+                                ),
+                              ),
+                            );
+                          },
                     child: Text('Reject'),
                   ),
                 ],

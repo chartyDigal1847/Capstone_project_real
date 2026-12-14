@@ -107,7 +107,38 @@ async function updateStore(request: Request, env: Env, principal: Principal): Pr
   const store = documentData(doc ?? null);
   if (!doc || !store) throw new ApiError(404, "Store was not found.");
   const caller = documentData(await db.get(`users/${principal.uid}`));
-  if (store.ownerUid !== principal.uid && caller?.role !== "admin") throw new ApiError(403, "Only the store owner can change its location and details.");
+  const isOwner = store.ownerUid === principal.uid;
+  const isAdmin = caller?.role === "admin";
+  const locationMemberDocs =
+    isOwner || isAdmin
+      ? []
+      : await db.query(
+          "storeMembers",
+          [
+            { field: "storeId", op: "EQUAL", value: storeId },
+            { field: "userUid", op: "EQUAL", value: principal.uid },
+          ],
+          10,
+        );
+  if (!isOwner && !isAdmin && !locationMemberDocs.length) {
+    throw new ApiError(403, "A location grant is required to change this store's pin.");
+  }
+  const staffMayOnlyChangePin = [
+    "name",
+    "type",
+    "barangay",
+    "city",
+    "address",
+    "landmark",
+    "schedule",
+    "isMobile",
+  ].some((field) => data[field] != null);
+  if (!isOwner && !isAdmin && staffMayOnlyChangePin) {
+    throw new ApiError(403, "Staff with a location grant may change the pin only.");
+  }
+  if (!isOwner && !isAdmin && data.lat == null && data.lng == null) {
+    throw new ApiError(400, "Provide a new latitude or longitude for the pin.");
+  }
   if (data.type != null && !STORE_TYPES.has(String(data.type))) throw new ApiError(400, "Store type is not supported.");
   if (data.isMobile != null && typeof data.isMobile !== "boolean") throw new ApiError(400, "isMobile must be a boolean.");
   const lat = data.lat == null ? Number(store.lat) : number(data.lat, "lat", -90, 90);
@@ -124,6 +155,20 @@ async function updateStore(request: Request, env: Env, principal: Principal): Pr
   const storePath = doc.name.split("/documents/")[1];
   const listings = await db.query("listings", [{ field: "storeId", op: "EQUAL", value: storeId }], 1000);
   await db.runTransaction(async (tx) => {
+    if (!isOwner && !isAdmin) {
+      let hasCurrentLocationGrant = false;
+      for (const memberDoc of locationMemberDocs) {
+        const currentMembership = documentData(
+          await tx.get(memberDoc.name.split("/documents/")[1]),
+        );
+        if (currentMembership?.location === true) {
+          hasCurrentLocationGrant = true;
+        }
+      }
+      if (!hasCurrentLocationGrant) {
+        throw new ApiError(403, "The store location grant is no longer active.");
+      }
+    }
     tx.patch(storePath, patch);
     for (const listing of listings) tx.patch(listing.name.split("/documents/")[1], { lat, lng, geohash: patch.geohash });
   });
