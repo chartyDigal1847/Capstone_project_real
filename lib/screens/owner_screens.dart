@@ -1197,9 +1197,9 @@ class _StoreRegisterPageState extends State<StoreRegisterPage> {
                       if (!context.mounted) return;
                       setState(() => submitting = false);
                       if (error != null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(error)),
-                        );
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(error)));
                         return;
                       }
                       widget.onBack();
@@ -1378,44 +1378,43 @@ class _StorePinPageState extends State<StorePinPage> {
               : app.canEditStoreDetails(store)
               ? 'Save store details and pin'
               : 'Save store pin',
-          onPressed: saving || app.writeBusy
-              ? null
-              : () async {
-                  if (app.canEditStoreDetails(store) &&
-                      name.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Enter a store name.'),
-                      ),
+          onPressed:
+              saving || app.writeBusy
+                  ? null
+                  : () async {
+                    if (app.canEditStoreDetails(store) &&
+                        name.text.trim().isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Enter a store name.')),
+                      );
+                      return;
+                    }
+                    setState(() => saving = true);
+                    final canEditDetails = app.canEditStoreDetails(store);
+                    final error = await app.updateStorePin(
+                      store,
+                      pinLat,
+                      pinLng,
+                      name: canEditDetails ? name.text.trim() : null,
+                      barangay: canEditDetails ? barangay.text.trim() : null,
+                      city: canEditDetails ? city.text.trim() : null,
+                      address: canEditDetails ? address.text.trim() : null,
+                      landmark: canEditDetails ? landmark.text.trim() : null,
+                      schedule: canEditDetails ? schedule.text.trim() : null,
                     );
-                    return;
-                  }
-                  setState(() => saving = true);
-                  final canEditDetails = app.canEditStoreDetails(store);
-                  final error = await app.updateStorePin(
-                    store,
-                    pinLat,
-                    pinLng,
-                    name: canEditDetails ? name.text.trim() : null,
-                    barangay: canEditDetails ? barangay.text.trim() : null,
-                    city: canEditDetails ? city.text.trim() : null,
-                    address: canEditDetails ? address.text.trim() : null,
-                    landmark: canEditDetails ? landmark.text.trim() : null,
-                    schedule: canEditDetails ? schedule.text.trim() : null,
-                  );
-                  if (!context.mounted) return;
-                  setState(() => saving = false);
-                  if (error != null) {
+                    if (!context.mounted) return;
+                    setState(() => saving = false);
+                    if (error != null) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(error)));
+                      return;
+                    }
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(error)),
+                      const SnackBar(content: Text('Store details saved.')),
                     );
-                    return;
-                  }
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Store details saved.')),
-                  );
-                  widget.onBack();
-                },
+                    widget.onBack();
+                  },
         ),
         const SizedBox(height: 8),
         if (!app.canShareLiveLocation(store))
@@ -2022,12 +2021,16 @@ class _AddProductPageState extends State<AddProductPage> {
                       setState(() => savingListing = false);
                       if (error != null) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Could not save listing: $error')),
+                          SnackBar(
+                            content: Text('Could not save listing: $error'),
+                          ),
                         );
                         return;
                       }
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Listing saved to inventory.')),
+                        const SnackBar(
+                          content: Text('Listing saved to inventory.'),
+                        ),
                       );
                       widget.onBack?.call();
                     },
@@ -2199,9 +2202,9 @@ class _InventoryPageState extends State<InventoryPage> {
     );
     if (!mounted) return;
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save listing: $error')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not save listing: $error')));
       return;
     }
     setState(() {});
@@ -2303,32 +2306,31 @@ class _InventoryPageState extends State<InventoryPage> {
                                       app.writeBusy
                                           ? null
                                           : () async {
-                                              final previous =
-                                                  listing.quantity;
-                                              final error =
-                                                  await app.updateListing(
-                                                    listing,
-                                                    quantity: 0,
-                                                    availability:
-                                                        Availability.unavailable,
-                                                    quantityDelta: -previous,
-                                                    note: 'Marked unavailable',
-                                                  );
-                                              if (!context.mounted) return;
-                                              if (error != null) {
-                                                ScaffoldMessenger.of(
-                                                  context,
-                                                ).showSnackBar(
-                                                  SnackBar(
-                                                    content: Text(
-                                                      'Could not update inventory: $error',
-                                                    ),
-                                                  ),
+                                            final previous = listing.quantity;
+                                            final error = await app
+                                                .updateListing(
+                                                  listing,
+                                                  quantity: 0,
+                                                  availability:
+                                                      Availability.unavailable,
+                                                  quantityDelta: -previous,
+                                                  note: 'Marked unavailable',
                                                 );
-                                                return;
-                                              }
-                                              setState(() {});
-                                            },
+                                            if (!context.mounted) return;
+                                            if (error != null) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    'Could not update inventory: $error',
+                                                  ),
+                                                ),
+                                              );
+                                              return;
+                                            }
+                                            setState(() {});
+                                          },
                                   child: Text('Unavailable'),
                                 ),
                                 TextButton(
@@ -2336,31 +2338,31 @@ class _InventoryPageState extends State<InventoryPage> {
                                       app.writeBusy
                                           ? null
                                           : () async {
-                                              final error =
-                                                  await app.updateListing(
-                                                    listing,
-                                                    quantity:
-                                                        listing.quantity + 5,
-                                                    availability:
-                                                        Availability.inStock,
-                                                    quantityDelta: 5,
-                                                    note: 'Restock',
-                                                  );
-                                              if (!context.mounted) return;
-                                              if (error != null) {
-                                                ScaffoldMessenger.of(
-                                                  context,
-                                                ).showSnackBar(
-                                                  SnackBar(
-                                                    content: Text(
-                                                      'Could not restock listing: $error',
-                                                    ),
-                                                  ),
+                                            final error = await app
+                                                .updateListing(
+                                                  listing,
+                                                  quantity:
+                                                      listing.quantity + 5,
+                                                  availability:
+                                                      Availability.inStock,
+                                                  quantityDelta: 5,
+                                                  note: 'Restock',
                                                 );
-                                                return;
-                                              }
-                                              setState(() {});
-                                            },
+                                            if (!context.mounted) return;
+                                            if (error != null) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    'Could not restock listing: $error',
+                                                  ),
+                                                ),
+                                              );
+                                              return;
+                                            }
+                                            setState(() {});
+                                          },
                                   child: Text('Restock'),
                                 ),
                                 TextButton(
@@ -2600,7 +2602,9 @@ class _PromotionsPageState extends State<PromotionsPage> {
                       setState(() => submitting = false);
                       if (error != null) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Could not submit promotion: $error')),
+                          SnackBar(
+                            content: Text('Could not submit promotion: $error'),
+                          ),
                         );
                         return;
                       }
@@ -4476,41 +4480,39 @@ class _AdminPageState extends State<AdminPage> {
               Row(
                 children: [
                   TextButton(
-                    onPressed: app.writeBusy
-                        ? null
-                        : () async {
-                            final error = await app.setPromotionStatus(
-                              promo,
-                              PromotionStatus.approved,
-                            );
-                            if (!mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  error ?? 'Promotion approved.',
+                    onPressed:
+                        app.writeBusy
+                            ? null
+                            : () async {
+                              final error = await app.setPromotionStatus(
+                                promo,
+                                PromotionStatus.approved,
+                              );
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(error ?? 'Promotion approved.'),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
                     child: Text('Approve'),
                   ),
                   TextButton(
-                    onPressed: app.writeBusy
-                        ? null
-                        : () async {
-                            final error = await app.setPromotionStatus(
-                              promo,
-                              PromotionStatus.rejected,
-                            );
-                            if (!mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  error ?? 'Promotion rejected.',
+                    onPressed:
+                        app.writeBusy
+                            ? null
+                            : () async {
+                              final error = await app.setPromotionStatus(
+                                promo,
+                                PromotionStatus.rejected,
+                              );
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(error ?? 'Promotion rejected.'),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
                     child: Text('Reject'),
                   ),
                 ],

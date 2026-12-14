@@ -1990,7 +1990,9 @@ class AppState extends ChangeNotifier {
         'attributes': attributes,
         if (imageAssetId != null) 'image_asset_id': imageAssetId,
       });
-      if (result is! Map || result['id'] is! int || result['productId'] is! int) {
+      if (result is! Map ||
+          result['id'] is! int ||
+          result['productId'] is! int) {
         throw const FormatException('The listing response was invalid.');
       }
       final resolvedId = result['productId'] as int;
